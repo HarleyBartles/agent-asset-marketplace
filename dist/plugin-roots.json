@@ -181,6 +181,15 @@
       "plugin_root": "dist/plugins/jev-mcp",
       "manifest_path": "dist/plugins/jev-mcp/.codex-plugin/plugin.json",
       "enabled": true
+    },
+    {
+      "order": 20,
+      "name": "dashboards",
+      "category": "Productivity",
+      "registry_path": "./dist/plugins/dashboards",
+      "plugin_root": "dist/plugins/dashboards",
+      "manifest_path": "dist/plugins/dashboards/.codex-plugin/plugin.json",
+      "enabled": true
     }
   ]
 }

@@ -1,0 +1,10 @@
+version: 1
+metadata:
+  skill_name: diagnosing-stalled-jobs
+  source_category: first_party
+interface:
+  display_name: Diagnosing Stalled Jobs
+  short_description: Evidence-based checks for job liveness and phase
+  default_prompt: Use diagnosing-stalled-jobs to determine whether a quiet job is alive, identify its phase, and choose a safe recovery step.
+policy:
+  allow_implicit_invocation: true

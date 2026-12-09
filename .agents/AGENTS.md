@@ -19,4 +19,4 @@ Keep this scope short. It owns local agent-facing law and routing pointers.
 
 - Flag any `.agents/` file that turns into product/source custody instead of agent-facing infrastructure.
 - Flag hand-maintained duplicate policy; scoped `AGENTS.md` files own local routes.
-- Treat `dist/plugins/**` as the canonical product custody for plugins and skills; edit the source directly when the skill or asset changes.
+- Treat `skills/**` as canonical skill source, `src/plugin-definitions/**` as canonical plugin composition and metadata, and `dist/plugins/**` as generated package output.

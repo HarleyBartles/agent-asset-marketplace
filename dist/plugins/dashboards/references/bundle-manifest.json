@@ -1,0 +1,49 @@
+{
+  "bundle_name": "dashboards",
+  "bundle_version": "1.0.0",
+  "bundle_type": "plugin-pack",
+  "marketplace_root": ".agents/plugins/marketplace.json",
+  "plugin_root": "dist/plugins/dashboards",
+  "source_families": [
+    "first_party"
+  ],
+  "notes": [
+    "The plugin contains three first-party authored operational skills.",
+    "The main skill entrypoints are concise Codex summaries; their detailed original guidance is retained under references/."
+  ],
+  "provenance_refs": [],
+  "plugin_author": "Harley Bartles",
+  "plugin_license": "MIT",
+  "entries": [
+    {
+      "canonical_name": "building-job-dashboards",
+      "source_category": "first_party",
+      "content_mode": "adapted",
+      "source_family": "first_party",
+      "provenance_note": "First-party authored guidance adapted to the repository's marketplace skill contract.",
+      "canonical_source_path": "skills/building-job-dashboards",
+      "local_path": "skills/building-job-dashboards",
+      "source_path": "skills/building-job-dashboards/SKILL.md"
+    },
+    {
+      "canonical_name": "coordinating-parallel-workers",
+      "source_category": "first_party",
+      "content_mode": "adapted",
+      "source_family": "first_party",
+      "provenance_note": "First-party authored guidance adapted to the repository's marketplace skill contract, with detailed domain references retained.",
+      "canonical_source_path": "skills/coordinating-parallel-workers",
+      "local_path": "skills/coordinating-parallel-workers",
+      "source_path": "skills/coordinating-parallel-workers/SKILL.md"
+    },
+    {
+      "canonical_name": "diagnosing-stalled-jobs",
+      "source_category": "first_party",
+      "content_mode": "adapted",
+      "source_family": "first_party",
+      "provenance_note": "First-party authored guidance adapted to the repository's marketplace skill contract.",
+      "canonical_source_path": "skills/diagnosing-stalled-jobs",
+      "local_path": "skills/diagnosing-stalled-jobs",
+      "source_path": "skills/diagnosing-stalled-jobs/SKILL.md"
+    }
+  ]
+}

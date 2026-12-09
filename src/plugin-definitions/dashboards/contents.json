@@ -1,0 +1,35 @@
+{
+  "enabled": true,
+  "skills": [
+    {
+      "name": "building-job-dashboards",
+      "source": "building-job-dashboards",
+      "provenance": {
+        "source_category": "first_party",
+        "content_mode": "adapted",
+        "source_family": "first_party",
+        "provenance_note": "First-party authored guidance adapted to the repository's marketplace skill contract."
+      }
+    },
+    {
+      "name": "coordinating-parallel-workers",
+      "source": "coordinating-parallel-workers",
+      "provenance": {
+        "source_category": "first_party",
+        "content_mode": "adapted",
+        "source_family": "first_party",
+        "provenance_note": "First-party authored guidance adapted to the repository's marketplace skill contract, with detailed domain references retained."
+      }
+    },
+    {
+      "name": "diagnosing-stalled-jobs",
+      "source": "diagnosing-stalled-jobs",
+      "provenance": {
+        "source_category": "first_party",
+        "content_mode": "adapted",
+        "source_family": "first_party",
+        "provenance_note": "First-party authored guidance adapted to the repository's marketplace skill contract."
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@harleybartles/dashboards",
+  "version": "1.0.0",
+  "description": "Truthful job dashboards, resumable workers, and stall diagnosis skills for Codex.",
+  "license": "MIT",
+  "skills": "./skills/"
+}
