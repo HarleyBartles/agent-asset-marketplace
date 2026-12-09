@@ -1,0 +1,17 @@
+{
+  "bundle_name": "dashboards",
+  "bundle_version": "1.0.0",
+  "bundle_type": "plugin-pack",
+  "marketplace_root": ".agents/plugins/marketplace.json",
+  "plugin_root": "dist/plugins/dashboards",
+  "source_families": [
+    "first_party"
+  ],
+  "notes": [
+    "The plugin contains three first-party authored operational skills.",
+    "The main skill entrypoints are concise Codex summaries; their detailed original guidance is retained under references/."
+  ],
+  "provenance_refs": [],
+  "plugin_author": "Harley Bartles",
+  "plugin_license": "MIT"
+}

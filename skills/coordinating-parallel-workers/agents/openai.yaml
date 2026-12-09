@@ -1,0 +1,10 @@
+version: 1
+metadata:
+  skill_name: coordinating-parallel-workers
+  source_category: first_party
+interface:
+  display_name: Coordinating Parallel Workers
+  short_description: Resumable patterns for multi-worker batch jobs
+  default_prompt: Use coordinating-parallel-workers to design a deterministic batch worker flow that resumes safely after interruption.
+policy:
+  allow_implicit_invocation: true

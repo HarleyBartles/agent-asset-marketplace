@@ -1,0 +1,10 @@
+version: 1
+metadata:
+  skill_name: building-job-dashboards
+  source_category: first_party
+interface:
+  display_name: Building Job Dashboards
+  short_description: Truthful progress metrics and worker-state dashboards
+  default_prompt: Use building-job-dashboards to make a long-running job dashboard report progress and worker state accurately.
+policy:
+  allow_implicit_invocation: true
