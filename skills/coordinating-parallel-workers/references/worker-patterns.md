@@ -9,7 +9,7 @@ Multi-worker batch jobs stay reliable when each worker is stateless, determinist
 
 **Resume by output existence, not bookkeeping.** A worker skips an item when the expected output already exists at a deterministic path derived from the input (e.g. `name.out` beside `name.in`). Relaunch is then the only retry mechanism needed: re-enumerate, fast-skip done items, retry failed and interrupted ones. Never maintain a done-list that can drift from reality.
 
-**Deterministic sharding, no coordinator.** Assign items by a stable hash: `hash(item_name) % worker_count == shard`. Identical assignments across restarts and queue changes; workers never claim the same item; any worker can be killed and relaunched independently.
+**Deterministic sharding, no coordinator.** Assign items by SHA-256 of a canonical item key's UTF-8 bytes; interpret the digest as an unsigned integer, then calculate `% worker_count == shard`. Keep the key normalization, algorithm, and worker count the same on every worker launch so assignments remain stable across process restarts and queue changes. Do not use Python's built-in `hash()`, whose randomized seed can change the result between processes. Changing the worker count rebalances items; use rendezvous hashing when assignments must remain stable as workers are added or removed.
 
 **Per-worker log files.** Each worker appends boundary lines - `START <item> (size)`, `DONE <item> (size)`, `FAIL-<reason> <item>` - to its own log. A shared log makes N-1 workers look stalled and creates write contention. Aggregate at read time, never at write time.
 
