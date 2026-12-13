@@ -561,6 +561,18 @@ def test_remove_worktree_resolves_branch_namespace(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr
     assert team_root.is_dir()
 
+    # The branch spelling from `git worktree add` must resolve, not only Git's
+    # `refs/heads/...` spelling.
+    result = subprocess.run(
+        [sys.executable, str(REMOVE_WORKTREE), "team/feature", "--check"],
+        cwd=repo,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1
+    assert "team/feature" in result.stdout
+
     personal_root = tmp_path / "_agent-worktrees" / "namespace-repo" / "personal" / "feature"
     result = subprocess.run(
         [sys.executable, str(NEW_WORKTREE), "personal/feature", "--apply", "--no-skill-refresh"],
@@ -712,11 +724,14 @@ def main():
     capability = sys.argv[1]
     markers = {
         "install-deps": "install-deps-bus-marker.txt",
+        "worktree-setup": "worktree-setup-bus-marker.txt",
     }
     if capability not in markers:
         print(f"invalid choice: {capability}", file=sys.stderr)
         return 2
     (Path.cwd() / markers[capability]).write_text(f"{capability} called", encoding="utf-8")
+    with (Path.cwd() / "capability-calls.txt").open("a", encoding="utf-8") as stream:
+        stream.write(capability + "\\n")
     return 0
 
 if __name__ == "__main__":
@@ -737,7 +752,237 @@ def test_new_worktree_dispatches_through_command_bus_when_present(tmp_path: Path
     assert result.returncode == 0, result.stderr
     assert worktree_root.is_dir()
     assert (worktree_root / "install-deps-bus-marker.txt").is_file()
+    assert (worktree_root / "worktree-setup-bus-marker.txt").is_file()
+    assert (worktree_root / "capability-calls.txt").read_text(encoding="utf-8") == ("install-deps\nworktree-setup\n")
     assert not (worktree_root / ".agents/skills").exists()
+
+
+def test_new_worktree_stops_and_preserves_checkout_when_setup_hook_fails(tmp_path: Path) -> None:
+    bus = """\
+import sys
+from pathlib import Path
+
+capability = sys.argv[1]
+if capability == "install-deps":
+    (Path.cwd() / "dependencies-ready").touch()
+    raise SystemExit(0)
+if capability == "worktree-setup":
+    print("repo setup refused", file=sys.stderr)
+    raise SystemExit(7)
+print(f"invalid choice: {capability}", file=sys.stderr)
+raise SystemExit(2)
+"""
+    repo = _make_repo_with_command_bus(tmp_path, "failing-setup-repo", bus)
+    worktree_root = tmp_path / "_agent-worktrees" / "failing-setup-repo" / "feature"
+
+    result = subprocess.run(
+        [sys.executable, str(NEW_WORKTREE), "feature", "--apply"],
+        cwd=repo,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode != 0
+    assert worktree_root.is_dir()
+    assert (worktree_root / "dependencies-ready").is_file()
+    assert "repo setup refused" in result.stderr
+    assert "repository worktree setup failed" in result.stderr
+
+
+def test_remove_worktree_runs_read_only_check_then_repo_owned_cleanup(tmp_path: Path) -> None:
+    bus = """\
+import sys
+from pathlib import Path
+
+capability = sys.argv[1]
+root = Path.cwd()
+if capability == "install-deps":
+    raise SystemExit(0)
+if capability == "worktree-setup":
+    raise SystemExit(0)
+if capability == "worktree-remove":
+    mode = "check" if "--check" in sys.argv else "apply"
+    cleanup_log = Path(sys.argv[sys.argv.index("--worktree-root") + 1]).parent / "cleanup-calls.txt"
+    with cleanup_log.open("a", encoding="utf-8") as stream:
+        stream.write(mode + "\\n")
+    print("repo cleanup " + mode)
+    raise SystemExit(0)
+print(f"invalid choice: {capability}", file=sys.stderr)
+raise SystemExit(2)
+"""
+    repo = _make_repo_with_command_bus(tmp_path, "cleanup-hook-repo", bus)
+    worktree_root = tmp_path / "_agent-worktrees" / "cleanup-hook-repo" / "feature"
+    cleanup_log = worktree_root.parent / "cleanup-calls.txt"
+    created = subprocess.run(
+        [sys.executable, str(NEW_WORKTREE), "feature", "--apply"],
+        cwd=repo,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+    )
+    assert created.returncode == 0, created.stderr
+
+    preview = subprocess.run(
+        [sys.executable, str(REMOVE_WORKTREE), str(worktree_root), "--check"],
+        cwd=repo,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+    )
+    assert preview.returncode == 1
+    assert "repo cleanup check" in preview.stdout
+    assert worktree_root.is_dir()
+    assert cleanup_log.read_text(encoding="utf-8") == "check\n"
+
+    removed = subprocess.run(
+        [sys.executable, str(REMOVE_WORKTREE), str(worktree_root), "--apply"],
+        cwd=repo,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+    )
+    assert removed.returncode == 0, removed.stderr
+    assert "repo cleanup check" in removed.stdout
+    assert "repo cleanup apply" in removed.stdout
+    assert not worktree_root.exists()
+    assert cleanup_log.read_text(encoding="utf-8") == "check\ncheck\napply\n"
+
+
+def test_remove_worktree_refuses_when_repo_cleanup_preflight_fails(tmp_path: Path) -> None:
+    bus = """\
+import sys
+from pathlib import Path
+
+capability = sys.argv[1]
+if capability in {"install-deps", "worktree-setup"}:
+    raise SystemExit(0)
+if capability == "worktree-remove":
+    if "--check" in sys.argv:
+        print("project ownership mismatch", file=sys.stderr)
+        raise SystemExit(9)
+    (Path.cwd() / "cleanup-apply-called").touch()
+    raise SystemExit(0)
+print(f"invalid choice: {capability}", file=sys.stderr)
+raise SystemExit(2)
+"""
+    repo = _make_repo_with_command_bus(tmp_path, "cleanup-refusal-repo", bus)
+    worktree_root = tmp_path / "_agent-worktrees" / "cleanup-refusal-repo" / "feature"
+    created = subprocess.run(
+        [sys.executable, str(NEW_WORKTREE), "feature", "--apply"],
+        cwd=repo,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+    )
+    assert created.returncode == 0, created.stderr
+
+    removed = subprocess.run(
+        [sys.executable, str(REMOVE_WORKTREE), str(worktree_root), "--apply"],
+        cwd=repo,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+    )
+    assert removed.returncode == 9
+    assert "project ownership mismatch" in removed.stderr
+    assert not (worktree_root / "cleanup-apply-called").exists()
+    assert worktree_root.is_dir()
+
+
+def test_remove_worktree_does_not_cleanup_locked_worktree(tmp_path: Path) -> None:
+    bus = """\
+import sys
+from pathlib import Path
+
+capability = sys.argv[1]
+if capability in {"install-deps", "worktree-setup"}:
+    raise SystemExit(0)
+if capability == "worktree-remove":
+    root = Path(sys.argv[sys.argv.index("--worktree-root") + 1])
+    (root.parent / "cleanup-called").touch()
+    raise SystemExit(0)
+print(f"invalid choice: {capability}", file=sys.stderr)
+raise SystemExit(2)
+"""
+    repo = _make_repo_with_command_bus(tmp_path, "locked-cleanup-repo", bus)
+    worktree_root = tmp_path / "_agent-worktrees" / "locked-cleanup-repo" / "feature"
+    created = subprocess.run(
+        [sys.executable, str(NEW_WORKTREE), "feature", "--apply"],
+        cwd=repo,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+    )
+    assert created.returncode == 0, created.stderr
+    subprocess.run(
+        ["git", "worktree", "lock", "--reason", "test", str(worktree_root)],
+        cwd=repo,
+        env=_stripped_env(),
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    preview = subprocess.run(
+        [sys.executable, str(REMOVE_WORKTREE), str(worktree_root), "--check"],
+        cwd=repo,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+    )
+    removed = subprocess.run(
+        [sys.executable, str(REMOVE_WORKTREE), str(worktree_root), "--apply"],
+        cwd=repo,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+    )
+
+    assert preview.returncode != 0
+    assert "worktree is locked" in preview.stdout
+    assert removed.returncode != 0
+    assert "worktree is locked" in removed.stderr
+    assert worktree_root.is_dir()
+    assert not (worktree_root.parent / "cleanup-called").exists()
+
+
+def test_remove_worktree_dirty_refusal_happens_before_repo_cleanup(tmp_path: Path) -> None:
+    bus = """\
+import sys
+from pathlib import Path
+
+capability = sys.argv[1]
+if capability in {"install-deps", "worktree-setup", "worktree-remove"}:
+    if capability == "worktree-remove":
+        (Path.cwd() / "cleanup-called").touch()
+    raise SystemExit(0)
+print(f"invalid choice: {capability}", file=sys.stderr)
+raise SystemExit(2)
+"""
+    repo = _make_repo_with_command_bus(tmp_path, "dirty-cleanup-repo", bus)
+    worktree_root = tmp_path / "_agent-worktrees" / "dirty-cleanup-repo" / "feature"
+    created = subprocess.run(
+        [sys.executable, str(NEW_WORKTREE), "feature", "--apply"],
+        cwd=repo,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+    )
+    assert created.returncode == 0, created.stderr
+    (worktree_root / "user-data.txt").write_text("preserve", encoding="utf-8")
+
+    removed = subprocess.run(
+        [sys.executable, str(REMOVE_WORKTREE), str(worktree_root), "--apply"],
+        cwd=repo,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+    )
+    assert removed.returncode != 0
+    assert "consumer-owned" in removed.stderr
+    assert not (worktree_root / "cleanup-called").exists()
+    assert (worktree_root / "user-data.txt").read_text(encoding="utf-8") == "preserve"
 
 
 def test_new_worktree_fails_and_keeps_worktree_when_dependency_command_fails(tmp_path: Path) -> None:

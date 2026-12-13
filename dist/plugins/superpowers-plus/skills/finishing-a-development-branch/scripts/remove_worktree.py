@@ -12,9 +12,11 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Optional
 
 
 def _stripped_env() -> dict[str, str]:
@@ -80,13 +82,20 @@ def _resolve_worktree(repo_root: Path, target: str) -> Path:
     if target in worktrees:
         return Path(worktrees[target]).resolve()
 
+    # `git worktree list --porcelain` reports branch names as full refs. Accept
+    # the branch spelling users pass to `git worktree add` as well.
+    branch_names = {branch.removeprefix("refs/heads/"): path for branch, path in worktrees.items()}
+    normalized_target = target.removeprefix("refs/heads/")
+    if normalized_target in branch_names:
+        return Path(branch_names[normalized_target]).resolve()
+
     by_name = {Path(path).resolve() for path in worktrees.values() if Path(path).resolve().name == target}
     if len(by_name) == 1:
         return by_name.pop()
     if len(by_name) > 1:
         raise RuntimeError(f"worktree name {target!r} is ambiguous: {', '.join(str(p) for p in sorted(by_name))}")
 
-    by_leaf = {branch: path for branch, path in worktrees.items() if branch.split("/")[-1] == target}
+    by_leaf = {branch: path for branch, path in branch_names.items() if branch.split("/")[-1] == target}
     if len(by_leaf) == 1:
         return Path(next(iter(by_leaf.values()))).resolve()
     if len(by_leaf) > 1:
@@ -121,6 +130,101 @@ def _declares_submodules(worktree: Path) -> bool:
     return (worktree / ".gitmodules").is_file()
 
 
+def _is_worktree_locked(repo_root: Path, worktree: Path) -> bool:
+    result = subprocess.run(
+        ["git", "worktree", "list", "--porcelain"],
+        cwd=repo_root,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    current_path = None
+    current_locked = False
+    expected = worktree.resolve()
+    for line in result.stdout.splitlines() + [""]:
+        if line.startswith("worktree "):
+            current_path = Path(line.split(" ", 1)[1]).resolve()
+            current_locked = False
+        elif line.startswith("locked"):
+            current_locked = True
+        elif line == "":
+            if current_path == expected:
+                return current_locked
+            current_path = None
+            current_locked = False
+    return False
+
+
+def _find_command_bus(repo_root: Path) -> Optional[Path]:
+    for name in ("run.py", "run", "run.ps1"):
+        candidate = repo_root / "tools" / name
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _shell_path(path: Path, shell: str) -> str:
+    if os.name != "nt":
+        return str(path)
+    shell_path = Path(shell)
+    if shell_path.name.lower() == "bash.exe" and "system32" in {part.lower() for part in shell_path.parts}:
+        drive = path.drive.rstrip(":").lower()
+        tail = path.as_posix().split(":", 1)[1].lstrip("/")
+        return f"/mnt/{drive}/{tail}"
+    return path.as_posix()
+
+
+def _dispatch_capability(repo_root: Path, capability: str, *extra: str) -> Optional[int]:
+    """Run an optional repository capability, or return None when unadvertised."""
+    bus = _find_command_bus(repo_root)
+    if bus is None:
+        return None
+
+    if bus.suffix == ".py":
+        cmd = [sys.executable, str(bus), capability, *extra]
+    elif bus.suffix == ".ps1":
+        powershell = shutil.which("pwsh") or shutil.which("powershell")
+        if not powershell:
+            return None
+        cmd = [powershell, "-ExecutionPolicy", "Bypass", "-File", str(bus), capability, *extra]
+    else:
+        shell = shutil.which("bash") or shutil.which("sh")
+        if not shell:
+            return None
+        cmd = [shell, _shell_path(bus, shell), capability, *extra]
+
+    result = subprocess.run(cmd, cwd=repo_root, env=_stripped_env(), capture_output=True, text=True)
+    unknown = result.returncode == 2 and "invalid choice" in (result.stdout + result.stderr).lower()
+    if unknown:
+        return None
+    if result.stdout:
+        sys.stdout.write(result.stdout)
+    if result.stderr:
+        sys.stderr.write(result.stderr)
+    return result.returncode
+
+
+def _preflight_repository_removal(worktree: Path) -> Optional[int]:
+    return _dispatch_capability(
+        worktree,
+        "worktree-remove",
+        "--check",
+        "--worktree-root",
+        str(worktree),
+    )
+
+
+def _apply_repository_removal(worktree: Path) -> Optional[int]:
+    return _dispatch_capability(
+        worktree,
+        "worktree-remove",
+        "--apply",
+        "--worktree-root",
+        str(worktree),
+    )
+
+
 def _check_worktree(repo_root: Path, target: str) -> tuple[int, Path, str]:
     """Return (exit_code, worktree_path, summary).
 
@@ -134,6 +238,19 @@ def _check_worktree(repo_root: Path, target: str) -> tuple[int, Path, str]:
 
     if worktree == repo_root.resolve():
         return 1, worktree, f"Would fail: refusing to remove the main repository checkout ({worktree})"
+
+    try:
+        if _is_worktree_locked(repo_root, worktree):
+            return 1, worktree, f"Would fail: worktree is locked and must be unlocked before removal ({worktree})"
+    except (OSError, subprocess.SubprocessError) as exc:
+        return 1, worktree, f"Would fail: could not check worktree lock state: {exc}"
+
+    try:
+        cleanup = _preflight_repository_removal(worktree)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return 1, worktree, f"Would fail: repository cleanup preflight could not run: {exc}"
+    if cleanup not in (None, 0):
+        return cleanup, worktree, "Would fail: repository cleanup preflight refused worktree removal"
 
     return 1, worktree, f"Would remove worktree {worktree} (matched by {target!r})"
 
@@ -154,6 +271,27 @@ def _apply_remove(repo_root: Path, worktree: Path, force: bool) -> int:
             "refusing removal without explicit --force:\n" + consumer_changes,
             file=sys.stderr,
         )
+        return 1
+
+    try:
+        if _is_worktree_locked(repo_root, worktree):
+            print("error: worktree is locked; unlock it before removing its resources", file=sys.stderr)
+            return 1
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"error: could not check worktree lock state; refusing cleanup: {exc}", file=sys.stderr)
+        return 1
+
+    try:
+        cleanup_check = _preflight_repository_removal(worktree)
+        if cleanup_check not in (None, 0):
+            print("error: repository cleanup preflight refused worktree removal", file=sys.stderr)
+            return cleanup_check
+        cleanup_apply = _apply_repository_removal(worktree) if cleanup_check is not None else None
+        if cleanup_apply not in (None, 0):
+            print("error: repository cleanup failed; worktree is preserved", file=sys.stderr)
+            return cleanup_apply
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"error: repository cleanup failed; worktree is preserved: {exc}", file=sys.stderr)
         return 1
 
     has_submodules = _declares_submodules(worktree)

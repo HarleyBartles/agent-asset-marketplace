@@ -359,6 +359,11 @@ def _configure_worktree(
         print(f"error: installing dependencies failed in {worktree_root}", file=sys.stderr)
         return exit_code
 
+    exit_code = _dispatch_capability(worktree_root, "worktree-setup", "--apply")
+    if exit_code is not None and exit_code != 0:
+        print(f"error: repository worktree setup failed in {worktree_root}", file=sys.stderr)
+        return exit_code
+
     print(f"Worktree ready at {worktree_root}")
     return 0
 

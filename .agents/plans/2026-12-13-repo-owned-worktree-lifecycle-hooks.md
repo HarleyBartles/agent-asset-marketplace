@@ -1,6 +1,6 @@
 # Repo-owned worktree lifecycle hooks
 
-Status: in-progress.
+Status: implementation-complete-awaiting-review.
 
 Goal: Let the generic worktree helper invoke optional repository-owned setup and teardown capabilities, so a repository can provision its local environment on creation and safely release it on removal without a repo-specific fork.
 
@@ -14,10 +14,10 @@ Goal: Let the generic worktree helper invoke optional repository-owned setup and
 
 ## Execution
 
-1. [ ] Commit this plan before implementation.
-2. [ ] Add exact lifecycle dispatch semantics and behavior tests. Prove the new refusal and failure tests fail for the intended reason before restoring the implementation.
-3. [ ] Update both source skill instructions and add positive, negative, absent-hook, dirty-tree, ordering, and setup-failure coverage.
-4. [ ] Run focused script tests and `py -3 tools/run.py marketplace --apply`, then check generated artifacts and `git diff --check`.
+1. [x] Commit this plan before implementation.
+2. [x] Add exact lifecycle dispatch semantics and behavior tests. Prove the new refusal and failure tests fail for the intended reason before restoring the implementation.
+3. [x] Update both source skill instructions and add positive, negative, absent-hook, dirty-tree, ordering, and setup-failure coverage.
+4. [x] Run focused script tests and `tools/run.py marketplace --apply`, then check generated artifacts and `git diff --check`.
 5. [ ] Obtain independent review of the exact tree, including consumer safety, cleanup authority, failure handling, compatibility, and tests. Address findings and re-review.
 6. [ ] Commit through the tracked hook and prepare a focused Draft PR into `main`; do not merge without fresh review and required checks.
 
