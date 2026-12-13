@@ -95,7 +95,7 @@ The default base is the latest tip of `origin`'s advertised default branch, such
 
 ## Step 2: Project Setup
 
-The bundled script performs dependency setup. Check its result; do not repeat installation unless the consumer's guidance requires an additional step.
+The bundled script performs dependency setup. After dependencies succeed, it invokes the optional repository command-bus capability `worktree-setup --apply`. Repositories can use that hook to create ignored local configuration or provision checkout-scoped services. The hook should be safe to retry after a partial setup and must not disclose secrets in output. A missing capability is ignored, which preserves behavior for repositories without a lifecycle hook. A failing capability leaves the registered worktree in place and stops creation; inspect and recover it rather than deleting it automatically. Check the setup result; do not repeat installation unless the consumer's guidance requires an additional step.
 
 ## Step 3: Verify Clean Baseline
 
