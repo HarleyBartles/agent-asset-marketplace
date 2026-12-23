@@ -62,7 +62,9 @@ async function gitInit(directory: string) {
     const normalized = normalize(resolve(directory));
     const tmpDir = normalize(resolve(tmpdir()));
 
-    if (!normalized.startsWith(tmpDir)) {
+    const prefix = tmpDir.endsWith(sep) ? tmpDir : tmpDir + sep;
+
+    if (normalized !== tmpDir && !normalized.startsWith(prefix)) {
       throw new Error(
         `Refusing git init outside temp dir during tests: ${directory}`
       );

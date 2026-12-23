@@ -35,9 +35,11 @@ The workspace lives outside the repository at the host-resolved sibling scratch 
 
 ## Scripts
 
-- `py -3 scripts/workspace.py --apply [PLAN_FILE]` — workspace resolver.
-- `py -3 scripts/task_brief.py --apply PLAN_FILE TASK_NUMBER [OUTFILE]` — task-brief extractor.
-- `py -3 scripts/review_package.py --apply PLAN_FILE BASE HEAD [OUTFILE]` — review-package builder; `PLAN_FILE` can be `-` for no plan.
+Resolve helper scripts under this skill's directory supplied by the active runtime. In examples, `<runtime-skill-path-for-subagent-workspace>` is a placeholder for that runtime-provided directory, not a consumer `.agents/skills/` path.
+
+- `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/workspace.py --apply [PLAN_FILE]` — workspace resolver.
+- `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/task_brief.py --apply PLAN_FILE TASK_NUMBER [OUTFILE]` — task-brief extractor.
+- `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/review_package.py --apply PLAN_FILE BASE HEAD [OUTFILE]` — review-package builder; `PLAN_FILE` can be `-` for no plan.
 
 All helpers are Python 3 CLIs. They default to read-only `--check` behavior; filesystem writes require `--apply`. They print the absolute output path and write UTF-8 without a BOM so subagent `read` can open the files.
 
@@ -45,16 +47,16 @@ All helpers are Python 3 CLIs. They default to read-only `--check` behavior; fil
 
 For subagent-driven plans:
 
-1. Run `py -3 scripts/workspace.py --apply PLAN_FILE` and capture the printed path.
-2. Run `py -3 scripts/task_brief.py --apply PLAN_FILE <task-number>` to produce the task brief.
-3. Run `py -3 scripts/review_package.py --apply PLAN_FILE BASE HEAD` to produce the review package.
+1. Run `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/workspace.py --apply PLAN_FILE` and capture the printed path.
+2. Run `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/task_brief.py --apply PLAN_FILE <task-number>` to produce the task brief.
+3. Run `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/review_package.py --apply PLAN_FILE BASE HEAD` to produce the review package.
 4. Write the subagent prompt and report under the same workspace.
 5. When the task is done, the scratch directory can be discarded.
 
 For branch or PR review:
 
-1. Run `py -3 scripts/workspace.py --apply` with no plan file and capture the workspace path.
-2. Run `py -3 scripts/review_package.py --apply - <base> <head> <output-path>` to produce the UTF-8 diff package.
+1. Run `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/workspace.py --apply` with no plan file and capture the workspace path.
+2. Run `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/review_package.py --apply - <base> <head> <output-path>` to produce the UTF-8 diff package.
 3. Write `pr.json` and `review-log.md` under the same resolved review workspace. Existing legacy scratch directory names such as `iterative-review-<pr_number>` need not be renamed; they do not require that skill to be installed.
 
 ## Rules

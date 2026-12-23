@@ -64,7 +64,7 @@ Generic polling function:
 ```typescript
 async function waitFor<T>(
   condition: () => T | undefined | null | false,
-  description: string,
+  description = 'condition',
   timeoutMs = 5000
 ): Promise<T> {
   const startTime = Date.now();
@@ -86,11 +86,14 @@ See `condition-based-waiting-example.ts` in this directory for complete implemen
 
 ## Common Mistakes
 
-**❌ Polling too fast:** `setTimeout(check, 1)` - wastes CPU **✅ Fix:** Poll every 10ms
+**❌ Polling too fast:** `setTimeout(check, 1)` - wastes CPU
+**✅ Fix:** Poll every 10ms
 
-**❌ No timeout:** Loop forever if condition never met **✅ Fix:** Always include timeout with clear error
+**❌ No timeout:** Loop forever if condition never met
+**✅ Fix:** Always include timeout with clear error
 
-**❌ Stale data:** Cache state before loop **✅ Fix:** Call getter inside loop for fresh data
+**❌ Stale data:** Cache state before loop
+**✅ Fix:** Call getter inside loop for fresh data
 
 ## When Arbitrary Timeout IS Correct
 

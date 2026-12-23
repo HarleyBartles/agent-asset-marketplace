@@ -6,9 +6,9 @@ Use when the execution skill you are in differs from the `Execution Strategy` wr
 
 When picking an execution lane, follow this order:
 
-1. **Human explicit direction.** The user told you which skill to use, or explicitly chose a lane (for example, by typing `executing-plans`). This wins over all other signals.
-2. **Your own assessment of the plan.** If the user did not direct the lane, read the plan, look at the task shape, and choose the lane that fits best.
-3. **The plan's `Execution Strategy`.** This is a recommendation, not a command. It is one input to your decision.
+1. **Human explicit direction.** The human partner told you which skill to use, or explicitly chose a lane. This wins over all other signals.
+2. **The human-approved plan lane.** The `Execution Strategy` recorded after plan review is the operative recommendation for this plan.
+3. **Your own assessment of the plan.** Use this only when neither the human nor the approved plan settles the lane.
 
 ## One-lane rule
 
@@ -22,10 +22,10 @@ Then see it through. Do not switch lanes mid-execution unless the human asks you
 
 ## When the plan recommends a different lane
 
-If the plan's `Execution Strategy` does not match the lane you chose, do not ask the human for confirmation by default. Instead:
+If the plan's `Execution Strategy` does not match the lane you are about to use, stop long enough to identify the authority for the mismatch:
 
-1. Note the mismatch:
-   - "Plan recommends `subagent-driven-development`. I am using `executing-plans` because you invoked it."
-   - "Plan recommends `executing-plans`. I am using `subagent-driven-development` because the tasks are independent and this is the better fit."
-2. Confirm to yourself that you have human direction or a defensible assessment for the mismatch.
-3. Proceed. If you can give neither human direction nor a clear assessment, raise a focused question to the human.
+- human direction: name it and proceed;
+- approved plan lane: follow it unless the human changed direction later;
+- no settled lane: make a defensible assessment from the plan, record it in the execution ledger and final report, and proceed.
+
+Do not silently override an approved plan lane because the template or the active skill names a different default.

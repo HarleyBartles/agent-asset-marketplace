@@ -18,7 +18,6 @@ metadata:
     - a substitute for brainstorming.
   related_skills:
     - brainstorming
-    - handoff-gates
     - executing-plans
     - subagent-driven-development
     - writing-roadmaps
@@ -27,52 +26,29 @@ license: MIT
 
 ## Provenance
 
-This marketplace-maintained derivative is based on `obra/superpowers` v6.4.1 commit `5bf4e78011075bcfc0dc295f0724994cd123ee71` under the MIT License. Upstream source is not vendored; this directory contains the maintained Superpowers+ implementation.
+This marketplace-maintained derivative is based on `obra/superpowers` v7.1.0 commit `522986dabe61efd8bee711a6ffe30df679cf6195` under the MIT License. Upstream source is not vendored; this directory contains the maintained Superpowers+ implementation.
 
 # Writing Plans
 
 ## Overview
 
-Write comprehensive implementation plans assuming the engineer has zero context for our codebase and questionable taste. Document everything they need to know: which files to touch for each task, code, testing, docs they might need to check, how to test it. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
-
-Assume they are a skilled developer, but know almost nothing about our toolset or problem domain. Assume they don't know good test design very well.
+Write implementation plans for an engineer who has not seen this codebase or this spec. Assume they write idiomatic code in the project's language once they know the exact interface and the exact test, and that they will make a reasonable choice wherever the plan leaves one open. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, which tests prove each task. Document those. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
 
 **Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
-
-**First step:** If you were not already routed here by `using-superpowers-plus`, invoke `using-superpowers-plus` first. Then read this skill's baseline (`references/planning-baseline.md`) and consult repository-resident planning guidance when the repository declares it, following its own entrypoints and paths. If no applicable local guidance exists, continue with the portable baseline.
 
 **Context:** If working in an isolated worktree, it should have been created via the `using-git-worktrees` skill at execution time.
 
 **Save plans to:** the repository-declared in-flight plan home. Use `.agents/plans/` only when the repository adopts it or declares no other home.
-
-- (User preferences for plan location override this default)
+- User preferences for plan location override this default
+- Commit the saved plan before handoff; execution skills read the committed file, not unsaved editor state
 
 ## Scope Check
 
-If the spec covers multiple independent subsystems, invoke `writing-roadmaps` to create a sequenced roadmap before writing any plan. If brainstorming already produced a roadmap, write Plan 1 from the roadmap and leave remaining subsystems as pending future plans. Each plan should produce working, testable software on its own.
+If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
 
-## When to stop and ask
+## Repository planning artifacts
 
-Before drafting a task, decide what to do when a plan item is missing scope or detail. Use this decision table:
-
-| Situation                                                                                | Use                                              |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Plan item has no acceptance criteria and the answer is not in durable source or the spec | `asking-clarifying-questions`                    |
-| The whole shape of the solution is unknown                                               | `brainstorming` to update the spec first         |
-| Plan item has acceptance criteria but is large                                           | Write the plan as a high-level draft and iterate |
-| Scope is in the spec but not yet broken into tasks                                       | Write the plan, then review                      |
-
-If a single missing fact blocks the next step, invoke `asking-clarifying-questions` before guessing.
-
-## Plan Lifecycle
-
-Plans are committed, in-flight execution artifacts. The active plan governs the work across sessions, but it is not durable repository truth.
-
-- **In-flight home:** the repository-declared plan location, preserving its conventions for ordinary and epic plans. If no location is declared, use `.agents/plans/`. Off-repo scratch is for transient session artifacts only; the plan itself lives in the in-flight plan home.
-- **Commit before handoff:** A plan must exist and be committed before it can be handed to `executing-plans` or `subagent-driven-development`. Execution skills read the saved, committed file, not unsaved editor state.
-- **Completion:** Follow the repository's planning-artifact policy. When it adopts `completed-artifact-custody`, resolve the immutable subscription revision and read its definition and local certification before using `completing-planning-artifacts`. Follow that version's retirement timing and status-recording requirements; the standard ID alone does not upgrade an older subscription. If a human requests the lifecycle without a subscription, apply the current definition only to that request. Under the current semantic definition, promote enduring decisions, retain governing artifacts through the completing PR, and retire eligible artifacts from the current base in the first substantive commit of the next slice; a marker is not required for discovery or retirement. Otherwise, follow local policy; ambient skill availability is not adoption.
-- **Completion boundary:** Checklist items describe work the executing agent can finish in the current slice. Human-owned post-handoff actions such as final approval, changing a PR from Draft to Ready, or merge must not remain as unchecked plan items. When the requested handoff is a fully reviewable Draft PR, complete the agent-owned publication and verification items and close the plan; record later human actions in the handoff or PR state instead. A Draft may keep a plan open only when the work is explicitly declared incomplete.
-- **Roadmap and index links:** Under the adopted custody standard, preserve live parent roadmaps while assessing completed child plans against their own scope. Do not create a permanent completed-artifact index solely for this lifecycle unless repository policy requires one. Non-adopters follow their local policy.
+Read `references/planning-baseline.md` before repo-backed planning. Follow the repository's planning-artifact lifecycle when it adopts one. Checklist items must be work the executing agent can finish in the current slice; human-owned post-handoff actions such as final approval, Ready transition, or merge belong in the handoff or PR state, not as unchecked implementation tasks.
 
 ## File Structure
 
@@ -87,27 +63,21 @@ This structure informs the task decomposition. Each task should produce self-con
 
 ## Task Right-Sizing
 
-A task is the smallest unit that carries its own test cycle and is worth a fresh reviewer's gate. When drawing task boundaries: fold setup, configuration, scaffolding, and documentation steps into the task whose deliverable needs them; split only where a reviewer could meaningfully reject one task while approving its neighbor. Each task ends with an independently testable deliverable.
+A task is the smallest unit that carries its own test cycle and is worth a
+fresh reviewer's gate. When drawing task boundaries: fold setup,
+configuration, scaffolding, and documentation steps into the task whose
+deliverable needs them; split only where a reviewer could meaningfully
+reject one task while approving its neighbor. Each task ends with an
+independently testable deliverable.
 
-## Right-Sizing and Escape Hatches
+## Step Granularity
 
-If you think "this is a lot" or "the plan is huge" while writing, you are at a scope sizing decision point. **MUST READ:** `references/plan-scope-sizing.md` and follow one of the three escape hatches before continuing.
-
-A long plan with well-sliced, independently testable tasks is not a problem. The `subagent-driven-development` execution lane is designed for that shape. A plan is too big only when it crosses independent concerns or one of its tasks cannot fit in one review cycle.
-
-## Bite-Sized Task Granularity
-
-**Each step is one action (2-5 minutes):**
-
+**Each step is one action with a checkable result:**
 - "Write the failing test" - step
 - "Run it to make sure it fails" - step
 - "Implement the minimal code to make the test pass" - step
 - "Run the tests and make sure they pass" - step
 - "Commit" - step
-
-## Recipient-relative planning
-
-Write each plan for the executor and stage that will receive it. Always make the observable goal, exclusions, seams, invariants, interfaces, authority, acceptance evidence, and task exits explicit. For Luna or lower-capability executors, pre-resolve consequential alternatives, name exact evidence homes and commands when known, and use finite decision tables where a choice would otherwise be rediscovered during execution. Exact implementation code is optional unless the code shape itself is the contract; specify behavior, interfaces, and evidence rather than pretending pseudocode is a guarantee.
 
 ## Plan Document Header
 
@@ -116,7 +86,7 @@ Write each plan for the executor and stage that will receive it. Always make the
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use `subagent-driven-development` (recommended) or `executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development or executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -124,10 +94,10 @@ Write each plan for the executor and stage that will receive it. Always make the
 
 **Tech Stack:** [Key technologies/libraries]
 
+**Execution Strategy:** `[subagent-driven-development | executing-plans | dispatching-parallel-agents | manual]` - [plan-specific reason]
+
 **Spec:** [path to the spec/design doc this plan implements — the plan
 argues from the spec, so the spec travels with it; executors read both]
-
-**Execution Strategy:** `subagent-driven-development` (default for independent tasks) — `executing-plans` (for tightly coupled/sequential tasks), `dispatching-parallel-agents` (for 2+ independent parallel tracks), or `manual` (for human-driven work). The planner picks the recommended lane.
 
 ## Global Constraints
 
@@ -138,12 +108,15 @@ include this section.]
 
 ## Review Focus
 
-[Up to five input classes or failure modes the spec implies but the draft
-tasks do not yet exercise, most likely first. Name the condition and the
-behavior a reasonable user would expect. For every line, add the covering
-test to the task that owns the code; this section is the index, not a
-substitute for tests in the owning task. An empty section means the review
-found no uncovered case.]
+[The five input classes or failure modes the spec implies but no task's
+tests exercise that are most likely to bite a person using this software
+— one line each, naming the input or condition and the behavior a
+reasonable person would expect, most likely first. The spec is a vision
+document: it says what the software must do, not everything it will
+meet, and its silence on an input is not permission for that input to
+break the program. Write the list here, once, with the spec in front of
+you. Then, for each line, add the test that pins it to the task that
+owns the code, in that task's own step style.]
 
 ---
 ```
@@ -155,7 +128,7 @@ found no uncovered case.]
 
 **Files:**
 - Create: `exact/path/to/file.py`
-- Modify: `exact/path/to/existing.py:123-145`
+- Modify: `exact/path/to/existing.py`
 - Test: `tests/exact/path/to/test.py`
 
 **Interfaces:**
@@ -177,12 +150,11 @@ def test_specific_behavior():
 Run: `pytest tests/path/test.py::test_name -v`
 Expected: FAIL with "function not defined"
 
-- [ ] **Step 3: Write minimal implementation**
+- [ ] **Step 3: Implement `function(input: InputType) -> ResultType` in `exact/path/to/file.py`**
 
-```python
-def function(input):
-    return expected
-```
+One line on the approach when the signature and the test leave a choice
+(which library call, which data structure); a code block only for an
+algorithm they do not determine.
 
 - [ ] **Step 4: Run test to verify it passes**
 
@@ -193,45 +165,61 @@ Expected: PASS
 
 ```bash
 git add tests/path/test.py src/path/file.py
-git commit -m "feat: add specific feature"
+git commit -m "add specific feature"
 ```
 ````
 
-## No Placeholders
+## What a Step Contains
 
-Every step must contain the actual content an engineer needs. These are **plan failures** — never write them:
+A step is done when the implementer can write exactly one reasonable thing
+from it. That is the whole requirement: unambiguous, not complete. Each kind
+of step carries what makes it unambiguous and nothing more:
 
-- "TBD", "TODO", "implement later", "fill in details"
-- "Add appropriate error handling" / "add validation" / "handle edge cases"
-- "Write tests for the above" (without actual test code)
-- "Similar to Task N" (repeat the code — the engineer may be reading tasks out of order)
-- Steps that describe what to do without showing how (code blocks required for code steps)
-- References to types, functions, or methods not defined in any task
+- **A test step:** the test's name and its assertions, as code, with the
+  spec's exact values in them.
+- **A code step:** the exact signature (name, parameters, return type), the
+  file it lives in, and the specific values the spec pins. The implementer
+  writes the body. A body appears only for an algorithm the signature and
+  tests do not determine, or for exact copy the spec fixes.
+- **A verification step:** the command to run and the output that means it
+  passed.
+- **A reference to another task:** that task's Interfaces block says what
+  to use; the plan does not repeat that task's code.
 
-## Self-review & plan-readiness gate
+A plan is the set of decisions the implementer cannot make alone. A plan
+longer than the code it describes has written the code instead. Lines that
+decide nothing ("TBD", "handle edge cases", "add appropriate validation",
+"write tests for the above", a type or function no task defines) are the
+opposite failure, and the self-review catches both.
 
-After writing the complete plan, look at the spec with fresh eyes and check the plan against it. Then use `handoff-gates` `plan-readiness` lane as the plan-readiness gate. These are the same step: the self-review produces the plan, and the readiness gate rates it.
+## Self-Review
+
+After writing the complete plan, look at the spec with fresh eyes and check the plan against it. This is a checklist you run yourself — not a subagent dispatch.
 
 **1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? List any gaps.
 
-**2. Placeholder scan:** Search your plan for red flags — any of the patterns from the "No Placeholders" section above. Fix them.
+**2. Step scan:** Every step must let the implementer write exactly one reasonable thing, and no step may carry more than that: a line that decides nothing is a gap, a function body the signature and tests already determine is a transcript. Fix both.
 
 **3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
 
-**4. Review Focus:** With the spec in front of you, identify up to five untested input classes or failure modes most likely to bite a reasonable user. Put them in `Review Focus`, then add each covering test to the owning task.
+**4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
 
-**5. Plan Size and Lane Check:** Did you think the plan was too large while writing? If yes, did you apply one of the escape hatches in `references/plan-scope-sizing.md`? Is the `Execution Strategy` field filled with an allowed value and a clear rationale? Treat the template's `subagent-driven-development (recommended)` parenthetical as a candidate, not proof. After the full task structure is visible, ask which lane you actually recommend and compare it with the nearest credible alternative using the evidence required by `handoff-gates` `plan-readiness`. Do not use plan length or task count alone. After the gate, rewrite the saved `Execution Strategy` field to match its selected lane and add a concise plan-specific reason. The gate result is authoritative for the saved field. Keep the required subskill header unchanged.
+**5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous.
 
-**6. Plan-readiness rating:** Use the `handoff-gates` `plan-readiness` lane. Rate the plan for execution confidence (8/10 floor, 9/10 target), report the rating in the current handoff, and do not persist it or execute below 8/10.
-
-If you find issues during the self-review, fix them inline and re-run the plan-readiness gate. If you find a spec requirement with no task, add the task.
+If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 
 ## Execution Handoff
 
-After the saved plan meets the readiness floor and its `Execution Strategy` field matches the gate's plan-specific recommendation, link the saved plan for human review before implementation. If the human already explicitly supplied an execution method, preserve it: ask them to review the saved plan and confirm that it captures what they want, without reopening lane selection. Otherwise, report the lane selected by the gate, its nearest alternative, the plan evidence and trade-off, and the execution cost:
+After saving, committing, and self-reviewing the plan, link it for your human partner to read. If they have already explicitly supplied an execution method, ask them to review the plan and confirm it captures what they want; wait for that review before implementation, then preserve the supplied method. Otherwise, ask them to review the plan and choose an execution method before implementation.
 
-> "Plan complete and saved to `<declared plan path>`. Plan-readiness selected `<strategy>` over `<alternative>` because `<plan-specific evidence and trade-off>`. The plan-readiness rating is `<X>/10`. Do you want to proceed with the selected strategy, or switch to another lane?"
+When no execution method has already been supplied, present the choice accurately:
 
-Describe the choice accurately: `subagent-driven-development` buys a fresh implementer and reviewer per task plus whole-branch review; Native `executing-plans` keeps implementation inline and buys one fresh whole-branch review. Recommend from task coupling, consequence, and verification burden—not from a blanket preference for either lane.
+- **Subagent-driven** - a fresh subagent implements each task and a fresh reviewer checks it before the next one starts, then a whole-branch review at the end. Most thorough; costs a fresh context per task and per review.
+- **Native** - you implement every task inline in this session, then one fresh reviewer on a strong route checks the whole branch. Cheapest and faster; no independent review until the end.
+- **Parallel tracks** - use `dispatching-parallel-agents` only when the plan genuinely contains independent tracks that can proceed without shared-state conflicts.
 
-If the user chooses a different lane, note it in the handoff and let the executing skill handle the override. Do not re-derive the whole plan from scratch.
+Make a plan-specific recommendation from task coupling, consequence, verification burden, and context-reconstruction cost. Do not use plan length or task count alone. After the human chooses, record the selected lane and a concise reason in the saved plan's `Execution Strategy` field before execution when the field is absent or stale. Do not re-derive the whole plan.
+
+**If subagent-driven chosen:** use `subagent-driven-development`.
+
+**If native chosen:** use `executing-plans`.

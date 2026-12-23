@@ -8,7 +8,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -19,7 +19,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -41,7 +41,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -52,7 +52,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -63,18 +63,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
-      }
-    },
-    {
-      "name": "handoff-gates",
-      "source": "handoff-gates",
-      "provenance": {
-        "source_category": "first_party",
-        "content_mode": "verbatim",
-        "source_family": "first_party",
-        "copy_expectation": "byte_identical",
-        "provenance_note": "First-party helper skill bundled verbatim; not derived from the obra/superpowers upstream snapshot."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -107,7 +96,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -118,7 +107,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -140,7 +129,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -162,7 +151,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -173,7 +162,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -184,7 +173,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -195,7 +184,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -206,7 +195,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -217,7 +206,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {
@@ -239,7 +228,7 @@
         "content_mode": "verbatim",
         "source_family": "first_party",
         "copy_expectation": "byte_identical",
-        "provenance_note": "First-party skill derived from the obra/superpowers v6.4.1 MIT upstream basis recorded in `SOURCE.md`."
+        "provenance_note": "First-party skill derived from the obra/superpowers v7.1.0 MIT upstream basis recorded in `SOURCE.md`."
       }
     },
     {

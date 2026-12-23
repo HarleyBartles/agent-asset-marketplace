@@ -28,7 +28,7 @@ license: MIT
 
 ## Provenance
 
-This marketplace-maintained derivative is based on `obra/superpowers` v6.4.1 commit `5bf4e78011075bcfc0dc295f0724994cd123ee71` under the MIT License. Upstream source is not vendored; this directory contains the maintained Superpowers+ implementation.
+This marketplace-maintained derivative is based on `obra/superpowers` v7.1.0 commit `522986dabe61efd8bee711a6ffe30df679cf6195` under the MIT License. Upstream source is not vendored; this directory contains the maintained Superpowers+ implementation.
 
 # Finishing a Development Branch
 
@@ -42,6 +42,12 @@ Resolve the helper script under this skill's directory supplied by the active ru
 
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
+## Never-committed files are not yours to delete
+
+A file in a worktree that was never committed (anything `git status --porcelain` lists) exists nowhere else: not on any branch, not in git history, not recoverable. Do not delete it yourself, by any route: no `rm`, no `git clean`, no `git stash`, no `git checkout` or `git restore`, and no forced worktree removal. "Clean up", "remove the worktree", and "delete the branch" do not cover these files. Only your human partner's answer about these specific files does.
+
+If you ask and get no answer, the answer is keep them: leave the files and their worktree in place, finish the rest of the work, and end your turn with the file list and the question.
+
 ## Post-merge re-entry
 
 When a PR merged externally while the agent was away, do not show the pre-integration menu. Prove the exact published work before retiring it:
@@ -50,7 +56,7 @@ When a PR merged externally while the agent was away, do not show the pre-integr
 2. Verify the PR's recorded head SHA equals the branch head being retired. If the branch moved after that recorded head SHA, stop: it contains additional work.
 3. Verify the PR's recorded merge result is contained in the current expected base history.
 4. Check whether the feature head is an ancestor of the base and record the branch-deletion command. Preserved ancestry selects `git branch -d <branch>`; verified non-ancestry integration selects deliberate `git branch -D <branch>` because ancestry-aware deletion cannot succeed.
-5. Run `scripts/remove_worktree.py --check <target>` and then `--apply` from outside the target worktree. The helper runs an optional repository command-bus capability `worktree-remove --check --worktree-root <path>` during preview; this check must be read-only. On apply, it first refuses consumer-owned dirty files unless explicitly authorized with `--force`, then repeats the repository preflight and runs `worktree-remove --apply --worktree-root <path>` before removing the Git worktree. A repository hook can stop removal if ownership is ambiguous or cleanup fails; a missing hook preserves the generic helper's existing behavior. The repository hook owns resource identity checks and cleanup scope, and must not disclose secrets in output. Use `--force` only with explicit authority to discard consumer-owned modified or untracked files.
+5. Run `py -3 <runtime-skill-path-for-finishing-a-development-branch>/scripts/remove_worktree.py --check <target>` and then `py -3 <runtime-skill-path-for-finishing-a-development-branch>/scripts/remove_worktree.py --apply <target>` from outside the target worktree. The helper runs an optional repository command-bus capability `worktree-remove --check --worktree-root <path>` during preview; this check must be read-only. On apply, it first refuses consumer-owned dirty files unless explicitly authorized with `--force`, then repeats the repository preflight and runs `worktree-remove --apply --worktree-root <path>` before removing the Git worktree. A repository hook can stop removal if ownership is ambiguous or cleanup fails; a missing hook preserves the generic helper's existing behavior. The repository hook owns resource identity checks and cleanup scope, and must not disclose secrets in output. Use `--force` only with explicit authority to discard consumer-owned modified or untracked files.
 6. After the worktree is gone, run the selected branch-deletion command and verify the local branch ref no longer exists.
 
 Squash is a common reason ancestry is absent, but convention is not proof. The merged state, expected base, recorded head SHA, recorded merge result, and current graph are the proof. Stop if any identity or integration fact is ambiguous.
@@ -96,6 +102,22 @@ GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 # before cleanup (Step 6) needs this value
 WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ```
+
+If `GIT_DIR != GIT_COMMON`, list files that exist only in this worktree:
+
+```bash
+git status --porcelain -uall
+```
+
+If it prints anything, the worktree cannot be cleaned up until your human partner decides what happens to those files (see Step 6). Tests and the chosen integration can still go ahead.
+
+Superpowers plan workspaces and persisted brainstorm sessions can be self-ignoring, so `git status` may omit them. From the top of the worktree, check for surviving local scratch directories too:
+
+```bash
+find .superpowers/sdd .superpowers/brainstorm -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true
+```
+
+Each printed directory counts alongside the `git status` listing above and stops cleanup until your human partner decides (see Step 6). Off-repo canonical scratch under `_agent-scratch` is outside the worktree and does not block removal, but any rulings it contains must already have been reported by the executor.
 
 This determines which menu to show and how cleanup works:
 
@@ -172,6 +194,8 @@ git push -u origin <feature-branch>
 
 Then create the pull/merge request against <base-branch> with the forge's tooling — its CLI if one is available, or the creation URL most forges print when you push — following the repo's PR template and conventions if present, and report the URL to your human partner.
 
+If a plan executor's final message listed deferred minors or parked findings, copy those lines into the PR description under `Deferred items`: that is where your human partner reviews, and it outlives the session.
+
 Before opening a PR or changing its draft state, follow repository-declared PR workflow guidance when it exists, including any local draft-to-ready transition. If no such guidance exists, follow this skill's portable publication guidance.
 
 Keep the worktree — your human partner iterates on PR feedback there.
@@ -219,25 +243,28 @@ py -3 <runtime-skill-path-for-finishing-a-development-branch>/scripts/remove_wor
 py -3 <runtime-skill-path-for-finishing-a-development-branch>/scripts/remove_worktree.py --apply "$WORKTREE_PATH"
 ```
 
-**If removal is refused** (`contains modified or untracked files`): the worktree holds files that exist nowhere else — uncommitted plans, notes, or scratch work. Never `--force` on your own initiative. Show your human partner what is at stake and ask:
+**If removal is refused** (`contains modified or untracked files`), or Step 2 listed files: the worktree holds files that exist nowhere else - uncommitted plans, notes, or scratch work. Stop cleanup here. Leave the worktree, its files, and its branch exactly as they are, and ask:
 
 ```bash
 git -C "$WORKTREE_PATH" status --porcelain -uall
 ```
 
 ```
-Worktree removal refused — these files were never committed:
+Merged and tested. I stopped before removing the worktree, because these files in <path> were never committed and exist nowhere else (not in git history):
 
 <file list>
 
-1. Commit them to <branch> before cleanup
-2. Move them into <main repo root>
-3. Delete them (unrecoverable)
+a. Commit them to <branch>, then I remove the worktree
+b. Move them into <main repo root>, then I remove the worktree
+c. Delete them permanently
+d. Leave the worktree as it is
 
 Which?
 ```
 
-Carry out the choice, then remove the worktree.
+Act only on the choice they pick. No answer means (d), leave the worktree. Never pick (c), delete, for them, and never describe deleted files as recoverable.
+
+Directories under `.superpowers/` are local scratch and mockups, not branch commits. Move them into `<main repo root>`, delete them only after explicit selection, or leave the worktree as it is; never commit or force-add (`git add -f`) them. Once both Step 2 checks print nothing, remove the worktree.
 
 **Otherwise:** The host environment owns this workspace — leave it in place. If your platform provides a workspace-exit tool, use it.
 
@@ -259,8 +286,13 @@ Carry out the choice, then remove the worktree.
 | "They seem done with this feature — I'll offer to discard it" | The menu is complete as written. Discard happens only when your human partner asks for it in so many words.                |
 | "'Yeah, get rid of it' counts as confirmation"                | Only the typed word `discard` authorizes deletion.                                                                         |
 | "The PR is up, so the worktree is clutter now"                | PR feedback gets fixed in that worktree. It stays until the work lands.                                                    |
-| "This other worktree looks stale — I'll clean it too"         | Clean up only worktrees under `.worktrees/` or `worktrees/`. Everything else belongs to the host.                          |
+| "This other worktree looks stale — I'll clean it too"         | Clean up only worktrees under `.worktrees/` or `worktrees/`, or under the worktree directory the instructions declare. Everything else belongs to the host. |
 | "Removal refused — `--force` is just finishing the cleanup"   | The refusal means files exist only in that worktree. `--force` destroys them permanently. Show your human partner and ask. |
+| "I'll delete the untracked files first, so removal works without `--force`" | Same loss as `--force`. `rm`, `git clean`, and `git stash` are all deletion here. Show the list and ask. |
+| "They said clean up, so that covers these files"              | They asked to clean up a worktree. They have not seen these files. Ask about the files.                  |
+| "I asked, the question was skipped, so I'll use my judgment"  | A skipped question is not a yes. Keep the files, leave the worktree, ask in your final message.          |
+| "They're only scratch notes"                                  | You can't know what they're worth. Only your human partner can.                                          |
+| "They can be restored from git history"                       | Never-committed files are not in git history. Once deleted, they are gone.                               |
 | "The merged-result failure is probably flaky"                 | A failing merged result stops everything. Branch and worktree stay put while you investigate.                              |
 | "The base branch is obviously main"                           | Confirm the fork point or ask. Merging into the wrong base is expensive to undo.                                           |
 | "The push was rejected — force-push will fix it"              | A rejected push means the remote moved. Investigate; force-push only on your human partner's explicit request.             |

@@ -78,6 +78,20 @@ def test_new_help_exits_zero() -> None:
     assert "branch" in result.stdout.lower()
 
 
+def test_new_check_without_branch_is_read_only_and_exits_zero(tmp_path: Path) -> None:
+    repo = _make_repo(tmp_path, "check-only-repo")
+    result = subprocess.run(
+        [sys.executable, str(NEW_WORKTREE), "--check"],
+        cwd=repo,
+        env=_stripped_env(),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "pass a branch" in result.stdout.lower()
+    assert "traceback" not in result.stderr.lower()
+
+
 def test_installed_new_worktree_runs_without_repo_tools(tmp_path: Path) -> None:
     """The installed skill script must be self-contained and not rely on repo tools/."""
     installed_scripts = REPO_ROOT / "skills" / "using-git-worktrees" / "scripts"

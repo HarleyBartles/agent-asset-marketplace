@@ -22,7 +22,6 @@ metadata:
   related_skills:
     - requesting-code-review
     - receiving-code-review
-    - handoff-gates
     - selecting-a-subagent
     - dispatching-parallel-agents
 license: MIT

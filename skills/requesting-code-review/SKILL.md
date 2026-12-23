@@ -28,7 +28,7 @@ license: MIT
 
 ## Provenance
 
-This marketplace-maintained derivative is based on `obra/superpowers` v6.4.1 commit `5bf4e78011075bcfc0dc295f0724994cd123ee71` under the MIT License. Upstream source is not vendored; this directory contains the maintained Superpowers+ implementation.
+This marketplace-maintained derivative is based on `obra/superpowers` v7.1.0 commit `522986dabe61efd8bee711a6ffe30df679cf6195` under the MIT License. Upstream source is not vendored; this directory contains the maintained Superpowers+ implementation.
 
 # Requesting Code Review
 
@@ -46,7 +46,6 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 
 **Mandatory:**
 
-- After each task in subagent-driven development
 - After completing major feature
 - Before merge to main
 
@@ -55,6 +54,8 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 - When stuck (fresh perspective)
 - Before refactoring (baseline check)
 - After fixing complex bug
+
+**Executing a plan?** subagent-driven-development reviews each task with its own task reviewer, and both it and executing-plans end with one whole-branch review using [code-reviewer.md](code-reviewer.md). Follow their review steps; do not add a review of your own after each task.
 
 ## How to Request
 
@@ -71,10 +72,10 @@ Describe the review needed, then consult `selecting-a-subagent` before every rev
 
 **Placeholders:**
 
-- `{DESCRIPTION}` - Brief summary of what you built
-- `{PLAN_OR_REQUIREMENTS}` - What it should do
-- `{BASE_SHA}` - Starting commit
-- `{HEAD_SHA}` - Ending commit
+- `[DESCRIPTION]` - Brief summary of what you built
+- `[PLAN_OR_REQUIREMENTS]` - What it should do
+- `[BASE_SHA]` - Starting commit
+- `[HEAD_SHA]` - Ending commit
 
 Supply the actual conducting-code-review skill location, usable runtime/catalog discovery entrypoints, repository/revision, review scope/lens, known capability limits, owned proof scratch and report destination. Fresh context removes conversation history, not access to skills or research. Resource suggestions are starting points. Select a route with actual resource/execution access adequate for the lens; if access is missing, preserve the best available review and recover through attributed dispatcher research or re-dispatch with real access. Require the concise review basis even when clean.
 
@@ -103,33 +104,6 @@ Inputs to pass to the subagent:
 The subagent uses the package and relevant context, cites files and lines, and protects reviewed source/index/revision. Focused tests and disposable proofs remain permitted under conducting-code-review. Include the shared skill/resource entrypoints, limits, scratch and report destination with the inputs above.
 
 Use the prepared-diff prompt template at [reviewer-prompt.md](reviewer-prompt.md).
-
-## Example
-
-```
-[Just completed Task 2: Add verification function]
-
-You: Let me request code review before proceeding.
-
-BASE_SHA=$(git log --oneline | grep "Task 1" | head -1 | awk '{print $1}')
-HEAD_SHA=$(git rev-parse HEAD)
-
-[Dispatch code reviewer subagent]
-  DESCRIPTION: Added verifyIndex() and repairIndex() with 4 issue types
-  PLAN_OR_REQUIREMENTS: the task from `<repository-declared plan path>`
-  BASE_SHA: a7981ec
-  HEAD_SHA: 3df7661
-
-[Subagent returns]:
-  Strengths: Clean architecture, real tests
-  Issues:
-    Important: Missing progress indicators
-    Minor: Magic number (100) for reporting interval
-  Assessment: Ready to proceed
-
-You: [Fix progress indicators]
-[Continue to Task 3]
-```
 
 ## Common Rationalizations
 

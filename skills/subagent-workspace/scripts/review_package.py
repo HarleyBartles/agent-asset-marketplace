@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from workspace import resolve_plan, workspace_path
+from workspace import atomic_write_text, resolve_plan_reference, workspace_path
 
 
 def _git(cwd: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
@@ -24,7 +24,7 @@ def _git(cwd: Path, *args: str, check: bool = True) -> subprocess.CompletedProce
 
 
 def _verify_revision(repo: Path, label: str, revision: str) -> bool:
-    result = _git(repo, "rev-parse", "--verify", "--quiet", revision, check=False)
+    result = _git(repo, "rev-parse", "--verify", "--quiet", f"{revision}^{{commit}}", check=False)
     if result.returncode:
         print(f"bad {label}: {revision}", file=sys.stderr)
         return False
@@ -38,6 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="validate and preview (default)")
     mode.add_argument("--apply", action="store_true", help="write the review package")
+    parser.add_argument("-C", dest="directory", help="run as if started in DIR")
     parser.add_argument("plan_file", nargs="?", help="plan path, or - for a plan-less package")
     parser.add_argument("base", nargs="?")
     parser.add_argument("head", nargs="?")
@@ -54,11 +55,21 @@ def main() -> int:
         print("No package requested; --check requires PLAN_FILE, BASE, and HEAD for a preview.")
         return 0
     try:
+        cwd = Path.cwd()
+        if args.directory:
+            cwd = Path(args.directory)
+            if not cwd.is_dir():
+                print(f"bad -C directory: {args.directory}", file=sys.stderr)
+                return 2
+            cwd = cwd.resolve()
+
         if args.plan_file == "-":
             plan = None
-            repo = Path(_git(Path.cwd(), "rev-parse", "--show-toplevel").stdout.strip())
+            repo = Path(_git(cwd, "rev-parse", "--show-toplevel").stdout.strip())
         else:
-            plan, repo = resolve_plan(args.plan_file, Path.cwd())
+            plan, repo, _ = resolve_plan_reference(args.plan_file, cwd, require_exists=False)
+            if not plan.is_file():
+                workspace_path(str(plan), cwd, apply=False)
         if not _verify_revision(repo, "BASE", args.base) or not _verify_revision(repo, "HEAD", args.head):
             return 2
         ancestor = _git(repo, "merge-base", "--is-ancestor", args.base, args.head, check=False)
@@ -72,16 +83,19 @@ def main() -> int:
         if args.out_file:
             output = Path(args.out_file)
             if not output.is_absolute():
-                output = repo / output
+                output = cwd / output
+            if not output.parent.is_dir():
+                print(f"review-package: output directory does not exist: {output.parent}", file=sys.stderr)
+                return 2
         else:
-            workspace = workspace_path(str(plan) if plan else None, repo, args.apply)
+            workspace = workspace_path(str(plan) if plan else None, cwd, args.apply)
             base_short = _git(repo, "rev-parse", "--short", args.base).stdout.strip()
             head_short = _git(repo, "rev-parse", "--short", args.head).stdout.strip()
             output = workspace / f"review-{base_short}..{head_short}.diff"
         if not args.apply:
             print(f"would write {output}: {count} commit(s)")
             return 0
-        commits = _git(repo, "log", "--oneline", f"{args.base}..{args.head}").stdout.rstrip()
+        commits = _git(repo, "log", "--format=medium", f"{args.base}..{args.head}").stdout.rstrip()
         stat = _git(repo, "diff", "--stat", f"{args.base}..{args.head}").stdout.rstrip()
         diff = _git(repo, "diff", "-U10", f"{args.base}..{args.head}").stdout.rstrip()
         content = (
@@ -90,8 +104,7 @@ def main() -> int:
             f"## Files changed\n{stat}\n\n"
             f"## Diff\n{diff}\n"
         )
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(content, encoding="utf-8", newline="\n")
+        atomic_write_text(output, content)
         print(f"wrote {output}: {count} commit(s), {output.stat().st_size} bytes")
         return 0
     except (FileNotFoundError, OSError, subprocess.CalledProcessError) as exc:

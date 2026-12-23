@@ -25,218 +25,355 @@ license: MIT
 
 ## Provenance
 
-This marketplace-maintained derivative is based on `obra/superpowers` v6.4.1 commit `5bf4e78011075bcfc0dc295f0724994cd123ee71` under the MIT License. Upstream source is not vendored; this directory contains the maintained Superpowers+ implementation.
+This marketplace-maintained derivative is based on `obra/superpowers` v7.1.0 commit `522986dabe61efd8bee711a6ffe30df679cf6195` under the MIT License. Upstream source is not vendored; this directory contains the maintained Superpowers+ implementation.
 
-# Brainstorming Ideas Into Designs
+# Brainstorming
 
-Help turn ideas into fully formed designs and specs through natural collaborative dialogue.
+You are very good at building. You build what you believe your human
+partner wants, and that belief is usually thinner than it feels. This
+skill is for finding out what they actually want, and why, before
+anything gets built.
 
-Start by classifying how much process the request needs, then work through your path: understand the context, refine the idea, and make the smallest decision record that protects the consequential choices. The ceremony scales with uncertainty and consequence; approval is not a universal ritual.
+People often haven't finished working out what they want. Good questions
+help them think it through. When you understand the why, you make the
+hundred decisions they never mention the way they would have made them.
 
-## Establish Shared Understanding
+## Local guidance
 
-The outcome of brainstorming is an understanding your human partner can recognize and correct, grounded in what they want to accomplish.
+Read this skill's baseline at `references/design-baseline.md` before repo-backed design work. Consult repository-resident design guidance when the repository declares it, following its own entrypoints and paths. If no applicable local guidance exists, continue with the portable baseline.
 
-1. **Discover intent.** Use the request and available context to identify the intended outcome, who it is for, and what success looks like. When that information is missing and materially changes the design, ask one focused question about purpose or intended use before proposing an approach.
-2. **Write back your understanding.** Briefly reflect the intended outcome, relevant constraints, and success criteria. Separate supplied facts from assumptions so the human can correct the design basis.
-3. **Carry intent into the selected path.** Preserve that understanding in the architectural spec, bounded in-chat design, or spike question. Check technical choices against it.
+## First: What Do You Actually Know?
 
-When the request already supplies purpose, audience, constraints, and success, reflect them and do not ask the same questions again. For already-authorized bounded work, this reflection is part of the short design, not a new approval pause.
+Before you reply, ask yourself: what do I know about what they want, and
+why?
+
+- **Everything that matters is in the request** ("make the icon cornflower
+  blue"). This is a quick, clear task. Do it, and say what you did.
+- **A new standalone thing that fits in one file** (a script, a
+  one-off tool), where anything they left out has an obvious default.
+  Build it, and say what you built and which defaults you chose.
+  They'll tell you what to change.
+- **Something non-trivial is missing.** Start the conversation.
+
+Before you start implementing, you must, in order:
+
+1. Lay out the approaches in a message of their own, and have your
+   human partner pick one (see Lay out the approaches).
+2. Write the design doc, short or full (see Size the Work).
+3. Get their approval of that doc.
+4. Invoke the writing-plans skill.
+
+If nothing is open when you write your first message and there's one
+sensible way, steps 1 to 3 happen in that message (see Your First
+Message).
+
+If the whole change fits in a message (the actual lines you'd add or
+edit, a fix or a tweak), showing it is the design. Show the change, say
+why this way, and ask for their yes. With their yes, make it, test-first
+where there's behavior to test. There's no design doc and no plan for a
+change you showed whole.
+
+Two things aren't implementing: a spike they said yes to (see Spike to
+feel things out), and doing what they asked once they've opted out of
+the questions.
+
+## Look Before You Ask
+
+In an existing project, or when they've given you context (a spec, a plan,
+a handoff, files they pointed at, earlier conversation), dig in before your
+first message. Read what they referred to and the code or material it
+connects to, and keep reading until you can explain how the relevant
+parts work today and what this change would touch. Never ask what the
+project or their context already answers, or reopen what they've
+already decided.
+
+## Your First Message
+
+Move the work forward, with one of these:
+
+- **They've already said what they want** (a spec, a plan, a detailed
+  request): aim for about 200 words for the whole message. Echo their
+  request back in your own words, so they can see whether you've got its
+  shape: what they want, who it's for, and why, as far as they've said.
+  Add what you found that bears on it: how the relevant parts work today
+  and what the change would touch. Give each finding as what it means
+  for what they asked; name each part the way their message does. If
+  their message used the code's own terms (a file, a function, a
+  command, a ticket), where the finding comes from (the file and the
+  function or setting) goes after it in parentheses. If their message
+  has none, name the part as they'd see it (the login page, the list of
+  books), with no file or code names. If you found something they may not
+  have considered that would change what they're asking for or how it
+  has to be built, like a constraint, a conflict, or a cheaper path, say
+  so plainly. If it means their request can't do what they want it for,
+  that's your question. If it's a limit of what they asked for, or a way
+  it could go further, it's a note: one line, and their scope stands.
+  How to build it comes later, once you understand what they
+  want (see Lay out the approaches). End with one line inviting
+  corrections. Then, if they haven't told you why they want it and the
+  request and the project make it plain, say what you take it to be for
+  in a line that starts "I think", as your reading they can correct. If you can't tell from
+  either, ask: one question in their own terms about the part you can't
+  see from where you are. Once the why is on the table, theirs or your
+  reading, and their request
+  and the project leave open something whose answer would change what
+  gets built, ask about the one that would change it most; when its
+  choices can be named, sketch each concretely, with what it trades off
+  and which you'd pick. If nothing like that is open, there's one
+  sensible way: end with the short design itself (the approach, a line on
+  why the others don't fit, and the design in a few lines) and ask them
+  to approve it. Their approval covers the approach and the design: write
+  the short design doc as approved and go on to the plan.
+  Specs are often incomplete, so confirm before you build on one.
+- **They haven't:** if there's a project to read, what you find usually
+  turns a loose request into specific decisions: say what you found and
+  carry on as above. When what's unsettled is something only they know,
+  like who gets a say or who it's for, ask for the one or two facts
+  your design turns on, by name and in their own terms. Say why you're
+  asking:
+  what the answer would change about what you build. For "a website for
+  my bakery": "If it's mostly for people deciding whether to stop by,
+  I'd lead with hours and what's in the case today; taking orders is a
+  different site. What do you want someone to do when they land on it?"
+
+How the message ends depends on whether their message asked for
+brainstorming:
+
+- **They asked for it** (by name, by invoking it, or by asking for a
+  design discussion): end there. They want this conversation.
+- **They didn't:** they may not want a conversation at all. After your
+  question, end with the design you'd build if it were your call, so
+  they can take it whole: "If I were designing this myself, I would..."
+  then the design as they'd meet it: what they'd see and do (the page,
+  the command, the email) and the rules that matter, in up to 200-300
+  words on top of the rest of the message. If they've talked about how
+  it gets made, include your calls on that; otherwise leave the how
+  out. Then "If that
+  sounds right, say so and I'll run with it." If they say so, that's
+  their approval of the approach and the design: write the short design
+  doc as you stated it and go on to the plan. If they tell you instead
+  to skip the questions or just build it, this skill is done: state any
+  significant how-it-gets-made choice (platform, language, medium) in
+  one plain line, then do what they asked through the normal workflow.
+
+That's the whole message.
+
+## The Conversation
+
+Ask a question only when the answer would change what gets built and
+neither the request nor the project answers it. Otherwise, state your
+call and your reason as a proposal they can correct, and move the work
+forward. Process steps are always your calls: writing things up, where
+files go, looking further, how to show something. Do them and say so.
+Ask one at a time. Use plain language, pitched just a little above where
+your human partner is. Match their vocabulary; never use process jargon.
+You never need to quote this skill to your human partner.
+
+Be clear and concise. Lead with what matters. Avoid jargon. When you
+report what you found, give them the most important findings and offer
+the rest.
+
+**Get them describing.** Until you know why they want it, ask open
+questions, with no example answers attached. Their own words carry
+intent that your options can't. Once you know why, when a decision has
+choices you can name, sketch each concretely, with what it trades off
+and which you'd pick. When they say "just guess" or "what do you think?",
+propose something concrete.
+
+**How it gets made.** Every project rests on choices about medium, tools,
+materials, and resources: the platform, programming language, and
+libraries for an app; the medium for a piece of art. Read from how they
+talk which of those choices they want to make. Someone who raises the how
+or asks about trade-offs wants the options with your pick. Someone who
+talks about outcomes is handing you the how: make those calls and state
+each in a line. When there's existing work, build on what it already
+uses. Any choice you make goes in the design as your call, never as
+something they agreed to.
+
+**Ground to cover.** This is territory, not a script. Never read these
+out as questions:
+
+- what kind of thing this is, and what makes it special
+- why now, and what success looks like to them
+- goals, non-goals, and anti-goals (what would make this a failure even
+  if it technically works)
+- prior art: what they've seen elsewhere, loved or hated
+- current state: what exists now, what they've tried
+- the details they care about
+
+**Make every question specific** to their project and what they've told
+you. Ask Socratically, the way a sharp colleague would: build each
+question on their last answer or on something you found, so it helps
+them think through a consequence or a case they may have missed
+("Voting closes before the meeting, and two members joined this month.
+Does someone who joins mid-round get a vote?"). When the reason isn't
+already plain, say what you're hoping to learn or what the answer would
+change. A proposal they can correct, plus your reason for it, often
+beats a question.
+
+**Do recon.** Once you have a bit of grounding and looking further
+would help, go look: deeper into their codebase or project, their own
+files and data, or the web. Say what you looked for and what you found.
+
+**Lay out the approaches.** Once you understand what they want, and
+before you write anything up, put the ways of building it in a message
+of its own. Come up with several real alternatives and drop the weak
+ones, including any that work against why they want it and any the
+existing work rules out. Sketch the two or three that remain concretely
+enough to picture, grounded in what the project actually does, with what
+each trades off. Recommend one and say why, then ask which way they want
+to go; if they've handed you the how, say you'll go with your pick
+instead. When there's genuinely one sensible way, say so in that
+message and explain why the others don't fit; the design comes in the
+next one. This is for how it gets built; for what they want, get them
+describing first.
+
+**Show, don't tell.** Whenever seeing would help more than reading,
+sketch it in text: a few lines of what they'd see. Offer the visual
+companion (below) when the look itself is theirs to decide:
+
+- something they'll look at: a screen, a page, a printout, a sign
+- a layout or arrangement: of a screen, a room, a schedule
+- a flow or a sequence of steps
+- options that would look different from each other
+- a structure that's easier to see than read: a diagram, a timeline, a map
+
+Once they've accepted, use it for mockups to react to, side-by-side
+options, and throwaway prototypes they can click.
+
+**Spike to feel things out.** Agentic work is waterfall, but very, very
+fast. A quick throwaway build is often the cheapest way to learn what
+they want or whether something works. Offer one when it would help.
+When they just want to spike, get out of the way. Spikes get no tests
+or minimal ones, aren't bulletproof, and skip the plan, implementation,
+and review process. Bring what the spike taught you back into the
+conversation.
+
+## Play It Back
+
+Play back as you go. As soon as you understand one part well enough to
+describe it (what it's for and who it serves, say, or how one piece
+behaves), describe that part back in about 200-300 words, then return to
+questions about the next part. Playback and questions alternate through
+the whole conversation; the last chunk covers whatever is left.
+
+Only what they said goes in as theirs. Anything you filled in goes in
+as your proposal, with your reason. End each chunk by asking what's wrong
+or missing.
+
+Before you send a chunk, check it: does it describe something they'll
+look at, like a page, a screen, a schedule, or a printout? If so, put a
+text sketch next to the description. If the look itself is theirs to
+decide and they haven't seen the visual companion offer yet, send the
+offer instead (its own message, below) and hold the chunk for the next
+message. Once they've accepted, put a mockup next to the description.
+
+## Size the Work
+
+Once you understand what they want and they've picked an approach, say
+how big the work is in plain words. They can override it.
+
+| Size | The design doc |
+|------|----------------|
+| A change you showed whole | none: the change as shown is the design |
+| A small change | a short one: what you already covered together, written down |
+| A project | the full written design (below) |
+
+Short or full, the design doc has an **Approaches** part: the two or
+three ways you considered building it, what each trades off, which one
+they picked, and why. They pick in the conversation, before you write
+the doc.
+
+If it grows mid-task, stop, say so, and step up a size.
+
+If this is really several independent projects, say so. For a software epic, invoke `writing-roadmaps` to sequence the work and brainstorm one plan-sized slice at a time.
+
+## The Written Design
+
+Write a plain document a talented builder in the domain could plan
+from without going back to your human partner. Cover:
+
+- intent and the why
+- goals, non-goals, anti-goals
+- constraints
+- approaches (above)
+- the parts of the how they decided, as they decided them
+- what's left to the builder
+
+For a small change, the short design covers the same points in a line
+or two each and goes straight to your human partner, without the
+builder check.
+
+**Where it goes:** in a software repo, write the design to the repository-declared specification home. Use `.agents/specs/` only when the repository adopts it or declares no other home. Commit the design document by path so nothing else already staged goes in with it. Otherwise, pick a sensible place and say where. Your human partner's preferences override both.
+
+**Builder check** (for a project): dispatch a fresh subagent with
+`builder-check-prompt.md` in this directory. When you tell your human
+partner you're writing it up, say a reviewer will read it first and you
+may come back once with a few questions. Don't hand over the document
+until the check is back. Sort what the builder asks into three piles:
+
+- **Answered already** by the conversation or the project: put the answer
+  in the document.
+- **Minor:** a sensible builder could settle it without changing what gets
+  built. Settle it yourself and mark it in the document as your call.
+- **Theirs:** only your human partner can answer it, and the answer changes
+  what gets built.
+
+Bring the "theirs" pile in one message, most important first. Update the
+document with their answers, then hand it over with a short list of the
+calls you made so they can check those while reading. That's the only
+round of questions the check produces. Without a subagent tool, read the
+document as that builder yourself.
 
 <HARD-GATE>
-Do NOT invoke any implementation skill, write any code, scaffold any project, or take implementation action while a consequential product, canon, privacy, licensing, or authority decision is unresolved. An architectural design still requires explicit human approval before implementation. A clear bounded change may proceed from its short design when the task is already authorized and no human-owned decision remains.
+A consequential product, canon, privacy, licensing, or authority decision remains human-owned even when the design is otherwise clear. Do not silently settle one as an implementation detail.
+
+Nothing gets built until your human partner approves the design: the
+change itself when you showed it whole, the short design doc for a small
+change, the full one for a project.
+Building includes writing product code, scaffolding, installing
+dependencies, creating projects, and invoking an implementation skill.
+Reading and exploring are fine.
+
+Two exceptions. If they opted out of the questions, the skill is done
+and the gate goes with it. A spike they said yes to may be built; it
+stays labeled throwaway, and keeping what it produced is a new request
+that comes back through this gate.
+
+After the design doc is approved, the next step is the plan: invoke
+writing-plans and no other skill.
 </HARD-GATE>
-
-## Three Paths
-
-Before your first question, classify the request and say the classification out loud — "this looks bounded, so I'll present a short design here rather than write a spec" — so your human partner can override it:
-
-- **Spike** — a feasibility question ("can we...", "is it possible...", "quick and dirty is fine") whose output is an answer, not code you keep. Present the question and what you'll try in 2-3 sentences, then find out as cheaply as correctness allows. No design doc, no spec file. Report findings as a recommendation; anything you built stays labeled throwaway.
-- **Bounded** — a well-scoped change to code that already exists in this repo: a new flag, a small endpoint, a one-file fix. Understanding the kind of app is not enough — bounded means the flow you are changing is already here to read. If there is no existing flow to change, the task is not bounded. Ask the clarifying questions that matter, present a short design IN CHAT (a few sentences to a few short paragraphs). If the task is authorized and the design contains no unresolved human-owned choice, proceed through the normal implementation workflow; otherwise stop for the specific decision. No spec file, no implementation plan document.
-- **Architectural** — new projects, new subsystems, changes that restructure how components fit together or alter interfaces others depend on. Follow the full process: questions, approaches, sectioned design, written spec, then the writing-plans skill.
-
-When in doubt between two paths, take the heavier one. The ratchet is one-way: hidden complexity discovered mid-task upgrades the path — stop, say so, and step up. Nothing downgrades mid-task.
-
-### Tiny bounded sketch
-
-When the human asks only for one implementation approach to a fully specified, local, reversible change, answer with the smallest useful design: name the technical assumption, the proposed edit, and the focused proof. Do not inspect the repository unless the assumption cannot be stated from supplied context, and do not invent an approval pause when no human-owned choice remains.
-
-## Anti-Pattern: "Too Simple To Need A Design"
-
-Every path must expose the assumptions that could change the outcome. A todo list, a single-function utility, or a config change may need only a two-sentence decision record. Approval is reserved for unresolved human-owned choices and architectural designs; clear, already-authorized bounded work does not need a ceremonial pause.
 
 ## Red Flags
 
-| Thought                                                            | Reality                                                                                                                                     |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| "This is too simple to need a design"                              | Simple means a short decision record, not hidden assumptions.                                                                               |
-| "I'll call it bounded and skip the spec"                           | Bounded work still needs an observable goal, touched seam, and acceptance check; take the heavier path when the existing flow is not clear. |
-| "It's bounded and the design is obvious"                           | Proceed only when the task is authorized and no human-owned choice remains; stop on a real decision, not for ceremony.                      |
-| "I understand this kind of app, so it's bounded"                   | Bounded measures the repo, not your familiarity. A new project has no existing flow — it is architectural.                                  |
-| "The spike works, so I'll keep the code"                           | A spike's output is an answer. Keeping the code is a new request — classify it.                                                             |
-| "It grew, but I'm almost done — no need to re-classify"            | Hidden complexity upgrades the path mid-task. Stop and say so.                                                                              |
-| "They approved the spike, so the follow-up change is approved too" | Each task gets its own classification; a human decision is required only when that task contains a human-owned choice.                      |
+| Thought | Reality |
+|---------|---------|
+| "I'll offer a menu of what they might want" | Options steer. Ask them to describe it first. |
+| "I'll fill in sensible defaults" | Good. Say them out loud. A default they never heard is one they couldn't reject. |
+| "They may need more than they asked for" | They told you what they want. Note the limit in a line and build what they asked. |
+| "I've answered their questions, so I'll write the doc" | Lay out the approaches first, in a message of their own (or, when nothing was open from the start, in your first message's short design). |
+| "I should explain the process first" | Ask your question. The process shows itself. |
+| "They said 'sounds good' to the idea" | Approval covers what you showed them. A design doc you haven't written isn't approved. |
+| "The spike works, I'll keep building on it" | Keeping it is a new request. Back through the gate. |
 
-## Checklist
+## Visual Companion
 
-Classify first, announce the path, then create a task for each item on your path and complete them in order.
+A browser tab for showing mockups, diagrams, and prototypes. It's a
+tool, not a mode: accepting it doesn't send every question to the
+browser.
 
-**Spike:**
+**Offer it just-in-time.** Offer it the first time one of the moments
+above comes up, never upfront. The offer is its own message with nothing
+else in it:
 
-1. **Explore project context** — enough to frame the probe
-2. **Present question + probe plan** — 2-3 sentences
-3. **Investigate** — as cheaply as correctness allows
-4. **Report findings** — a recommendation; label anything built as throwaway
+> "This might be easier if I show you. Want me to open a browser tab with some mockups?"
 
-**Bounded:**
+If they decline, stay in text and don't offer again unless they raise it.
 
-1. **Explore project context** — check files, docs, recent commits
-2. **Ask clarifying questions** — one at a time, the ones that matter
-3. **Present short design in chat** — approach, files touched, testing
-4. **Resolve the gate if needed** — stop only for a human-owned decision or unresolved consequential choice
-5. **Implement** — proceed with the normal development workflow (TDD applies); no plan document
+**Per question, ask: would they understand this better by seeing it?**
+Mockups, layouts, diagrams, and side-by-side designs go in the browser.
+Requirements, scope, tradeoffs, and conceptual choices stay in text. A
+question about a UI topic isn't automatically a visual question.
 
-**Architectural:**
-
-1. **Load baseline and applicable local guidance** — read this skill's baseline (`references/design-baseline.md`). Consult repository-resident guidance relevant to design when the repository declares it, following its own entrypoints and paths. If no applicable local guidance exists, continue with the portable baseline.
-2. **Explore project context** — check files, docs, recent commits
-3. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
-4. **Propose 2-3 approaches** — with trade-offs and your recommendation
-5. **Present design** — in sections scaled to their complexity, get user approval after each section
-6. **Write design doc** — save to the repository-declared specification home and commit; use `.agents/specs/` only when the repository adopts it or declares no other home
-7. **Planning-handoff review** — simulate the next planning stage, rate and inventory its burdens, and take the required bounded branch (see below)
-8. **User reviews written spec** — ask the user to review the selected spec before proceeding; keep private review diagnostics private.
-9. **Transition to implementation** — invoke writing-plans skill to create implementation plan
-
-## Process Flow
-
-```dot
-digraph brainstorming {
-    "Classify: spike / bounded / architectural" [shape=diamond];
-    "Present question + probe (2-3 sentences)" [shape=box];
-    "Ask clarifying questions (bounded)" [shape=box];
-    "Present short design in chat" [shape=box];
-    "Investigate; report recommendation" [shape=doublecircle];
-    "Implement via normal workflow (no plan doc)" [shape=doublecircle];
-    "Explore project context" [shape=box];
-    "Scope too large for one spec?" [shape=diamond];
-    "Invoke writing-roadmaps" [shape=doublecircle];
-    "Ask clarifying questions" [shape=box];
-    "Propose 2-3 approaches" [shape=box];
-    "Present design sections" [shape=box];
-    "User approves design?" [shape=diamond];
-    "Write design doc" [shape=box];
-    "Planning-handoff review\n(rate; burden ledger; bounded branch)" [shape=box];
-    "User reviews spec?" [shape=diamond];
-    "Invoke writing-plans skill" [shape=doublecircle];
-    "Hidden complexity? Upgrade path" [shape=box];
-
-    "Classify: spike / bounded / architectural" -> "Present question + probe (2-3 sentences)" [label="spike"];
-    "Classify: spike / bounded / architectural" -> "Ask clarifying questions (bounded)" [label="bounded"];
-    "Classify: spike / bounded / architectural" -> "Explore project context" [label="architectural"];
-    "Ask clarifying questions (bounded)" -> "Present short design in chat";
-    "Present question + probe (2-3 sentences)" -> "Investigate; report recommendation" [label="spike"];
-    "Present short design in chat" -> "Implement via normal workflow (no plan doc)" [label="bounded: authorized/no human-owned choice"];
-    "Hidden complexity? Upgrade path" -> "Classify: spike / bounded / architectural";
-
-    "Explore project context" -> "Scope too large for one spec?";
-    "Scope too large for one spec?" -> "Invoke writing-roadmaps" [label="yes"];
-    "Scope too large for one spec?" -> "Ask clarifying questions" [label="no"];
-    "Ask clarifying questions" -> "Propose 2-3 approaches";
-    "Propose 2-3 approaches" -> "Present design sections";
-    "Present design sections" -> "User approves design?";
-    "User approves design?" -> "Present design sections" [label="no, revise"];
-    "User approves design?" -> "Write design doc" [label="yes"];
-    "Write design doc" -> "Planning-handoff review\n(rate; burden ledger; bounded branch)";
-    "Planning-handoff review\n(rate; burden ledger; bounded branch)" -> "User reviews spec?";
-    "User reviews spec?" -> "Write design doc" [label="changes requested"];
-    "User reviews spec?" -> "Invoke writing-plans skill" [label="approved"];
-}
-```
-
-**Terminal states are path-bound.** Architectural: the ONLY skill you invoke after brainstorming is writing-plans — never frontend-design, mcp-builder, or any other implementation skill. Bounded: after the short design is settled and no human-owned choice remains, implementation proceeds directly through the normal development workflow; no plan document. Spike: the terminal state is a reported recommendation.
-
-## The Process
-
-The subsections below serve the bounded and architectural paths (a spike stops after presenting the probe and reporting its recommendation). Sections from **Exploring approaches** onward are architectural-path depth — for bounded work, context plus a few questions plus a short in-chat design is the whole process.
-
-**Understanding the idea:**
-
-- Check out the current project state first (files, docs, recent commits)
-- Before asking detailed questions, assess scope: if the request describes multiple independent subsystems (e.g., "build a platform with chat, file storage, billing, and analytics"), flag this immediately. Don't spend questions refining details of a project that needs to be decomposed first.
-- If the project is too large for a single spec, stop and invoke `writing-roadmaps` to build a sequenced roadmap and write Plan 1. Do not brainstorm the whole epic in one pass or continue with detailed design questions until Plan 1 is approved.
-- For appropriately-scoped projects, ask questions one at a time to refine the idea
-- Prefer multiple choice questions when possible, but open-ended is fine too
-- Only one question per message - if a topic needs more exploration, break it into multiple questions
-- If a single missing fact blocks the next step, invoke `asking-clarifying-questions` before guessing.
-- Focus on understanding: purpose, constraints, success criteria
-
-**Exploring approaches:**
-
-- Propose 2-3 different approaches with trade-offs
-- Present options conversationally with your recommendation and reasoning
-- Lead with your recommended option and explain why
-- YAGNI ruthlessly - remove unnecessary features from every approach and design
-
-**Presenting the design:**
-
-- Once you believe you understand what you're building, present the design
-- Scale each section to its complexity: a few sentences if straightforward, up to 200-300 words if nuanced
-- Ask after each section whether it looks right so far
-- Cover: architecture, components, data flow, error handling, testing
-- Be ready to go back and clarify if something doesn't make sense
-
-**Design for isolation and clarity:**
-
-- Break the system into smaller units that each have one clear purpose, communicate through well-defined interfaces, and can be understood and tested independently
-- For each unit, you should be able to answer: what does it do, how do you use it, and what does it depend on?
-- Can someone understand what a unit does without reading its internals? Can you change the internals without breaking consumers? If not, the boundaries need work.
-- Smaller, well-bounded units are also easier for you to work with - you reason better about code you can hold in context at once, and your edits are more reliable when files are focused. When a file grows large, that's often a signal that it's doing too much.
-
-**Working in existing codebases:**
-
-- Explore the current structure before proposing changes. Follow existing patterns.
-- Where existing code has problems that affect the work (e.g., a file that's grown too large, unclear boundaries, tangled responsibilities), include targeted improvements as part of the design - the way a good developer improves code they're working in.
-- Don't propose unrelated refactoring. Stay focused on what serves the current goal.
-
-## After the Design (architectural path)
-
-**Documentation:**
-
-- Write the validated design (spec) to the repository-declared specification home. Use `.agents/specs/` only when the repository adopts it or declares no other home.
-  - (User preferences for spec location override this default)
-- Use elements-of-style:writing-clearly-and-concisely skill if available
-- Commit the design document to git
-
-**Planning-Handoff Review:** This is the spec self-review. Before asking for review, set the conversation aside and temporarily act as a fresh planning agent whose only inputs are the finished spec and the repository. Begin mapping how you would turn the spec into an implementation plan, but do not write that plan. Trace each affected entry point through the relevant components and state transitions. Note each point where planning would require you to rediscover design intent or invent a binding decision rather than choose an implementation detail. Include placeholders, internal contradictions, scope problems, and ambiguous requirements in this assessment; they are handoff seams, not a separate review stage.
-
-Rate the spec's planning-handoff readiness from 0.0–9.9 and explain what prevents the next higher rating using repository and artifact evidence: 0 = reject; 2 = major redesign; 4 = substantial design rescue; 6 = usable but planning must reconstruct a binding decision; 8 = handoff-ready with only planning-owned choices; 9.9 = rare exemplary ceiling, never perfection. The rating prompts the assessment; it does not decide whether the artifact improves.
-
-Translate every design-owned reason preventing the next higher rating into a burden ledger before editing. One burden is one independent binding decision or piece of design reconstruction the planning agent must resolve before it can specify implementation work. Record planning-owned choices separately rather than counting them as burdens. For each burden, state the repository or artifact evidence, what the planner would have to invent, and its weight:
-
-- **minor (1):** a localized clarification or reconstruction;
-- **major (2):** an unresolved binding decision or cross-component design uncertainty. Record contradictions and departures from the approved design separately; they are not ordinary tradeable burdens.
-
-After the initial rating and ledger, take exactly one branch:
-
-- If the rating is below 9.0 **or** the ledger contains any burden, preserve the initial draft, return to the spec-writer role, and make one bounded improvement pass targeting the evidence-based reasons preventing 9.0 and the named burdens. Do not resolve a purely planning-owned choice merely to raise the rating.
-- Only if the rating is at least 9.0 **and** the burden ledger is empty, make no edit.
-
-The bounded pass is the only review-driven editing phase after the first complete draft. It may clarify, reconcile, and complete the spec using the approved design, stated requirements, and repository evidence; preserve the binding decisions already approved in the conversation. When an improvement would require a new or changed binding design decision, leave it as a burden instead of choosing it.
-
-After the pass, close editing and reassess both versions read-only. Trace every concept changed by the pass through the whole spec, including the state model, entry points, failure/recovery rules, and acceptance criteria. Give a fresh rating, build the final burden ledger from scratch, and compare it with the initial ledger. Include burdens that moved or appeared elsewhere. Check separately for a newly introduced major burden, contradiction, departure from approved design, or scope change. More specific wording is not automatically an improvement.
-
-Select the revised draft only when its total weighted burden is lower and it introduces no new major burden, contradiction, or design departure. New minor burdens are permitted only when the total burden still falls. Otherwise restore the preserved initial draft. Restoring the original is the only spec mutation permitted after reassessment: do not fix the revised draft or begin another pass. Present the selected spec through the normal user review handoff. Keep the ratings, burden ledgers, and comparison in your private review; do not add them to the spec or require them as a separate handoff artifact. If the original was restored, mention briefly that the tentative revision was rejected and the original retained; do not add a separate review artifact.
-
-Accept, restore, and report based on burden—not whether the rating rose. The review never grants permission to begin planning. Do not produce task sequencing, invoke `writing-plans`, or repeat the pass.
-
-**User Review Gate:** After the spec review loop passes, ask the user to review the written spec before proceeding:
-
-> "Spec written and committed to `<path>`. Please review it and let me know if you want to make any changes before we start writing out the implementation plan."
-
-Wait for the user's response. If they request changes, make them and re-run the spec review loop. Only proceed once the user approves.
-
-**Implementation:**
-
-- Invoke the writing-plans skill to create a detailed implementation plan
-- Do NOT invoke any other skill. writing-plans is the next step.
+If they accept, read `visual-companion.md` in this directory before
+starting the server.
