@@ -9,8 +9,10 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
+from typing import Optional, Tuple
 
 
 IDENTITY_FILE = ".plan-identity"
@@ -46,22 +48,96 @@ def _atomic_text(path: Path, content: str) -> None:
     os.replace(temporary, path)
 
 
-def resolve_plan(plan_file: str | None, cwd: Path) -> tuple[Path | None, Path]:
+def atomic_write_text(path: Path, content: str) -> None:
+    """Write a text file atomically after refusing unsafe output paths."""
+    validate_output_file(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(content)
+        os.replace(temporary, path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+
+
+def validate_output_file(path: Path) -> None:
+    if path.is_dir():
+        raise OSError(f"output path is a directory: {path}")
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise OSError(f"output path is a symlink or special file: {path}")
+
+
+def _norm_identity(path: Path) -> str:
+    return os.path.normcase(str(path))
+
+
+def _same_identity(left: str, right: str) -> bool:
+    return os.path.normcase(left) == os.path.normcase(right)
+
+
+def resolve_plan_reference(
+    plan_file: Optional[str], cwd: Path, require_exists: bool = True
+) -> Tuple[Optional[Path], Path, bool]:
+    repo_root = Path(_git(cwd, "rev-parse", "--show-toplevel"))
     if plan_file:
-        plan = Path(plan_file)
-        if not plan.is_absolute():
-            root = Path(_git(cwd, "rev-parse", "--show-toplevel"))
-            plan = root / plan
-        plan = plan.resolve()
-        if not plan.is_file():
+        raw = Path(plan_file)
+        plan = raw if raw.is_absolute() else cwd / raw
+        plan = plan.resolve(strict=False)
+        plan_exists = plan.is_file()
+        if require_exists and not plan_exists:
             raise FileNotFoundError(f"no such plan file: {plan}")
-        repo_root = Path(_git(plan.parent, "rev-parse", "--show-toplevel"))
-        return plan, repo_root
-    return None, Path(_git(cwd, "rev-parse", "--show-toplevel"))
+        return plan, repo_root, plan_exists
+    return None, repo_root, False
 
 
-def workspace_path(plan_file: str | None, cwd: Path, apply: bool) -> Path:
-    plan, repo_root = resolve_plan(plan_file, cwd)
+def resolve_plan(plan_file: Optional[str], cwd: Path) -> Tuple[Optional[Path], Path]:
+    plan, repo_root, _ = resolve_plan_reference(plan_file, cwd, require_exists=True)
+    return plan, repo_root
+
+
+def _claim_marker(marker: Path, identity: str) -> bool:
+    if marker.exists():
+        return _same_identity(marker.read_text(encoding="utf-8").strip(), identity)
+    stage = marker.with_name(f".{marker.name}.{os.getpid()}")
+    try:
+        stage.write_text(identity, encoding="utf-8", newline="\n")
+        try:
+            os.link(stage, marker)
+        except FileExistsError:
+            pass
+        except OSError:
+            try:
+                fd = os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+            except FileExistsError:
+                pass
+            except OSError:
+                return False
+            else:
+                with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(identity)
+        return marker.exists() and _same_identity(marker.read_text(encoding="utf-8").strip(), identity)
+    finally:
+        if stage.exists():
+            stage.unlink()
+
+
+def _workspace_candidates(stem: str, parent: str):
+    yield stem
+    parent_slug = _sanitize(parent)
+    if parent_slug and parent_slug != stem:
+        yield f"{stem}-{parent_slug}"
+        for number in range(2, 101):
+            yield f"{stem}-{parent_slug}-{number}"
+    else:
+        for number in range(2, 101):
+            yield f"{stem}-{number}"
+
+
+def workspace_path(plan_file: Optional[str], cwd: Path, apply: bool) -> Path:
+    plan, repo_root, plan_exists = resolve_plan_reference(plan_file, cwd, require_exists=False)
     common_dir = Path(_git(repo_root, "rev-parse", "--git-common-dir"))
     if not common_dir.is_absolute():
         common_dir = (repo_root / common_dir).resolve()
@@ -97,42 +173,40 @@ def workspace_path(plan_file: str | None, cwd: Path, apply: bool) -> Path:
 
     identity = str(plan)
     stem = _sanitize(plan.stem)
-    existing: list[tuple[int, Path]] = []
+    existing_dirs = []
     if workspace_root.is_dir():
-        pattern = re.compile(rf"^{re.escape(stem)}(?:-([0-9]+))?$")
-        for path in workspace_root.iterdir():
-            if not path.is_dir() or not (match := pattern.fullmatch(path.name)):
-                continue
-            existing.append((int(match.group(1) or "1"), path))
-    for _, path in sorted(existing):
-        marker = path / IDENTITY_FILE
-        marker_identity = os.path.normcase(marker.read_text(encoding="utf-8").strip()) if marker.is_file() else None
-        if marker_identity == os.path.normcase(identity):
-            candidate = path
-            break
-    else:
-        base_candidate = workspace_root / stem
-        if base_candidate.is_dir() and not (base_candidate / IDENTITY_FILE).exists():
-            candidate = base_candidate
-        else:
-            used = {number for number, _ in existing}
-            counter = 1
-            while counter in used:
-                counter += 1
-            suffix = "" if counter == 1 else f"-{counter}"
-            candidate = workspace_root / f"{stem}{suffix}"
-    marker = candidate / IDENTITY_FILE
+        existing_dirs = sorted(
+            path
+            for path in workspace_root.iterdir()
+            if path.is_dir() and (path.name == stem or path.name.startswith(stem + "-"))
+        )
 
-    if apply:
-        candidate.mkdir(parents=True, exist_ok=True)
+    for path in existing_dirs:
+        marker = path / IDENTITY_FILE
+        if marker.is_file() and _same_identity(marker.read_text(encoding="utf-8").strip(), identity):
+            return path
+
+    if not plan_exists:
+        raise FileNotFoundError(f"no such plan file: {plan}")
+
+    parent_name = plan.parent.name
+    for name in _workspace_candidates(stem, parent_name):
+        candidate = workspace_root / name
+        marker = candidate / IDENTITY_FILE
         if marker.exists():
-            existing = marker.read_text(encoding="utf-8").strip()
-            if os.path.normcase(existing) != os.path.normcase(identity):
-                raise RuntimeError(f"workspace identity collision at {candidate}")
-        else:
-            _atomic_text(marker, identity)
-        _atomic_text(workspace_root / "current-plan.txt", candidate.name)
-    return candidate
+            if _same_identity(marker.read_text(encoding="utf-8").strip(), identity):
+                return candidate
+            continue
+        if candidate.exists() and not candidate.is_dir():
+            continue
+        if not apply:
+            return candidate
+        candidate.mkdir(parents=True, exist_ok=True)
+        if _claim_marker(marker, identity):
+            _atomic_text(workspace_root / "current-plan.txt", candidate.name)
+            return candidate
+
+    raise RuntimeError(f"workspace candidate collision for {plan}")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -142,6 +216,7 @@ def build_parser() -> argparse.ArgumentParser:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="resolve without writing (default)")
     mode.add_argument("--apply", action="store_true", help="create/adopt the workspace and markers")
+    parser.add_argument("-C", dest="directory", help="run as if started in DIR")
     parser.add_argument("plan_file", nargs="?", help="optional implementation plan")
     return parser
 
@@ -149,9 +224,16 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
     try:
-        print(workspace_path(args.plan_file, Path.cwd(), args.apply))
-    except (FileNotFoundError, subprocess.CalledProcessError, RuntimeError) as exc:
-        print(str(exc), file=__import__("sys").stderr)
+        cwd = Path.cwd()
+        if args.directory:
+            cwd = Path(args.directory)
+            if not cwd.is_dir():
+                print(f"bad -C directory: {args.directory}", file=sys.stderr)
+                return 2
+            cwd = cwd.resolve()
+        print(workspace_path(args.plan_file, cwd, args.apply))
+    except (FileNotFoundError, subprocess.CalledProcessError, RuntimeError, OSError) as exc:
+        print(str(exc), file=sys.stderr)
         return 2
     return 0
 

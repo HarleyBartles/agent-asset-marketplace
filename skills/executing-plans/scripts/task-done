@@ -2,8 +2,14 @@
 # Complete one Native task only after its declared verification passes.
 set -euo pipefail
 
+if [ "${1:-}" = "-C" ]; then
+  [ -d "${2:-}" ] || { echo "bad -C directory: ${2:-}" >&2; exit 2; }
+  cd "$2"
+  shift 2
+fi
+
 if [ "$#" -lt 5 ] || [ "$4" != "--" ]; then
-  echo "usage: bash task-done PLAN_FILE TASK_NUMBER BASE -- TEST_COMMAND [ARGS...]" >&2
+  echo "usage: bash task-done [-C DIR] PLAN_FILE TASK_NUMBER BASE -- TEST_COMMAND [ARGS...]" >&2
   exit 2
 fi
 
@@ -15,7 +21,8 @@ script_dir=$(cd "$(dirname "$0")" && pwd)
 workspace_scripts=$(cd "$script_dir/../../subagent-workspace/scripts" && pwd)
 python_executable=$(bash "$script_dir/resolve-runtime")
 
-git rev-parse --verify --quiet "$base" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
+repo=$(git rev-parse --show-toplevel)
+git -C "$repo" rev-parse --verify --quiet "${base}^{commit}" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
 dir=$("$python_executable" "$workspace_scripts/workspace.py" --apply "$plan")
 log="$dir/task-${n}-tests.log"
 ledger="$dir/progress.md"
@@ -37,9 +44,13 @@ if [ "$rc" -ne 0 ]; then
   exit "$rc"
 fi
 
-last=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1 || true)
-[ -n "$last" ] || last="PASS (no output)"
-[ -f "$ledger" ] || printf '# Native execution ledger — plan: %s\n' "$plan" >"$ledger"
-line="Task $n: complete (commits $(git rev-parse --short=7 "$base")..$(git rev-parse --short=7 HEAD), tests: $cmd → $last)"
+last=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1 | tr -d '\r' || true)
+if [ -n "$last" ]; then
+  result="exit 0 — $last (log: task-${n}-tests.log)"
+else
+  result="exit 0 (no output), log: task-${n}-tests.log"
+fi
+[ -f "$ledger" ] || printf '# SDD ledger — plan: %s\n' "$plan" >"$ledger"
+line="Task $n: complete (commits $(git -C "$repo" rev-parse --short=7 "$base")..$(git -C "$repo" rev-parse --short=7 HEAD), tests: $cmd → $result)"
 printf '%s\n' "$line" >>"$ledger"
 echo "ledger: $line"

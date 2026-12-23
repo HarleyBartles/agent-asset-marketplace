@@ -90,10 +90,10 @@
     "reason": "Repository-local composition guidance required by the approved runbook and playbook contract."
   },
   {
-    "path": "dist/plugins/superpowers-plus/skills/writing-skills/testing-skills-with-subagents.md",
+    "path": "dist/plugins/superpowers-plus/skills/writing-skills/references/testing-skills-with-subagents.md",
     "line": 15,
     "pattern": "full-test-suite",
-    "context": "**Complete worked example:** See examples/CLAUDE_MD_TESTING.md for a full test campaign testing CLAUDE.md documentation variants.",
+    "context": "**Complete worked example:** See CLAUDE_MD_TESTING.md in this directory for a full test campaign testing CLAUDE.md documentation variants.",
     "classification": "repo-local",
     "owner": "runbook-playbook contract",
     "reason": "Repository-local composition guidance required by the approved runbook and playbook contract."

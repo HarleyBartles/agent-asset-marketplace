@@ -183,4 +183,4 @@ def test_task_done_records_a_silent_success(tmp_path: Path):
     )
 
     assert result.returncode == 0, result.stderr
-    assert "PASS (no output)" in result.stdout
+    assert "exit 0 (no output), log: task-1-tests.log" in result.stdout

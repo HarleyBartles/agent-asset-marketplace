@@ -17,7 +17,6 @@ metadata:
     - the goal fits a single tight writing-plans plan (see references/scope-notes.md for the one-plan-vs-epic boundary)
     - a substitute for writing-plans on small, well-defined tasks.
   related_skills:
-    - handoff-gates
     - writing-plans
     - executing-plans
     - subagent-driven-development
@@ -25,10 +24,8 @@ metadata:
   use_after:
     - brainstorming
   use_before:
-    - handoff-gates
     - executing-plans
   use_with:
-    - handoff-gates
     - writing-plans
     - executing-plans
     - subagent-driven-development
@@ -41,28 +38,26 @@ license: MIT
 
 Break large goals into a roadmap of consecutive plans and keep it as a committed, in-flight work log. When the roadmap completes, use `completing-planning-artifacts`; it is not durable repository truth.
 
-## Lane 1 — Start an Epic
+## Lane 1 - Start an Epic
 
 1. Read the spec from brainstorming or the human.
-2. Verify that `brainstorming` completed its planning-handoff review, or treat a human-supplied approved spec as the design authority.
+2. Verify that a project-sized spec completed the brainstorming builder check, or treat a human-supplied approved spec as the design authority.
 3. Create the roadmap in the repository-declared planning home, following its epic organization. Use `.agents/plans/<epic-name>/roadmap.md` only when the repository adopts that convention or declares no other home.
 4. Use `writing-plans` to write Plan 1 with roadmap context and Review Focus.
-5. Run `handoff-gates` plan-readiness.
-6. Ask the human to review the saved plan before execution, preserving any execution method they already supplied.
-7. Hand off to `executing-plans` or `subagent-driven-development`.
+5. Ask the human to review the saved plan before execution, preserving any execution method they already supplied and recording the chosen lane in the plan.
+6. Hand off to `executing-plans` or `subagent-driven-development`.
 
-## Lane 2 — Continue an Epic
+## Lane 2 - Continue an Epic
 
 1. Read the roadmap.
 2. Pick the next pending or blocked item.
 3. Use `writing-plans` to write the next plan just-in-time, including all prior commits, PRs, worktree state, and learnings.
-4. Run `handoff-gates` plan-readiness.
-5. Ask the human to review the saved plan before execution, preserving any execution method they already supplied.
-6. Execute the plan.
-7. Update the roadmap only when the remaining sequence, scope, or blockers changed.
-8. Repeat until done. Run `handoff-gates` completion-readiness before code review.
+4. Ask the human to review the saved plan before execution, preserving any execution method they already supplied and recording the chosen lane in the plan.
+5. Execute the plan.
+6. Update the roadmap only when the remaining sequence, scope, or blockers changed.
+7. Repeat until done. Use the executor's final review and verification flow before code review.
 
-## Lane 3 — Split an Oversized Plan
+## Lane 3 - Split an Oversized Plan
 
 If a plan in progress grows beyond one deliverable, stop writing. **MUST READ:** `references/plan-scope-sizing.md` and use escape hatch 3:
 
@@ -75,11 +70,15 @@ This is a fallback for legitimately over-scoped plans. It is not an excuse to cr
 
 ## Roadmap Schema
 
-A markdown table with `#`, `Title`, `Status`, `Plan File`, `Commit`, `PR`, `Rating`, `Notes`. Status values: `pending`, `writing`, `ready`, `executing`, `done`, `blocked`.
+A markdown table with `#`, `Title`, `Status`, `Plan File`, `Commit`, `PR`, `Notes`. Status values: `pending`, `writing`, `ready`, `executing`, `done`, `blocked`, `replan`.
+
+## Contained and externally blocked scope
+
+When the next slice depends on outside authority, access, service delivery, or another team's decision, split the contained work from the externally blocked work. Put the contained work in the active plan only when it can execute end-to-end, and record the external dependency in `Notes` or `Handoff Notes` with the exact blocker. Do not hide an external wait inside implementation tasks, and do not treat it as a reason to stall unrelated contained plans.
 
 ## Blocked Plans
 
-If a plan remains below 8/10 and cannot be strengthened autonomously, ask the human one focused question. Do not proceed below 8/10 or reduce scope without human consultation. Update the roadmap only when the blocker changes the remaining route; do not store the rating.
+If a plan cannot be made executable through normal writing-plans self-review because a material fact or decision is missing, ask the human one focused question. Do not execute the unresolved plan, reduce scope silently, or invent the missing contract. Update the roadmap only when the answer changes the remaining route.
 
 ## Scope Changes
 
@@ -91,5 +90,7 @@ If a roadmap item should split into a new epic, a scope change invalidates multi
 
 ## Common Mistakes
 
-- Writing all plans upfront. → Write each plan just-in-time with current context.
-- Skipping the rating gate. → Every plan must meet the `handoff-gates` readiness floor before execution.
+- Writing all plans upfront. -> Write each plan just-in-time with current context.
+- Treating plan length as a readiness score. -> Use writing-plans self-review, human plan review, and the chosen execution lane's verification gates.
+- Hiding externally blocked work inside executable tasks. -> Split contained work from external dependencies and record the blocker.
+- Skipping human plan review because the roadmap exists. -> Every just-in-time plan still gets reviewed before execution.

@@ -519,10 +519,10 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     _reject_submodule()
     main_repo_root = _main_repo_root()
-    branch = _normalize_branch_name(args.branch)
+    branch = _normalize_branch_name(args.branch) if args.branch is not None else None
 
     if args.apply:
-        if args.branch is None:
+        if branch is None:
             print("error: branch is required for --apply", file=sys.stderr)
             return 2
         base_ref = args.base_ref

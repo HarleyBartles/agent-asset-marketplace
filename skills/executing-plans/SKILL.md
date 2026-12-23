@@ -16,7 +16,6 @@ metadata:
     - no approved plan exists.
     - independent tasks warrant fresh implementer and reviewer contexts per task; use subagent-driven-development.
   related_skills:
-    - handoff-gates
     - writing-plans
     - subagent-driven-development
     - finishing-a-development-branch
@@ -26,94 +25,350 @@ license: MIT
 
 ## Provenance
 
-This marketplace-maintained derivative is based on `obra/superpowers` v6.4.1 commit `5bf4e78011075bcfc0dc295f0724994cd123ee71` under the MIT License. Upstream source is not vendored; this directory contains the maintained Superpowers+ implementation.
+This marketplace-maintained derivative is based on `obra/superpowers` v7.1.0 commit `522986dabe61efd8bee711a6ffe30df679cf6195` under the MIT License. Upstream source is not vendored; this directory contains the maintained Superpowers+ implementation.
 
 # Executing Plans
 
-Execute the plan yourself, task by task, in this session. Native inline execution uses no implementer or reviewer per task; it buys one fresh whole-branch review at the end.
+## Bundled helper paths
 
-The brief is the task contract, the off-repo ledger survives compaction, TDD is the per-task gate, and the final reviewer supplies the independent context.
+Resolve workspace helpers under the active runtime location of `subagent-workspace`, and this skill's shell shims under its own runtime location. `<runtime-skill-path-for-subagent-workspace>` and `<runtime-skill-path-for-executing-plans>` are placeholders supplied by the runtime, not consumer `.agents/skills/` paths.
 
-**Announce at start:** "I'm using the executing-plans skill to implement this plan with Native inline execution."
+## Implementation baseline
 
-**Continuous execution:** Do not pause between tasks. Stop only for a human-owned requirement or product/canon/privacy/licensing decision, missing authority for an irreversible or externally consequential action, a security-sensitive action requiring approval, or a plan defect that leaves every plausible path as a guess.
+Read `references/implementation-baseline.md` before repo-backed implementation. Consult repository-resident implementation guidance when the repository declares it, following its own entrypoints and paths.
 
-**Rulings, not stalls:** Resolve falsifiable technical conflicts from the spec, plan, repository evidence, and tests. Record each decision as `Ruling: <what> — <why> — <cost if wrong>` before continuing.
+Execute the plan yourself, task by task, in this session: no implementer
+subagent per task, no reviewer per task. One fresh-context review of the
+whole branch at the end.
+
+**Why inline:** Subagent-driven development pays for a fresh implementer
+and a fresh reviewer on every task, each re-reading the codebase from zero.
+Inline execution pays for one context (yours) plus one reviewer at the end.
+What it gives up is a fresh context per task and a second pair of eyes per
+task. This skill keeps what those two things bought, by other means: the
+brief is the spec, the ledger is your memory, TDD is the per-task gate, and
+the final reviewer is the second pair of eyes.
+
+**Core principle:** The plan already did the thinking. Execute it exactly,
+prove each step with a test you watched fail and then pass, and leave a
+record that survives your own forgetting.
+
+**Never on main:** if you are on `main` or `master`, your first action is
+to create a branch for this plan (see Setup). No commit of this plan lands
+on main unless your human partner explicitly asked for main.
+
+**Narration:** between tool calls, narrate at most one short line — the
+ledger and the tool results carry the record.
+
+**Continuous execution:** Do not pause to check in with your human partner
+between tasks. They chose inline execution to spend less, not to answer
+"should I continue?" after every task. Execute all tasks from the plan
+without stopping.
+
+**Rulings, not stalls.** Conflicts, ambiguities, plan defects — decide them.
+The spec is the binding authority, the plan is its argument, and your
+judgment settles what neither answers. Record every decision in the ledger
+as `Ruling: <what you decided> — <why> — <what it costs if wrong>`, and keep
+going. Deviating from the plan without a ledgered ruling is a decision made
+in secret.
+
+Four things stop you, and only these: an irreversible or destructive
+operation; a security-sensitive action; a side effect outside this worktree
+that norms say you ask about first (a merge, a push to a shared branch, a
+publish); and a plan so broken that every path forward is a guess. For
+those, stop and ask.
+
+## When to Use
+
+- You have a plan from writing-plans and your human partner
+  chose inline execution at the handoff.
+- Your harness has no subagent tool (see the per-platform references in
+  `../using-superpowers-plus/references/`). Never fabricate a dispatch; run
+  the plan here.
+- Tasks are mostly independent — the same precondition as
+  subagent-driven-development.
+
+A fully specified plan makes inline execution transcription plus testing:
+it runs well on a mid-tier session model, and the one place the most
+capable model earns its cost is the final review, which this skill
+dispatches separately. Tell your human partner so when they choose inline.
+
+Prefer subagent-driven-development when your human partner
+wants a review gate on every task, or when the plan is long enough that
+its later tasks would run on a compacted context. Inline execution over a
+long plan still works — the ledger is what makes it recoverable — but the
+last tasks get the least of you.
+
+## The Process
+
+```dot
+digraph process {
+    rankdir=TB;
+
+    subgraph cluster_per_task {
+        label="Per Task";
+        "task-start: brief + BASE; read the brief" [shape=box];
+        "Work the steps in order: TDD, run every verification, read every output" [shape=box];
+        "Step output matches plan's Expected?" [shape=diamond];
+        "Plan wrong? Rule and ledger. Code wrong? systematic-debugging" [shape=box];
+        "Commit as the plan's commit steps say" [shape=box];
+        "Completion contract met?" [shape=diamond];
+        "task-done: run tests, ledger the result; mark todo complete" [shape=box];
+    }
+
+    "Setup: worktree, workspace + ledger, read plan + spec, pre-flight scan" [shape=box];
+    "More tasks remain?" [shape=diamond];
+    "Final whole-branch review (fresh reviewer if you have one)" [shape=box];
+    "Re-grade, then: Critical/Important → ONE fix pass, each fix RED→GREEN + green suite; Minor → ledger" [shape=box];
+    "Final review clean: delete this plan's workspace" [shape=box];
+    "Use finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
+
+    "Setup: worktree, workspace + ledger, read plan + spec, pre-flight scan" -> "task-start: brief + BASE; read the brief";
+    "task-start: brief + BASE; read the brief" -> "Work the steps in order: TDD, run every verification, read every output";
+    "Work the steps in order: TDD, run every verification, read every output" -> "Step output matches plan's Expected?";
+    "Step output matches plan's Expected?" -> "Plan wrong? Rule and ledger. Code wrong? systematic-debugging" [label="no"];
+    "Plan wrong? Rule and ledger. Code wrong? systematic-debugging" -> "Work the steps in order: TDD, run every verification, read every output";
+    "Step output matches plan's Expected?" -> "Commit as the plan's commit steps say" [label="yes, last step"];
+    "Commit as the plan's commit steps say" -> "Completion contract met?";
+    "Completion contract met?" -> "Work the steps in order: TDD, run every verification, read every output" [label="no - finish the task"];
+    "Completion contract met?" -> "task-done: run tests, ledger the result; mark todo complete" [label="yes"];
+    "task-done: run tests, ledger the result; mark todo complete" -> "More tasks remain?";
+    "More tasks remain?" -> "task-start: brief + BASE; read the brief" [label="yes"];
+    "More tasks remain?" -> "Final whole-branch review (fresh reviewer if you have one)" [label="no"];
+    "Final whole-branch review (fresh reviewer if you have one)" -> "Re-grade, then: Critical/Important → ONE fix pass, each fix RED→GREEN + green suite; Minor → ledger";
+    "Re-grade, then: Critical/Important → ONE fix pass, each fix RED→GREEN + green suite; Minor → ledger" -> "Final review clean: delete this plan's workspace";
+    "Final review clean: delete this plan's workspace" -> "Use finishing-a-development-branch";
+}
+```
 
 ## Setup
 
-1. Read `references/implementation-baseline.md`. Consult repository-resident implementation guidance when the repository declares it, following its own entrypoints and paths. If no applicable local guidance exists, continue with this baseline and the committed plan.
+Ensure the work happens in an isolated workspace: use
+using-git-worktrees to create one or verify the existing one.
+Never start implementation on a main/master branch without your human
+partner's explicit consent.
 
-2. Verify the existing linked worktree with `using-git-worktrees`; never begin implementation on `main` or `master` without explicit authority.
+**Branch before your first edit.** Run `git branch --show-current`. If it
+prints `main` or `master`, create a branch for this plan before touching
+any file (a worktree via using-git-worktrees, or at least
+`git switch -c <plan-file-basename>`), and make every commit there. This
+is not a stop: it needs no permission, so do it and keep going. Commit on
+main only when your human partner has said in so many words to work on
+main. "Execute the plan", "implement it" and "go ahead" are requests to do
+the work, not consent to put it on main. Name the branch in your final
+message.
 
-3. Read the committed plan and its spec. On resume, read the committed in-flight checkpoint before live repository inspection, then reconcile its claims against Git.
+Conversation memory does not survive compaction. An inline executor that
+loses its place re-implements tasks whose commits already exist — the same
+failure as a controller re-dispatching them, paid for in your own context.
+Track progress in a ledger file, not only in todos. Harness todos are a
+live view; the ledger is the record.
 
-4. Read `references/execution-lane-override.md`. Human direction wins, then the executor's assessment, then the plan recommendation. Announce one lane and keep it unless the human changes it.
+The workspace and ledger are shared with subagent-driven-development
+— same directory, same format — so a plan can change executors mid-flight
+and the new one resumes from the same ledger.
 
-5. Load `test-driven-development` before the first task.
+- Each plan owns a workspace: at skill start, run
+  `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/workspace.py --apply PLAN_FILE` by
+  its absolute path, from the working tree you're executing in — it prints the plan's off-repo directory under the canonical scratch root, home to every artifact for THIS plan: ledger, briefs, review packages. Another plan's
+  directory is never yours to read or write.
+- Check for this plan's ledger at `<workspace>/progress.md`. If its first
+  line names your plan file, tasks with a `Task <N>: complete` line are
+  DONE — do not redo them; resume at the first task without one. Their
+  commits exist in git even when your context no longer remembers making
+  them: after compaction, trust the ledger and `git log` over your own
+  recollection. A ledger whose first line names a different plan file is
+  another plan's progress: leave it and start your own, fresh.
+- Create the ledger with its identity as the first line:
+  `# SDD ledger — plan: <plan file path>`.
+- The workspace is off-repo scratch. If it is deleted, recover completed tasks from `git log`. Rulings and deferred minors are not in git: they are lost.
 
-6. Resolve the shared off-repo workspace with:
+Read the plan once, note its context and Global Constraints, and create a
+todo per task. If the plan names a Spec, read that too: the spec is the
+authority the plan argues from, and conflicts inside the plan resolve
+against it. A plan with no reachable spec gets a ledger note saying so —
+rulings made without one are provisional.
 
-   `py -3 ../subagent-workspace/scripts/workspace.py --apply PLAN_FILE`
+**REQUIRED SUB-SKILL:** load test-driven-development now,
+before Task 1. It governs every step of every task below; a plan whose
+steps already say "write the failing test first" does not exempt you
+from reading it.
 
-   The workspace and ledger format are shared with `subagent-driven-development`. Never move them into the tracked tree.
+Before Task 1, scan the plan for conflicts between tasks. The plan's
+Interfaces blocks tell you where to look: for every task that consumes
+what an earlier task produces, one ledger row — the two tasks, what one
+produces against what the other consumes, and what you found. Tasks that
+share nothing get no row; a plan whose tasks share nothing gets the single
+line `Pre-flight: no shared interfaces`. Rule on each conflict a row
+surfaces with the spec as the binding authority, record the ruling beside
+its row, and start Task 1. Each task's own text is checked when you read
+its brief, not here.
 
-7. Scan producer/consumer interfaces and Global Constraints. Ledger any conflict and its ruling before Task 1.
+## The Task Loop
 
-## Task Loop
+Everything you print, and every tool result, stays resident in your
+context for the rest of the session. Redirect long test output to a file
+in the workspace and read its tail; read a brief, not the whole plan.
 
-Before the first helper invocation, resolve `bash` in the agent's host shell and identify its environment (`Get-Command bash` on Windows; `command -v bash` elsewhere; then `bash -lc 'uname -s; command -v git'`). Confirm Bash and Git belong to the same host environment as the active checkout. A Windows-hosted agent must not cross implicitly into WSL. Stop and repair host command resolution instead of searching for an alternate Bash ad hoc.
+### 1. Take the task
 
-The helpers revalidate this boundary through `scripts/resolve-runtime`. They also resolve one concrete, same-host Python 3 executable in this order: `PYTHON_EXECUTABLE`, `python3`, `python`, then the Windows `py -3` launcher as a locator of last resort. They invoke the resolved executable, never the launcher. Environment mismatch is a hard stop before task work.
+- Run this skill's `bash <runtime-skill-path-for-executing-plans>/scripts/task-start PLAN_FILE N` by its absolute
+  path, from the working tree you're executing in. It prints the brief
+  path and BASE (the commit the task's range is cut from) in one call.
+  Read the brief for every task, including ones you remember from setup:
+  what you remember is a summary, the brief has the exact values,
+  signatures, and test cases.
+- Mark the task's todo in_progress.
 
-For each incomplete task:
+Every tool call is a turn that re-reads your whole context. Bookkeeping
+rides along with work — a ledger append in the same call as the commit,
+never in a call of its own.
 
-1. Mark it in progress. Run `bash scripts/task-start PLAN_FILE N` through the verified same-host Bash. Do not create or request a PowerShell translation.
-2. Read the emitted brief even when you remember the plan. `task-start` uses the shared Python `task_brief.py` helper; the brief carries exact paths, values, interfaces, and expected outputs.
-3. Follow every step in order under TDD: write the test, witness the intended RED, implement the minimum GREEN, then refactor without adding behavior.
-4. Run every specified command and compare its real output with `Expected:`. If code is wrong, use `systematic-debugging`; if the plan is wrong, ledger the smallest evidence-backed ruling that preserves the spec.
-5. Commit as the task specifies. Multi-commit tasks keep the BASE printed by `task-start`; never substitute `HEAD~1`.
-6. Run `bash scripts/task-done PLAN_FILE N BASE -- TEST_COMMAND [ARGS...]` through the same verified Bash. The helper stores the full test log, prints its tail, and appends completion only after a passing command.
-7. Mark the task complete and continue without a ceremonial check-in.
+### 2. Work the steps
 
-## Per-Task Completion Contract
+The plan's steps are already in RED-GREEN order; follow them in that
+order under test-driven-development, loaded at setup. A test
+step's code is written first and run first. Watching it fail is a step,
+not a formality — a test that passes before the implementation exists is
+a finding about the test.
 
-A task is complete only when:
+Every step that runs a command has an `Expected:` line. Run the command,
+read its output, and compare. Three outcomes:
 
-- every named test exists and ran in this task;
-- the RED failed for the intended missing behavior;
-- the final focused command passed and its output was read;
-- every expected output was compared with evidence;
-- every deviation has a ledgered `Ruling:`; and
-- the repository's applicable complete gate is green when the task or local contract requires it.
+- **Matches.** Next step.
+- **The code is wrong.** Use systematic-debugging. Find the
+  cause; never patch the symptom to make the step's output match.
+- **The plan is wrong** — a step contradicts the spec, an interface from an
+  earlier task doesn't match what this task consumes, a command that
+  cannot work. Rule on the smallest change that satisfies the spec, ledger
+  it as `Task <N>: Ruling: <finding> — <what you decided and why>`, and
+  continue. The ruling is carried, not remembered: later tasks that touch
+  the same interface read it from the ledger.
 
-`verification-before-completion` governs every completion claim.
+Commit as the plan's commit steps say. A task that spans several commits
+is fine; BASE is what the review range is cut from, never `HEAD~1`.
 
-## Final Whole-Branch Review
+### 3. The completion contract
 
-After all tasks:
+Before a task's ledger line, all of the following are true, with evidence
+in this session — not inferred from the diff looking right:
 
-1. Run `handoff-gates` completion-readiness against the plan and repository code-review guide. Do not hand off below its readiness floor.
-2. Build the range with `py -3 ../subagent-workspace/scripts/review_package.py --apply PLAN_FILE MERGE_BASE HEAD`.
-3. Invoke `requesting-code-review` with a fresh whole-branch reviewer. Supply the review package, plan and spec, the plan's `Review Focus`, and every ledgered ruling. Model selection does not grant delegation authority; when runtime policy forbids a child, disclose the weaker self-review fallback.
-4. Re-grade findings by effect on a reasonable user. Every `Declined to judge` line receives an explicit ruling rather than disappearing.
-5. Fix Critical and Important findings in one pass, each with a witnessed RED/GREEN cycle, then run the complete repository gate. Ledger Minor findings as deferred rather than broadening the slice.
+- Every test the brief names exists and ran in this task, and you read
+  the output.
+- The final test run for the task passed — `task-done` is that run, and
+  it writes the command, exit status, summary line, and log filename into the ledger line.
+- Every `Expected:` line in the brief was compared against real output.
+- Every deviation from the brief has a `Ruling:` line in the ledger.
 
-## Complete Development
+**REQUIRED SUB-SKILL:** verification-before-completion governs
+the claim. If any item is missing, the task is not complete: finish it.
 
-1. Follow the repository's planning-artifact policy. If it adopts `completed-artifact-custody`, resolve the immutable subscription revision and read its definition and local certification before using `completing-planning-artifacts`. Follow that version's status-recording requirements; the standard ID alone does not upgrade an older subscription. If a human requests the lifecycle without a subscription, apply the current definition only to that request. Under the current semantic definition, assess the whole scope, promote durable decisions, retain governing artifacts through the completing PR, and treat a marker as optional. Otherwise, follow local policy.
-2. Use `finishing-a-development-branch` for final validation, publication proof, and the user's integration choice.
-3. Keep a Draft PR draft until self-review and the latest committed tree pass the repository's required gate.
-4. Before deleting scratch, report every ledgered ruling and deferred minor. Delete only this plan's workspace after the final review is clean.
+### 4. Complete the task
+
+Run this skill's `bash <runtime-skill-path-for-executing-plans>/scripts/task-done PLAN_FILE N BASE -- <test command>`
+by its absolute path, from the working tree you're executing in, with the test command the brief names for the whole task. It runs the
+tests, keeps the full output in the workspace, prints the tail, and — only
+if they pass — appends the completion line to the ledger:
+
+`Task <N>: complete (commits <base7>..<head7>, tests: <command> → exit 0 — <last line> (log: task-<N>-tests.log))`
+
+A failing run records nothing; the task is not complete. When it records,
+mark the todo complete and take the next task.
+
+## Final Review
+
+Before the review package, finish the plan's closing sections. The last
+task's brief ends at the first plan-level heading after it (`task_brief.py`
+names it), so nothing from there on is in any brief. Read those sections
+and run every check they name, comparing each `Expected:` line; fix any
+failure like a failing step before building the package. Plan-authoring
+notes (self-review, execution handoff) are not steps.
+
+Run `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/review_package.py --apply PLAN_FILE MERGE_BASE HEAD`
+by its absolute path, from the working tree you're executing in (MERGE_BASE = the commit the branch started from, e.g.
+`git merge-base main HEAD`) and review from the file it prints.
+
+**With a subagent tool:** dispatch the reviewer on the most capable
+available model — the whole-branch review is a judgment task — using
+requesting-code-review's
+[code-reviewer.md](../requesting-code-review/code-reviewer.md), with the
+package path, the plan and spec paths, the plan's Review Focus section
+verbatim if it has one (the input classes and failure modes the plan's
+tests do not exercise — the reviewer checks each deliberately), and a
+pointer to the ledger's `Ruling:` lines so it can weigh the calls you
+made. Specify the model
+explicitly; an omitted model inherits the session's, which may not be the
+most capable. This is the one fresh context the whole run buys. Do not
+skip it, and do not replace it with your own read of the diff.
+
+**Without a subagent tool:** read code-reviewer.md and perform that review
+yourself against the package, as a separate pass after the last task's
+ledger line. Write `Final review: self-review (no subagent tool)` to the
+ledger, and say so in your final message: a self-review by the author is
+weaker than a fresh reviewer, and your human partner decides whether that
+is enough before merge.
+
+Sort the findings before you act on any of them. The reviewer's severity
+labels are advice; the gate is yours. Its "Declined to judge" list is
+yours too: every line there is a ruling you make and ledger, exactly like
+a plan conflict — `Final: Ruling: <behavior the reviewer set aside> —
+<what a reasonable person using this software gets, and why that stands
+or why it is now a finding> — <cost if wrong>`. Re-grade first, by effect: the
+spec is a vision document, and a finding's grade is what a reasonable
+person using this software gets if it ships, not whether the spec names
+the input that triggers it — a reviewer who set a finding at Minor
+because the spec was silent has graded the spec, not the effect. Then:
+
+- **Critical and Important** enter the fix pass.
+- **Minor** goes to the ledger as `Final: minor (deferred): <one-liner>`
+  and to your final message under "Deferred minors". Minors never enter
+  the fix pass, and never become rulings — a ruling is a decision about a
+  conflict, not a note that you declined a polish suggestion.
+
+Fix the Critical and Important findings yourself — you are the
+implementer here — in ONE pass. Each fix is verified by TDD, not by a
+second reviewer: write the test that reproduces the finding, watch it
+fail, make it pass, then run the whole suite. Record each in the ledger as
+`Final: fixed <finding> — <test name> RED→GREEN, suite <N>/<N>`. A fix
+without a test that failed first is not verified; a suite that is not
+green after the pass means the pass is not over. Do not dispatch a
+re-review: it would re-read a diff whose covering tests already answer
+"addressed" and whose suite run already answers "broke nothing".
+
+A finding you decide not to fix is a ruling — `Final: Ruling: <finding> —
+<why the code stands> — <cost if wrong>` — and reaches your human partner
+in the rulings list. There is no second fix pass.
+
+## Finish
+
+Before you delete anything, collect every ledger line containing
+`Ruling:` into your final message under "Rulings I made", in the order you
+made them, each with what it costs if wrong, and every `minor (deferred)`
+line under "Deferred minors". Both lists are exhaustive. Your final
+message is the only place the decisions you took on your human partner's
+behalf — and the findings you chose not to act on — reach them.
+
+When the final review is clean and its fixes are committed, delete this
+plan's workspace directory after verifying it is the exact directory
+printed by `workspace.py` for this plan — the git history is the record
+now. Sibling directories belong to other plans; leave them alone.
+
+Use finishing-a-development-branch.
 
 ## Common Rationalizations
 
-| Excuse                                           | Reality                                                                                                               |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| "I remember the task."                           | Read the brief; memory is a summary.                                                                                  |
-| "The plan is wrong, so I'll quietly fix it."     | Make the technical correction and ledger the ruling.                                                                  |
-| "Focused tests passed, so the project is green." | Run the consumer's declared complete gate before the completion claim.                                                |
-| "I should ask whether to continue."              | The approved plan already authorizes the next task; stop only at the named human/safety boundary.                     |
-| "Inline means no independent review."            | Native removes per-task review, not the one fresh whole-branch review.                                                |
-| "Any Bash is close enough."                      | Bash must share the agent and checkout's host environment; WSL is not an implicit substitute for Windows-hosted Bash. |
-| "Windows needs a PowerShell copy."               | The Bash helpers resolve a concrete same-host Python interpreter; do not fork their workflow semantics.               |
+| Excuse | Reality |
+|--------|---------|
+| "They said implement it, and the repo is on main, so main is fine" | The request is to do the work, not where to put it. Branch first; they merge when they're ready. |
+| "I remember what Task N says" | You remember a summary. The brief has the exact values. Read it. |
+| "The plan's code is right, skip watching the test fail" | A test you never saw fail proves nothing. It is one step. Run it. |
+| "I'll run the full suite at the end instead of per step" | Per-step runs are how you learn which step broke it. The end-of-task run is the contract, not a substitute. |
+| "The plan is wrong here, I'll just do the right thing" | Do the right thing and ledger the ruling. Unledgered deviation is a decision made in secret. |
+| "I'll write the ledger lines after a few tasks" | Compaction does not wait for a convenient moment. One line per task, in the same message as the commit. |
+| "Let me check in before the next task" | They chose inline to spend less. Progress prompts spend their time instead. Only the four stops stop you. |
+| "I read my own diff carefully; the final reviewer is redundant" | Same author, same blind spots. The reviewer is the only fresh context this run buys. |
+| "Tests should pass, the change was trivial" | "Should" is not evidence. The contract requires the command and its output. |
+| "Subagents are slow and expensive, I'll skip the final review too" | Inline already removed the per-task reviewers. One review of the whole branch is the floor, not the ceiling. |
+| "The reviewer said Minor, so it's Minor" | The label graded the spec's silence. Grade what the person gets. Re-grade, then gate. |
+| "The fix is obvious, no need for a failing test first" | The failing test is the only proof the finding was real and is now gone. Without it you have a diff and a hope. |
+| "I'll fix the minors too while I'm in there" | Every minor you fix is a test, a fix, and a suite run your partner did not ask for. Ledger them; your partner decides. |

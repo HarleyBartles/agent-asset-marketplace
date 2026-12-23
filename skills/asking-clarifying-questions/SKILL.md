@@ -25,7 +25,6 @@ metadata:
     - risk-gates
     - writing-plans
     - executing-plans
-    - handoff-gates
 license: MIT
 ---
 

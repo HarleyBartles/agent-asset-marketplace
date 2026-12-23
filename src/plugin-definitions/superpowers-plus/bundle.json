@@ -1,6 +1,6 @@
 {
   "bundle_name": "superpowers-plus",
-  "bundle_version": "6.4.1",
+  "bundle_version": "7.1.0",
   "bundle_type": "plugin-pack",
   "marketplace_root": ".agents/plugins/marketplace.json",
   "plugin_root": "dist/plugins/superpowers-plus",
@@ -8,7 +8,7 @@
     "first_party"
   ],
   "notes": [
-    "Superpowers+ is a first-party authored skill bundle based on obra/superpowers v6.4.1 under the MIT License. SOURCE.md records the upstream commit pin; upstream source is not vendored."
+    "Superpowers+ is a first-party authored skill bundle based on obra/superpowers v7.1.0 under the MIT License. SOURCE.md records the upstream commit pin; upstream source is not vendored."
   ],
   "provenance_refs": [],
   "plugin_author": "Harley Bartles",
