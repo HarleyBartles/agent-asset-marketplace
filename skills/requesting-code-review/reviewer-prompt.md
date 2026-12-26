@@ -23,12 +23,24 @@ prompt: |
 
   Apply conducting-code-review at <review_skill_entrypoint>, including its required workflow and report-basis references. Discover relevant resources beyond supplied suggestions through <resource_discovery_entrypoints>. Repository: <repo_path>. Known limits: <capability_limits>. Owned proof scratch: <proof_scratch>. Report: <review_report_path>. Disclose material missing access and give the best supported review; the dispatcher can supply attributed research or re-dispatch with actual access.
 
+  ## Timeboxed whole-branch coverage
+
+  Review scope: <review_scope>. Time budget: <time_budget_minutes> minutes. Prior review report: <prior_review_report_path>. Continuation scope: <continuation_scope>.
+
+  When the dispatch is whole-branch, one review pass is bounded by <time_budget_minutes> minutes. Record a start timestamp before reading inputs. Use runtime-visible elapsed time when available; otherwise use a non-mutating epoch-clock shell read such as `date +%s` or the platform equivalent. If no clock mechanism exists, disclose that wall-clock enforcement was unavailable rather than claiming the budget was enforced. Check elapsed time only at natural phase boundaries, typically three to six times.
+
+  Size the diff and prioritize high-risk and cross-file surfaces: lifecycle/deletion authority, security/privacy, test-quality gaps, source/generated divergence, lens-report conflicts, and contradictions with governing inputs. Do not re-read broad doctrine or duplicate lens work unless a finding requires it. At about 75 percent of the budget, stop expanding investigation and begin consolidating findings. At the hard budget, write immediately. Incomplete coverage is partial coverage: disclose it as partial and never imply it is complete. A continuation pass uses the prior report and continuation scope and does not restart coverage from zero unless it disputes the prior report.
+
   ## Inputs the orchestrator must provide
 
   - `<diff_path>` — path to the prepared diff file (required).
   - `<pr_description>` — the PR title, body, and any linked issue/spec/plan/roadmap context (optional but strongly recommended for PR review).
   - `<base>` — the base ref the diff is against (optional).
   - `<branch>` — the branch/head ref (optional).
+  - `<review_scope>` — exactly `whole-branch` or `focused`; omission means focused.
+  - `<time_budget_minutes>` — positive integer minutes for one review pass; whole-branch defaults to 10 when omitted.
+  - `<prior_review_report_path>` — prior partial report path for a continuation pass, or `None` for an initial pass.
+  - `<continuation_scope>` — unreviewed files or diff sections and omitted checks for a continuation pass, or `None` for an initial pass.
 
   Do not generate the diff yourself. The orchestrator owns diff preparation so you can focus on review.
 
@@ -79,7 +91,24 @@ prompt: |
 
   [Applied guidance/skills/profiles, actual supporting sources, focused proofs/results and material gaps, including for a clean review.]
 
+  ### Coverage
+
+  - Pass type: [Initial | Continuation]
+  - Requested budget: [minutes]
+  - Observed elapsed time: [minutes or enforcement-unavailable note]
+  - Clock mechanism: [runtime elapsed | epoch clock | unavailable]
+  - Coverage state: [Complete | Partial | Blocked]
+  - Reviewed files or diff sections: [files or diff --git sections]
+  - Unreviewed files or diff sections: [files or diff --git sections, or None]
+  - Checks completed: [checks]
+  - Checks omitted because of budget: [checks, or None]
+  - Recommended continuation scope: [scope, or None]
+
+  For a complete pass, use `None` for unreviewed sections and omitted checks with a short confirmation that coverage completed. Partial coverage must be reported here even when no findings exist; it is never complete coverage. If a portable reviewer profile supplies exact partial terminal forms, the portable partial terminal forms take precedence over template-only terminal wording.
+
   ### Assessment
+
+  **Coverage:** [Complete | Partial | Blocked]
 
   **Ready to merge / proceed?** [Yes / No / With fixes]
   **Reasoning:** [1-2 sentence technical assessment]
@@ -99,3 +128,7 @@ prompt: |
 - `<pr_description>` — PR title/body and linked context.
 - `<base>` — base ref.
 - `<branch>` — head/branch ref.
+- `<review_scope>` — exactly `whole-branch` or `focused`; omission means focused.
+- `<time_budget_minutes>` — positive integer minutes for one review pass; use 10 for ordinary whole-branch review unless the dispatcher chooses otherwise.
+- `<prior_review_report_path>` — prior partial report path for a continuation pass, or `None`.
+- `<continuation_scope>` — unreviewed files or diff sections and omitted checks for a continuation pass, or `None`.

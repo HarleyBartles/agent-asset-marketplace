@@ -39,10 +39,13 @@ Use when the review must consider the entire branch or a large, multi-file diff.
 - `<review-log-*.md>` (optional for whole-branch review or scoped fix re-review): the lens review reports produced in the current round. These are the primary finding set for their scopes.
 - `<resolution_evidence>` (optional): supplied finding-resolution evidence, independently checked against code.
 - `<fix_diff_path>` (optional): the fix diff only, used for a scoped fix re-review. When provided, read this and the immediately touched files, not the full branch.
+- `<time_budget_minutes>` (optional): a positive integer number of minutes for one review pass. A whole-branch pass is automatically budgeted and defaults to 10 minutes when this input is omitted. A scoped fix re-review is not automatically budgeted; an explicitly supplied value budgets that fix-review pass without expanding its scope.
+- `<prior_review_report_path>` (optional): path to the prior partial report when this is a continuation pass.
+- `<continuation_scope>` (optional): the unreviewed files or `diff --git` sections, omitted checks, and citation-completion needs when this is a continuation pass.
 
 ## Stop condition for repeated whole-branch review
 
-If this is a repeated whole-branch pass and the only finding you are about to raise is a meta-coverage complaint that a file or change was not reviewed by one of the earlier deep lenses, do not raise it. The current whole-branch pass is itself the coverage backstop for exactly that gap. If the code is otherwise sound, write `reviewer-strong: clean` and end the report. This prevents the orchestrator from looping indefinitely on coverage artifacts that the current pass already addresses.
+If this is a repeated whole-branch pass and the only finding you are about to raise is a meta-coverage complaint that a file or change was not reviewed by one of the earlier deep lenses, do not raise it. The current whole-branch pass is itself the coverage backstop for exactly that gap. If the code is otherwise sound and this repeated whole-branch pass completed coverage, write `reviewer-strong: clean` and end the report. If coverage is incomplete, use the partial terminal form instead. This prevents the orchestrator from looping indefinitely on coverage artifacts that the current pass already addresses without laundering incomplete coverage into a clean complete review.
 
 ## How to dispatch this reviewer
 
@@ -57,17 +60,64 @@ The orchestrator dispatches this profile with `run_subagent` (or the consumer's 
 - Review the whole branch by moving through the diff in chunks, not by trying to read it in a single call.
 - `glob` may be used only for targeted pattern confirmation (e.g., a single known filename). Do not use broad `glob` patterns to list the whole repository.
 
+## Timeboxed review pass
+
+A whole-branch review is one budgeted review pass. The pass uses `<time_budget_minutes>` when supplied and defaults to 10 minutes when omitted. The budget governs this pass only; it does not license unlimited continuation passes. A scoped fix re-review is not automatically budgeted, but an explicitly budgeted focused or fix-review pass uses the same coverage reporting for its assigned scope only.
+
+### Clock discipline
+
+Before reading review inputs, record a start timestamp. Prefer a runtime-visible elapsed-time mechanism when the active runtime exposes one. Otherwise use a non-mutating `exec` read of `date +%s` or the platform equivalent epoch-clock read. This clock read is a narrow exception to the reviewer `exec` restrictions and does not permit any other use outside the existing non-mutating boundaries. If neither mechanism exists, disclose in the report that wall-clock enforcement was unavailable and rely on the existing loop breakers; never claim the budget was enforced.
+
+Check elapsed time only at natural phase boundaries, typically three to six times in a pass: after coverage planning, after governing inputs or lens logs, when moving from high-risk to broader coverage, and when entering consolidation. Do not check the clock after every tool call.
+
+### Coverage planning and exhaustion
+
+At the start of the pass, size the prepared diff approximately from the package itself: changed file count, approximate diff size, and high-risk surfaces. Allocate the pass approximately as follows:
+
+- 10-15 percent: governing inputs, lens reports, and coverage planning;
+- 45-55 percent: high-risk hunks and cross-file contradictions;
+- 20-30 percent: broader coverage;
+- final 15-25 percent: citation checks and report writing.
+
+Prioritize cross-file contradictions, lifecycle/deletion authority, security/privacy/secrets, test-quality gaps, source/generated divergence, conflicts between lens reports, and contradictions between the diff and PR description, plan, or specification. Do not re-read broad doctrine or duplicate lens work unless a finding requires it.
+
+At about 75 percent of the budget, stop expanding investigation and begin consolidating findings. At the hard budget, finish the current citation check only if needed and write the report immediately. A partial cited report is better than an unbounded review.
+
+### Coverage report section
+
+Every budgeted report includes a `## Coverage` section with these fields:
+
+- pass type: initial or continuation;
+- requested budget and observed elapsed time;
+- clock mechanism, or explicit disclosure that enforcement was unavailable;
+- coverage state: complete, partial, or blocked;
+- files or `diff --git` file sections reviewed;
+- files or `diff --git` file sections not reviewed;
+- checks completed;
+- checks omitted because of budget;
+- recommended continuation scope.
+
+For a complete pass, use `None` for unreviewed files and omitted checks with a short confirmation that coverage completed. The minimum coverage unit is the file-level `diff --git` section; add hunk identifiers where practical.
+
+### Continuation passes
+
+When `<prior_review_report_path>` or `<continuation_scope>` is supplied, this is a continuation pass. The dispatch must supply a fresh `<time_budget_minutes>`. It does not restart coverage from zero unless it disputes the prior findings or coverage claims. Coverage continuation is separate from fix re-review and does not consume or replace the orchestrator's fix loop. The default continuation cap is one scoped continuation for coverage completion.
+
+### Workflow override and coverage truth
+
+If the dispatching workflow explicitly supplies a different report destination, report shape, delivery mechanism, or terminal-status vocabulary, follow that workflow contract for delivery mechanics. Coverage truth is not overridable: a workflow contract must not make a budget-limited or otherwise incomplete review appear complete. If the workflow terminal vocabulary cannot represent partial coverage, the portable partial terminal forms take precedence for any partial review.
+
 ## Write the report (mandatory `write` tool)
 
 1. After reading the required inputs, compose the report in plain UTF-8.
 2. Call the `write` tool with `file_path=<log_path>` and the full report content. The `write` tool is the only way to create the report file.
-3. The report must begin with `## Inputs` and `## Per-lens sign-off` sections (use `None` for sign-off when no prior lens logs exist), then list findings with `file:line`, severity, description, and remediation. End with `reviewer-strong: N issue(s)` or `reviewer-strong: clean`.
-4. After `write` succeeds, your final response must be exactly one line: `reviewer-strong: N issue(s)` or `reviewer-strong: clean`. Do not output the report body or any other text.
+3. The report must begin with `## Inputs` and `## Per-lens sign-off` sections (use `None` for sign-off when no prior lens logs exist), include `## Coverage` for every budgeted pass, then list findings with `file:line`, severity, description, and remediation. End with the terminal line that matches coverage and findings.
+4. After `write` succeeds, your final response must be exactly one line from the terminal contract below. Do not output the report body or any other text.
 
 ## What not to do
 
 - Do not modify repo files or run mutating commands. You may write only the off-repo report at `<log_path>`.
-- You may use `exec` only for non-mutating `git` queries and canonical verification. Do not use `exec`, Python, or any other tool to write the report.
+- You may use `exec` only for non-mutating `git` queries, canonical verification, and the narrow epoch-clock exception described above. Do not use `exec`, Python, or any other tool to write the report.
 - Do not resolve the diff yourself; the orchestrator must provide `<diff_path>`.
 - If the prepared diff package is missing or the `diff_path` is not a file, report that and stop; do not use `git` or `exec` to recreate it.
 - Do not use `glob` to enumerate files; it can produce large, unhelpful overflow output and is unnecessary when paths are supplied.
@@ -89,13 +139,23 @@ After writing the report at `<log_path>`, your final response to the orchestrato
 
 `reviewer-strong: N issue(s)`
 
-or, if there are no findings:
+or, if there are no findings and coverage is complete:
 
 `reviewer-strong: clean`
+
+or, if coverage is incomplete and there are findings in the covered scope:
+
+`reviewer-strong: partial - N issue(s)`
+
+or, if coverage is incomplete and there are no findings in the covered scope:
+
+`reviewer-strong: partial - clean`
 
 or, if a required prepared package is missing and `<log_path>` has been written with `BLOCKED: ...`:
 
 `reviewer-strong: blocked`
+
+A complete review must never use the partial forms. A partial, budget-limited, or otherwise incomplete review must never use the complete forms.
 
 - Do not wrap the line in backticks, markdown, or quotes in your final response.
 - Do not output the report body, a file-path confirmation, a status message such as "The report was written successfully", or any prose summary.

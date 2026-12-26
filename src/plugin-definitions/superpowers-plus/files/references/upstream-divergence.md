@@ -131,7 +131,9 @@ Upstream speaks in general model tiers and generic subagent dispatch. Superpower
 
 Review dispatch additionally supplies a `conducting-code-review` entrypoint, resource discovery routes, repository and revision facts, capability limits, proof scratch, and the report destination.
 
-Rebase posture: plus-only routing layered onto upstream orchestration. Do not replace it with a hardcoded generic subagent or model tier.
+Superpowers+ also intentionally adds prompt-level timeboxes for whole-branch review, explicit partial coverage reporting, and at most one scoped continuation pass across `requesting-code-review`, `subagent-driven-development`, and `executing-plans`. This bounds one review pass without weakening independent review or turning partial evidence into a clean complete review.
+
+Rebase posture: plus-only routing and review-coverage behavior layered onto upstream orchestration. Do not replace it with a hardcoded generic subagent or model tier, and do not drop timeboxed partial-coverage truth merely because upstream has no equivalent mechanism.
 
 ### Validation, evidence, and publication proof
 
