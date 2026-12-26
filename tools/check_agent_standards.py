@@ -164,15 +164,15 @@ def _check_hook_command_contract(repo_root: Path) -> list[str]:
     if not isinstance(declaration, dict):
         return [f"tracked-validation-hook: {relative} must be a JSON object"]
 
-    findings = _unknown_fields(declaration, {"check"}, relative)
-    commands = declaration.get("check")
-    expected = [["@python", "tools/run.py", "ci", "--check"]]
-    if not isinstance(commands, list) or not commands:
-        findings.append("tracked-validation-hook: command contract check must be a non-empty array")
-    elif commands != expected:
-        findings.append(
-            "tracked-validation-hook: command contract check must be exactly @python tools/run.py ci --check"
-        )
+    expected = {
+        "local-check": [["@python", "tools/run.py", "commit-gate", "--check"]],
+        "hosted-check": [["@python", "tools/run.py", "ci", "--check"]],
+    }
+    findings = _unknown_fields(declaration, set(expected), relative)
+    for key, commands in expected.items():
+        vector = " ".join(commands[0])
+        if declaration.get(key) != commands:
+            findings.append(f"tracked-validation-hook: command contract {key} must be exactly {vector}")
     return findings
 
 

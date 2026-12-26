@@ -81,15 +81,18 @@ def test_resolve_ci_order():
     assert run.resolve_targets(["ci"]) == ["ci"]
     targets = run._resolve_ci_deps()
     assert targets == [
+        "python-runtime",
         "normalize",
         "lint",
         "format",
-        "validate",
-        "repo-standards",
+        "validate-fast",
+        "repo-standards-fast",
         "inventory",
         "marketplace",
-        "tests-build",
-        "tests-repository",
+        "tests-fast",
+        "validate-skill-scripts",
+        "validate-tool-cli",
+        "tests-integration",
         "tests-shipping",
     ]
     assert "installed-skills" not in targets
@@ -97,6 +100,7 @@ def test_resolve_ci_order():
     assert "archive-links" not in targets
 
 
+@pytest.mark.integration
 def test_ci_rejects_stale_marketplace_package_before_tests(tmp_path: Path):
     repo = tmp_path / "repo"
     subprocess.run(
@@ -121,8 +125,8 @@ def test_ci_rejects_stale_marketplace_package_before_tests(tmp_path: Path):
     )
     assert result.returncode != 0
     assert "marketplace" in result.stderr
-    assert "tests-build" not in result.stdout
-    assert "tests-repository" not in result.stdout
+    assert "tests-fast" not in result.stdout
+    assert "tests-integration" not in result.stdout
     assert "tests-shipping" not in result.stdout
 
 
@@ -133,13 +137,13 @@ def test_validation_failure_stops_before_tests_and_preserves_status(monkeypatch,
     def fail_validation(ctx):
         raise subprocess.CalledProcessError(17, ["validator", "--check"])
 
-    monkeypatch.setitem(run._TASKS, "validate", run.Task(check=(fail_validation,)))
+    monkeypatch.setitem(run._TASKS, "validate-fast", run.Task(check=(fail_validation,)))
 
     def probe(target, task, steps, ctx):
         if target == "ci":
             return original_steps(target, task, steps, ctx)
         started.append(target)
-        if target == "validate":
+        if target == "validate-fast":
             return original_steps(target, task, steps, ctx)
         if target.startswith("tests-"):
             pytest.fail("expensive test suite ran before cheap validation failed")
@@ -148,7 +152,7 @@ def test_validation_failure_stops_before_tests_and_preserves_status(monkeypatch,
     monkeypatch.setattr(run, "_resolve_base_ref", lambda args: "origin/main")
 
     assert run.main(["ci", "--check"]) == 17
-    assert "validate" in started
+    assert "validate-fast" in started
     assert not any(target.startswith("tests-") for target in started)
     failure = capsys.readouterr().err
     assert "validator" in failure and "--check" in failure
@@ -173,11 +177,11 @@ def test_lint_failure_stops_before_tests(monkeypatch):
         run._run_ci(run.Ctx("check", "origin/main", False, False))
 
     assert exc_info.value.exit_code == 17
-    assert started[:2] == ["normalize", "lint"]
+    assert started[:3] == ["python-runtime", "normalize", "lint"]
     assert not any(target.startswith("tests-") for target in started)
 
 
-def test_ci_runs_only_the_three_repository_owned_test_suites(monkeypatch):
+def test_ci_runs_the_repository_owned_test_lanes(monkeypatch):
     calls = []
     monkeypatch.setenv("REPO_STANDARDS_STAGED_SNAPSHOT", "1")
 
@@ -191,11 +195,11 @@ def test_ci_runs_only_the_three_repository_owned_test_suites(monkeypatch):
     run.run_targets(["ci"], ctx)
 
     test_targets = [target for target in run._resolve_ci_deps() if target.startswith("tests-")]
-    assert test_targets == ["tests-build", "tests-repository", "tests-shipping"]
+    assert test_targets == ["tests-fast", "tests-integration", "tests-shipping"]
     pytest_calls = [(cmd, env) for cmd, env in calls if "pytest" in cmd]
     assert [command for command, _ in pytest_calls] == [
-        [sys.executable, "-m", "pytest", "-q", "tests/build"],
-        [sys.executable, "-m", "pytest", "-q", "tests/repository"],
+        [sys.executable, "-m", "pytest", "-q", "tests/build", "tests/repository", "-m", "not integration"],
+        [sys.executable, "-m", "pytest", "-q", "tests/build", "tests/repository", "-m", "integration"],
         [sys.executable, "-m", "pytest", "-q", "tests/shipping"],
     ]
     for _, environment in pytest_calls:
@@ -304,10 +308,13 @@ def test_base_ref_forwards_to_ruff_diff(monkeypatch):
     assert "custom/base" in diff_cmd[0]
 
 
+@pytest.mark.integration
 @pytest.mark.skipif(shutil.which("bash") is None, reason="bash not available")
 def test_bash_wrapper_delegates_to_runpy():
+    bash = shutil.which("bash")
+    assert bash is not None
     result = subprocess.run(
-        ["bash", "-lc", "./tools/run --help"],
+        [bash, "-lc", "./tools/run --help"],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -317,6 +324,7 @@ def test_bash_wrapper_delegates_to_runpy():
     assert "--apply" in result.stdout
 
 
+@pytest.mark.integration
 @pytest.mark.skipif(
     shutil.which("powershell") is None and shutil.which("pwsh") is None,
     reason="PowerShell not available",
@@ -429,6 +437,7 @@ def _bus_fixture(root: Path) -> Path:
     shutil.copyfile(ROOT / "tools" / "run.py", repo / "tools" / "run.py")
     shutil.copyfile(ROOT / "tools" / "ruff_diff.py", repo / "tools" / "ruff_diff.py")
     shutil.copyfile(ROOT / "pyproject.toml", repo / "pyproject.toml")
+    shutil.copyfile(ROOT / "requirements.txt", repo / "requirements.txt")
     env = _fixture_env()
     subprocess.run(["git", "init", "--quiet"], cwd=repo, env=env, check=True)
     subprocess.run(["git", "config", "user.name", "Bus Test"], cwd=repo, env=env, check=True)
@@ -445,6 +454,7 @@ def _hint(stderr: str, label: str) -> str:
     return next(line.removeprefix(f"{label}: ") for line in stderr.splitlines() if line.startswith(f"{label}: "))
 
 
+@pytest.mark.integration
 def test_inventory_repair_hint_runs_the_bus_entrypoint_and_rechecks_only_inventory(tmp_path: Path):
     repo = _bus_fixture(tmp_path)
     shutil.copyfile(ROOT / "tools" / "run.py", repo / "tools" / "_bus_source.py")
@@ -494,6 +504,7 @@ def test_inventory_repair_hint_runs_the_bus_entrypoint_and_rechecks_only_invento
     assert not (repo / "expensive marker.txt").exists()
 
 
+@pytest.mark.integration
 def test_format_repair_and_recheck_commands_touch_only_selected_spaced_path(tmp_path: Path):
     repo = _bus_fixture(tmp_path)
     selected = repo / "notes file.py"
@@ -523,6 +534,7 @@ def test_format_repair_and_recheck_commands_touch_only_selected_spaced_path(tmp_
     assert unselected.read_text(encoding="utf-8") == 'value={"b":2}\n'
 
 
+@pytest.mark.integration
 def test_normalize_repair_and_recheck_preserve_newline_count_and_scope(tmp_path: Path):
     repo = _bus_fixture(tmp_path)
     selected = repo / "notes file.txt"
@@ -550,6 +562,7 @@ def test_normalize_repair_and_recheck_preserve_newline_count_and_scope(tmp_path:
     assert unselected.read_bytes() == b"keep\r\n"
 
 
+@pytest.mark.integration
 def test_staged_lint_candidate_ignores_an_unstaged_repair(tmp_path: Path):
     source = _bus_fixture(tmp_path)
     candidate_file = source / "sample.py"
@@ -600,6 +613,7 @@ def test_staged_lint_candidate_ignores_an_unstaged_repair(tmp_path: Path):
     assert candidate_file.read_text(encoding="utf-8").endswith('return "repaired only in worktree"\n')
 
 
+@pytest.mark.integration
 def test_default_format_repair_is_scoped_to_failed_candidate_files(tmp_path: Path):
     source = _bus_fixture(tmp_path)
     candidate_file = source / "sample.py"
@@ -717,3 +731,9 @@ def test_marketplace_validator_rejects_retired_index_phase() -> None:
     )
     assert result.returncode == 2
     assert "invalid choice" in result.stderr
+
+
+def test_windows_repair_commands_use_python_312(monkeypatch) -> None:
+    monkeypatch.setattr(os, "name", "nt")
+    rendered = run._command_for("lint", "apply", run.Ctx("apply", None, False))
+    assert rendered.startswith("& 'py' '-3.12' 'tools/run.py'")

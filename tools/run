@@ -2,18 +2,25 @@
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+python_is_312() {
+    "$@" -c 'import sys; raise SystemExit(0 if sys.version_info[:2] == (3, 12) else 1)' >/dev/null 2>&1
+}
+
 PYTHON=()
-if command -v py >/dev/null 2>&1; then
-    PYTHON=(py -3)
-elif command -v python3 >/dev/null 2>&1; then
-    PYTHON=(python3)
-elif command -v python >/dev/null 2>&1; then
-    PYTHON=(python)
+if command -v py >/dev/null 2>&1 && python_is_312 py -3.12; then
+    PYTHON=(py -3.12)
+else
+    for candidate in python3.12 python3 python; do
+        if command -v "$candidate" >/dev/null 2>&1 && python_is_312 "$candidate"; then
+            PYTHON=("$candidate")
+            break
+        fi
+    done
 fi
 
 if [ ${#PYTHON[@]} -eq 0 ]; then
-    echo "No Python interpreter found" >&2
-    exit 1
+    echo "Python 3.12 is required; install it or use tools/run.py install-deps --apply with a Python 3.12 interpreter" >&2
+    exit 2
 fi
 
 exec "${PYTHON[@]}" "$REPO_ROOT/tools/run.py" "$@"

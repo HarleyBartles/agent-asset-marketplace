@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12 command bus, Bash tracked hook, pytest markers, GitHub Actions, Markdown operating standards, repository marketplace generation.
 
-**Execution Strategy:** `pending user choice` - recommended `executing-plans` because the runtime, lane, marker, and hook-contract tasks are tightly coupled and must land as one self-describing migration before independent review.
+**Execution Strategy:** `executing-plans` - chosen by the user because the runtime, lane, marker, and hook-contract tasks are tightly coupled and must land as one self-describing migration before independent whole-branch review.
 
 **Status:** ready for user review.
 
@@ -68,7 +68,7 @@ The related hosted-CI-lane slice owns trigger and runner-spend policy. Do not ed
 - Consumes: existing `main(argv)`, `_run_steps`, `_TASKS`, and wrapper entrypoints in `tools/run` and `tools/run.ps1`.
 - Produces: `SUPPORTED_PYTHON_VERSION = (3, 12)`, `_running_python_version() -> tuple[int, int]`, `_distribution_version(name: str) -> str | None`, `_check_python_runtime(ctx: Ctx) -> None`, `_python312_command() -> list[str]`, a check-only `python-runtime` target, and an apply-only `install-deps` target.
 
-- [ ] **Step 1: Write the failing runtime tests**
+- [x] **Step 1: Write the failing runtime tests**
 
 In `tests/repository/test_python_runtime.py`, add tests named:
 
@@ -82,12 +82,12 @@ The first test monkeypatches `run._running_python_version` to `(3, 15)`, monkeyp
 
 Add a small test in `test_run_cli.py` asserting repair commands render `py -3.12` on Windows rather than `py -3`; use monkeypatched `os.name` or extract the platform-specific command choice so the test is not host-dependent.
 
-- [ ] **Step 2: Run the tests and verify they fail**
+- [x] **Step 2: Run the tests and verify they fail**
 
 Run: `py -3.12 -m pytest tests/repository/test_python_runtime.py tests/repository/test_run_cli.py -q`
 Expected: the new runtime tests fail because no clamp or `install-deps` target exists.
 
-- [ ] **Step 3: Implement runtime validation and bootstrap install**
+- [x] **Step 3: Implement runtime validation and bootstrap install**
 
 In `tools/run.py`:
 
@@ -105,11 +105,11 @@ Keep the requirements parser limited to the simple uncommented requirement forms
 
 Update `_bus_fixture` and any other test fixture that copies `tools/run.py` into a disposable repository so it also copies `requirements.txt`. The runtime guard must not silently become optional merely because a fixture omitted the dependency manifest.
 
-- [ ] **Step 4: Clamp the shell and PowerShell wrappers**
+- [x] **Step 4: Clamp the shell and PowerShell wrappers**
 
 Update `tools/run` and `tools/run.ps1` so they select Python 3.12 explicitly and fail with a clear prerequisite message when no validated 3.12 interpreter exists. Do not fall back silently from a wrong `python3` to another wrong `python`. Preserve direct script execution and argument forwarding.
 
-- [ ] **Step 5: Run focused tests and mutation-prove the guard**
+- [x] **Step 5: Run focused tests and mutation-prove the guard**
 
 Run: `py -3.12 -m pytest tests/repository/test_python_runtime.py tests/repository/test_run_cli.py -q`
 Expected: PASS. Temporarily weaken the version comparison to accept 3.15, confirm `test_non_312_python_fails_before_expensive_target_work` fails, restore the implementation, and rerun the focused test.
@@ -125,7 +125,7 @@ Expected: PASS. Temporarily weaken the version comparison to accept 3.15, confir
 - Consumes: `python-runtime` from Task 1.
 - Produces: `validate-fast`, `validate-tool-cli`, `repo-standards-fast`, `validate-skill-scripts`, `tests-fast`, `tests-integration`, `commit-gate`, `_run_validate_fast(ctx)`, `_run_validate_tool_cli(ctx)`, `_run_repo_standards_fast(ctx)`, `_run_validate_skill_scripts(ctx)`, `_run_fast_tests(ctx)`, `_run_integration_tests(ctx)`, `_resolve_commit_gate_deps() -> list[str]`, `_run_commit_gate(ctx)`, and duration output from `_run_steps`.
 
-- [ ] **Step 6: Write the failing lane-composition tests**
+- [x] **Step 6: Write the failing lane-composition tests**
 
 In `tests/repository/test_validation_lanes.py`, add tests named:
 
@@ -189,12 +189,12 @@ and `tests-integration` invokes:
 
 Update existing `test_run_cli.py` expectations that pin the old CI order, fail-fast `validate` target, or exactly three test suites. The new behavior under test is fail-fast expansion through the lane targets, not preservation of the old target names.
 
-- [ ] **Step 7: Run the tests and verify they fail**
+- [x] **Step 7: Run the tests and verify they fail**
 
 Run: `py -3.12 -m pytest tests/repository/test_validation_lanes.py -q`
 Expected: FAIL because the lane targets do not exist.
 
-- [ ] **Step 8: Implement validation lane targets**
+- [x] **Step 8: Implement validation lane targets**
 
 Refactor without changing the behavior of the existing manual `validate` and `repo-standards` targets:
 
@@ -229,7 +229,7 @@ Implement `_resolve_commit_gate_deps()` by resolving those dependencies and `_ru
 
 Update `ci` dependencies to the complete explicit sequence pinned in Step 6 rather than nesting `commit-gate` as a dependency. This deliberate duplication of the target list keeps meta-target expansion simple and avoids hidden recursion. Preserve `ci` fail-fast and diagnostics behavior. Keep `tests-build` and `tests-repository` as manually callable focused compatibility targets, but do not use both them and the new lanes in `ci` because that would duplicate tests.
 
-- [ ] **Step 9: Implement duration instrumentation**
+- [x] **Step 9: Implement duration instrumentation**
 
 In `_run_steps`, measure each target with `time.monotonic()` and emit UTC timestamped start/end lines with `flush=True`, using a stable shape such as:
 
@@ -241,7 +241,7 @@ In `_run_steps`, measure each target with `time.monotonic()` and emit UTC timest
 
 The flush and explicit timestamps are required because child subprocess output otherwise interleaves misleadingly with buffered parent output. These lines are instrumentation, not committed benchmark receipts.
 
-- [ ] **Step 10: Run focused tests and mutation-prove lane membership**
+- [x] **Step 10: Run focused tests and mutation-prove lane membership**
 
 Run: `py -3.12 -m pytest tests/repository/test_validation_lanes.py tests/repository/test_run_cli.py -q`
 Expected: PASS. Temporarily add `tests-integration` to `commit-gate`, confirm the expansion test fails, restore it, and rerun.
@@ -261,7 +261,7 @@ Expected: PASS. Temporarily add `tests-integration` to `commit-gate`, confirm th
 - Consumes: `tests-fast` and `tests-integration` target implementations from Task 2.
 - Produces: pytest marker `integration` and executable lane-membership coverage.
 
-- [ ] **Step 11: Write the failing test-lane membership test**
+- [x] **Step 11: Write the failing test-lane membership test**
 
 In `tests/repository/test_test_lanes.py`, add a test named:
 
@@ -280,12 +280,12 @@ tests/repository/test_run_cli.py::test_ci_rejects_stale_marketplace_package_befo
 
 It also asserts the fast lane still collects `tests/repository/test_ruff_diff.py::test_main_returns_zero_when_no_python_files_changed` and that neither lane partitions by filename convention alone. Mark this collection test itself `integration` because it nests pytest.
 
-- [ ] **Step 12: Run the test and verify it fails**
+- [x] **Step 12: Run the test and verify it fails**
 
 Run: `py -3.12 -m pytest tests/repository/test_test_lanes.py -q`
 Expected: FAIL because the integration marker and initial classifications do not exist.
 
-- [ ] **Step 13: Register the marker and mark integration behavior**
+- [x] **Step 13: Register the marker and mark integration behavior**
 
 Add to `pyproject.toml`:
 
@@ -314,11 +314,11 @@ Apply individual `pytest.mark.integration` marks in `tests/repository/test_run_c
 
 Do not mark cheap one-shot CLI probes or monkeypatched unit tests merely because they import `subprocess`; lane membership is behavioral and measured. Future tests that use nested hooks, realistic Git worktrees, broad clones, or nested pytest must be marked at authoring time.
 
-- [ ] **Step 14: Confirm lane target integration**
+- [x] **Step 14: Confirm lane target integration**
 
 Confirm the Task 2 `tests-fast` and `tests-integration` commands now select the intended marker partitions. If either target does not strip `REPO_STANDARDS_STAGED_SNAPSHOT` and `REPO_STANDARDS_HOSTED_COMMIT` exactly as the existing `_run_python_tests` helper does, correct that here. Keep `tests-build`, `tests-repository`, and `tests-shipping` manually callable compatibility targets.
 
-- [ ] **Step 15: Run and measure the lanes**
+- [x] **Step 15: Run and measure the lanes**
 
 Run: `py -3.12 -m pytest tests/repository/test_test_lanes.py -q`
 Expected: PASS.
@@ -346,7 +346,7 @@ Mutation proof: remove the file-level integration mark from `test_tracked_hook_c
 - Consumes: `commit-gate` and `ci` targets from Tasks 2 and 3 plus Python 3.12 resolution behavior from Task 1.
 - Produces: contract keys `local-check` and `hosted-check`, adapter selection by `REPO_STANDARDS_GATE_MODE`, a validated Python 3.12 hook interpreter, and opt-in hook-stage timing through `REPO_HOOK_TIMING=1`.
 
-- [ ] **Step 16: Write failing contract and hook-lane tests**
+- [x] **Step 16: Write failing contract and hook-lane tests**
 
 Update or add tests so the accepted contract is exactly:
 
@@ -375,12 +375,12 @@ def test_hook_timing_output_distinguishes_candidate_setup_and_gate_execution()
 
 With `REPO_HOOK_TIMING=1`, assert the hook emits ordered stage lines for at least `candidate-tree`, `candidate-materialized`, `gate-started`, `gate-finished`, and `mutation-check-finished`. Also assert timing lines are absent when the variable is unset, so ordinary commit output stays concise.
 
-- [ ] **Step 17: Run the tests and verify they fail**
+- [x] **Step 17: Run the tests and verify they fail**
 
 Run: `py -3.12 -m pytest tests/repository/test_agent_standards.py tests/repository/test_tracked_hook_candidate.py tests/repository/test_hosted_validation_workflow.py -q`
 Expected: FAIL because the contract schema and adapter still use only `ci --check`.
 
-- [ ] **Step 18: Implement explicit lane contract selection**
+- [x] **Step 18: Implement explicit lane contract selection**
 
 Change `.agents/contracts/repo-standards-commands.json` to the exact two-key schema above.
 
@@ -398,7 +398,7 @@ In `tools/hook_gate_adapter.sh`:
 
 Update `tools/check_agent_standards.py` to enforce the same schema and exact target vectors. Keep unknown-field, mutation, and malformed-command rejection.
 
-- [ ] **Step 19: Run focused hook tests and mutation-prove lane selection**
+- [x] **Step 19: Run focused hook tests and mutation-prove lane selection**
 
 Run: `py -3.12 -m pytest tests/repository/test_agent_standards.py tests/repository/test_tracked_hook_candidate.py tests/repository/test_hosted_validation_workflow.py -q`
 Expected: PASS. Temporarily change the local contract target back to `ci`, confirm the lane-selection and checker tests fail, restore `commit-gate`, and rerun.

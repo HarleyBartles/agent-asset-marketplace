@@ -10,7 +10,10 @@ import shlex
 import shutil
 import subprocess
 import sys
+import time
 from dataclasses import dataclass, replace as dataclass_replace
+from datetime import datetime, timezone
+from importlib import metadata as importlib_metadata
 from pathlib import Path
 from typing import Callable
 
@@ -20,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_ROOTS_PATH = ROOT / "dist" / "plugins"
 PLUGIN_ROOT_INVENTORY_PATH = ROOT / "dist" / "plugin-roots.json"
 _MAX_CMD_CHARS = 28000
+SUPPORTED_PYTHON_VERSION = (3, 12)
 
 
 @dataclass(frozen=True)
@@ -103,7 +107,7 @@ def _render_command(argv: list[str]) -> str:
 
 
 def _command_for(target: str, mode: str, ctx: Ctx) -> str:
-    command = (["py", "-3"] if os.name == "nt" else ["python3"]) + ["tools/run.py", target, f"--{mode}"]
+    command = (["py", "-3.12"] if os.name == "nt" else [sys.executable]) + ["tools/run.py", target, f"--{mode}"]
     if ctx.files:
         command.extend(["--files", *(str(path) for path in ctx.files)])
     return _render_command(command)
@@ -127,6 +131,117 @@ def _run(cmd: list[str], ctx: Ctx, *, env: dict[str, str] | None = None) -> None
         if ctx.files:
             raise ScopedCommandError(failure, ctx.files) from exc
         raise failure from exc
+
+
+def _running_python_version() -> tuple[int, int]:
+    return (sys.version_info.major, sys.version_info.minor)
+
+
+def _distribution_version(name: str) -> str | None:
+    try:
+        return importlib_metadata.version(name)
+    except importlib_metadata.PackageNotFoundError:
+        return None
+
+
+def _version_parts(version: str) -> tuple[int, ...]:
+    parts: list[int] = []
+    for piece in version.strip().split("."):
+        digits = ""
+        for char in piece:
+            if not char.isdigit():
+                break
+            digits += char
+        parts.append(int(digits or "0"))
+    return tuple(parts)
+
+
+def _version_less(installed: str, minimum: str) -> bool:
+    left = _version_parts(installed)
+    right = _version_parts(minimum)
+    width = max(len(left), len(right))
+    return left + (0,) * (width - len(left)) < right + (0,) * (width - len(right))
+
+
+def _declared_requirements() -> list[tuple[str, str, str]]:
+    path = ROOT / "requirements.txt"
+    if not path.is_file():
+        raise ValidationFailure(f"dependency manifest is missing: {path}")
+    requirements: list[tuple[str, str, str]] = []
+    for line_number, raw_line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        line = raw_line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        if "==" in line:
+            name, required = (part.strip() for part in line.split("==", 1))
+            operator = "=="
+        elif ">=" in line:
+            name, required = (part.strip() for part in line.split(">=", 1))
+            operator = ">="
+        else:
+            raise ValidationFailure(f"unsupported requirement form at requirements.txt:{line_number}: {line}")
+        if not name or not required:
+            raise ValidationFailure(f"malformed requirement at requirements.txt:{line_number}: {line}")
+        requirements.append((name, operator, required))
+    return requirements
+
+
+def _check_python_runtime(ctx: Ctx) -> None:
+    problems: list[str] = []
+    current = _running_python_version()
+    expected = SUPPORTED_PYTHON_VERSION
+    if current != expected:
+        problems.append(
+            f"interpreter is Python {current[0]}.{current[1]}; "
+            f"repository tooling requires Python {expected[0]}.{expected[1]}"
+        )
+    for name, operator, required in _declared_requirements():
+        installed = _distribution_version(name)
+        if installed is None:
+            problems.append(f"{name} is not installed; requirements.txt declares {operator}{required}")
+        elif operator == "==" and _version_parts(installed) != _version_parts(required):
+            problems.append(f"{name} is {installed}; requirements.txt requires =={required}")
+        elif operator == ">=" and _version_less(installed, required):
+            problems.append(f"{name} is {installed}; requirements.txt requires >={required}")
+    if problems:
+        raise ValidationFailure("Python 3.12 runtime prerequisites are not satisfied: " + "; ".join(problems))
+    print(f"OK Python {current[0]}.{current[1]} runtime and declared package prerequisites")
+
+
+def _python_candidate_is_312(command: list[str]) -> bool:
+    try:
+        result = subprocess.run(
+            [
+                *command,
+                "-c",
+                "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0 and result.stdout.strip() == "3.12"
+
+
+def _python312_command() -> list[str]:
+    candidates: list[list[str]] = []
+    if os.name == "nt":
+        candidates.append(["py", "-3.12"])
+    candidates.extend([["python3.12"], ["python3"], ["python"]])
+    for candidate in candidates:
+        if shutil.which(candidate[0]) and _python_candidate_is_312(candidate):
+            return candidate
+    return []
+
+
+def _install_deps(ctx: Ctx) -> None:
+    command = _python312_command()
+    if not command:
+        raise ValidationFailure("Python 3.12 is required before repository dependencies can be installed")
+    _run([*command, "-m", "pip", "install", "-r", "requirements.txt"], ctx)
 
 
 def _ref_exists(ref: str) -> bool:
@@ -289,13 +404,21 @@ def _check_inventory(ctx: Ctx) -> None:
     _validate_marketplace_phase_step("inventory", ctx)
 
 
-def _run_validate(ctx: Ctx) -> None:
+def _run_validate_fast(ctx: Ctx) -> None:
     _run([sys.executable, "tools/validate_authority_assets.py"], ctx)
     _run([sys.executable, "tools/validate_agents_md.py"], ctx)
     _run([sys.executable, "tools/validate_markdown_links.py", "--check"], ctx)
-    _run([sys.executable, "tools/validate_tool_cli.py"], ctx)
     if ctx.mode == "check":
         _git_diff_check(ctx)
+
+
+def _run_validate_tool_cli(ctx: Ctx) -> None:
+    _run([sys.executable, "tools/validate_tool_cli.py"], ctx)
+
+
+def _run_validate(ctx: Ctx) -> None:
+    _run_validate_fast(ctx)
+    _run_validate_tool_cli(ctx)
 
 
 def _tracked_line_ending_offenders(paths: tuple[Path, ...] | None = None) -> list[Path]:
@@ -412,7 +535,7 @@ def _run_normalize(ctx: Ctx) -> None:
     _normalize_text_files(ctx)
 
 
-def _validate_skill_scripts(ctx: Ctx) -> None:
+def _run_validate_skill_scripts(ctx: Ctx) -> None:
     _run(
         [
             sys.executable,
@@ -425,10 +548,14 @@ def _validate_skill_scripts(ctx: Ctx) -> None:
     )
 
 
-def _run_repo_standards(ctx: Ctx) -> None:
+def _run_repo_standards_fast(ctx: Ctx) -> None:
     _run([sys.executable, "tools/check_agent_standards.py", "--check"], ctx)
+
+
+def _run_repo_standards(ctx: Ctx) -> None:
+    _run_repo_standards_fast(ctx)
     if ctx.mode == "check":
-        _validate_skill_scripts(ctx)
+        _run_validate_skill_scripts(ctx)
 
 
 def _check_review_preflight(ctx: Ctx) -> None:
@@ -454,45 +581,73 @@ def _run_steps(
 ) -> None:
     if not steps:
         return
-    print(f"[tools/run] === {target} ({run_ctx.mode})")
-    for step in steps:
-        try:
-            step(run_ctx)
-        except RunnerError:
-            raise
-        except Exception as exc:
-            repair_ctx = run_ctx
-            failure = exc
-            if isinstance(exc, ScopedCommandError):
-                repair_ctx = dataclass_replace(run_ctx, files=exc.files)
-                failure = exc.original
-            elif isinstance(exc, ValidationFailure) and exc.files and not run_ctx.files:
-                repair_ctx = dataclass_replace(run_ctx, files=exc.files)
-            if target in {"lint", "format", "normalize"}:
-                repair = _command_for(target, "apply", repair_ctx)
-            elif task.apply:
-                repair = _command_for(target, "apply", repair_ctx)
-            else:
-                repair = f"No automatic repair is available for {target}; review the reported failure."
-            recheck = _recheck_command(target, repair_ctx)
-            failed_command = ""
-            if isinstance(failure, subprocess.CalledProcessError):
-                failed_command = (
-                    f"\nFailed command: {_render_command([str(part) for part in failure.cmd])} "
-                    f"(exit {failure.returncode})"
-                )
-            elif isinstance(failure, CommandStartError):
-                failed_command = f"\nFailed command: {_render_command(failure.command)}"
-            wrapped = RunnerError(target, repair, failure, recheck=recheck)
-            if failed_command:
-                wrapped.args = (str(wrapped) + failed_command,)
-            raise wrapped from exc
+    started = time.monotonic()
+    started_at = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+    print(f"[tools/run] === {target} ({run_ctx.mode}) start {started_at}", flush=True)
+    try:
+        for step in steps:
+            try:
+                step(run_ctx)
+            except RunnerError:
+                raise
+            except Exception as exc:
+                repair_ctx = run_ctx
+                failure = exc
+                if isinstance(exc, ScopedCommandError):
+                    repair_ctx = dataclass_replace(run_ctx, files=exc.files)
+                    failure = exc.original
+                elif isinstance(exc, ValidationFailure) and exc.files and not run_ctx.files:
+                    repair_ctx = dataclass_replace(run_ctx, files=exc.files)
+                if target == "python-runtime":
+                    repair = "Install or select Python 3.12, then run " + _command_for(
+                        "install-deps", "apply", repair_ctx
+                    )
+                elif target in {"lint", "format", "normalize"}:
+                    repair = _command_for(target, "apply", repair_ctx)
+                elif task.apply:
+                    repair = _command_for(target, "apply", repair_ctx)
+                else:
+                    repair = f"No automatic repair is available for {target}; review the reported failure."
+                recheck = _recheck_command(target, repair_ctx)
+                failed_command = ""
+                if isinstance(failure, subprocess.CalledProcessError):
+                    failed_command = (
+                        f"\nFailed command: {_render_command([str(part) for part in failure.cmd])} "
+                        f"(exit {failure.returncode})"
+                    )
+                elif isinstance(failure, CommandStartError):
+                    failed_command = f"\nFailed command: {_render_command(failure.command)}"
+                wrapped = RunnerError(target, repair, failure, recheck=recheck)
+                if failed_command:
+                    wrapped.args = (str(wrapped) + failed_command,)
+                raise wrapped from exc
+    except Exception:
+        ended_at = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+        elapsed = time.monotonic() - started
+        print(
+            f"[tools/run] --- {target} ({run_ctx.mode}) end {ended_at} failed after {elapsed:.3f}s",
+            flush=True,
+        )
+        raise
+    ended_at = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+    elapsed = time.monotonic() - started
+    print(f"[tools/run] --- {target} ({run_ctx.mode}) end {ended_at} elapsed {elapsed:.3f}s", flush=True)
 
 
 def _resolve_ci_deps() -> list[str]:
     # The `ci` meta-target uses the same dependency set but resolves them
     # through the normal DAG so transitive dependencies are included.
     return resolve_targets(list(_TASKS["ci"].deps))
+
+
+def _resolve_commit_gate_deps() -> list[str]:
+    return resolve_targets(list(_TASKS["commit-gate"].deps))
+
+
+def _run_commit_gate(ctx: Ctx) -> None:
+    for target in _resolve_commit_gate_deps():
+        task = _TASKS[target]
+        _run_steps(target, task, task.check, Ctx("check", ctx.base_ref, ctx.verbose, False))
 
 
 def _run_ci(ctx: Ctx) -> None:
@@ -532,11 +687,31 @@ def _run_ci(ctx: Ctx) -> None:
         )
 
 
-def _run_python_tests(ctx: Ctx, suite: str) -> None:
+def _python_test_env() -> dict[str, str]:
     test_env = os.environ.copy()
     test_env.pop("REPO_STANDARDS_STAGED_SNAPSHOT", None)
     test_env.pop("REPO_STANDARDS_HOSTED_COMMIT", None)
-    _run([sys.executable, "-m", "pytest", "-q", f"tests/{suite}"], ctx, env=test_env)
+    return test_env
+
+
+def _run_python_tests(ctx: Ctx, suite: str) -> None:
+    _run([sys.executable, "-m", "pytest", "-q", f"tests/{suite}"], ctx, env=_python_test_env())
+
+
+def _run_fast_tests(ctx: Ctx) -> None:
+    _run(
+        [sys.executable, "-m", "pytest", "-q", "tests/build", "tests/repository", "-m", "not integration"],
+        ctx,
+        env=_python_test_env(),
+    )
+
+
+def _run_integration_tests(ctx: Ctx) -> None:
+    _run(
+        [sys.executable, "-m", "pytest", "-q", "tests/build", "tests/repository", "-m", "integration"],
+        ctx,
+        env=_python_test_env(),
+    )
 
 
 def _run_build_tests(ctx: Ctx) -> None:
@@ -552,6 +727,18 @@ def _run_shipping_tests(ctx: Ctx) -> None:
 
 
 _TASKS: dict[str, Task] = {
+    "python-runtime": Task(
+        check=(_check_python_runtime,),
+        description="Validate the Python 3.12 interpreter and declared package prerequisites.",
+        prerequisites=("Python 3.12 is installed or selectable.",),
+        side_effects="Check preserves maintained repository files.",
+    ),
+    "install-deps": Task(
+        apply=(_install_deps,),
+        description="Install declared repository dependencies into a validated Python 3.12 interpreter.",
+        prerequisites=("Python 3.12 is installed or selectable.",),
+        side_effects="Apply installs packages into the selected Python 3.12 environment.",
+    ),
     "normalize": Task(
         check=(_run_normalize,),
         apply=(_run_normalize,),
@@ -575,10 +762,42 @@ _TASKS: dict[str, Task] = {
         description="Run repository authority, documentation, and CLI validators.",
         side_effects="Check preserves maintained repository files.",
     ),
+    "validate-fast": Task(
+        check=(_run_validate_fast,),
+        description="Run cheap repository authority, documentation, and whitespace validators.",
+        side_effects="Check preserves maintained repository files.",
+    ),
+    "validate-tool-cli": Task(
+        check=(_run_validate_tool_cli,),
+        description="Run the expensive tool command-line validator.",
+        side_effects="Check preserves maintained repository files.",
+    ),
     "repo-standards": Task(
         check=(_run_repo_standards,),
         description="Validate adopted repository operating standards and skill scripts.",
         side_effects="Check preserves maintained repository files.",
+    ),
+    "repo-standards-fast": Task(
+        check=(_run_repo_standards_fast,),
+        description="Validate adopted repository operating standards structure.",
+        side_effects="Check preserves maintained repository files.",
+    ),
+    "validate-skill-scripts": Task(
+        check=(_run_validate_skill_scripts,),
+        description="Validate skill script command-line behavior.",
+        side_effects="Check preserves maintained repository files.",
+    ),
+    "tests-fast": Task(
+        check=(_run_fast_tests,),
+        description="Run the fast unit-tier build and repository tests.",
+        prerequisites=("Python test dependencies are installed.",),
+        side_effects="May create disposable ignored test outputs.",
+    ),
+    "tests-integration": Task(
+        check=(_run_integration_tests,),
+        description="Run integration-marked build and repository tests.",
+        prerequisites=("Python test dependencies are installed.",),
+        side_effects="May create disposable ignored test outputs.",
     ),
     "tests-build": Task(
         check=(_run_build_tests,),
@@ -625,17 +844,37 @@ _TASKS: dict[str, Task] = {
         description="Synchronize repository profiles into the local agent runtime.",
         side_effects="Apply writes local runtime profile files.",
     ),
-    "ci": Task(
+    "commit-gate": Task(
         deps=(
+            "python-runtime",
             "normalize",
             "lint",
             "format",
-            "validate",
-            "repo-standards",
+            "validate-fast",
+            "repo-standards-fast",
             "inventory",
             "marketplace",
-            "tests-build",
-            "tests-repository",
+            "tests-fast",
+        ),
+        check=(_run_commit_gate,),
+        description="Run the fast candidate-preserving local commit gate in cheap-first order.",
+        prerequisites=("Declared repository gate prerequisites are installed.",),
+        side_effects="Check may create disposable ignored build/test outputs.",
+    ),
+    "ci": Task(
+        deps=(
+            "python-runtime",
+            "normalize",
+            "lint",
+            "format",
+            "validate-fast",
+            "repo-standards-fast",
+            "inventory",
+            "marketplace",
+            "tests-fast",
+            "validate-skill-scripts",
+            "validate-tool-cli",
+            "tests-integration",
             "tests-shipping",
         ),
         apply=(_run_ci,),
@@ -672,8 +911,8 @@ def resolve_targets(requested: list[str]) -> list[str]:
         if name not in _TASKS:
             raise ValueError(f"unknown target: {name}")
         visiting.add(name)
-        # `ci` is a meta-target; it resolves and runs its own dependencies.
-        if name != "ci":
+        # Meta-targets resolve and run their own dependencies.
+        if name not in {"ci", "commit-gate"}:
             for dep in _TASKS[name].deps:
                 visit(dep)
         visiting.remove(name)
@@ -743,7 +982,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "ci --check is the full fail-fast gate in cheap-first order.\n"
             "ci --check --diagnostics explicitly collects independent failures.\n"
             "Use explicit apply targets for preparation and maintained-file repairs.\n"
-            "For a single target, run `py -3 tools/run.py <target> --check` or `--apply` when supported."
+            "For a single target, run `py -3.12 tools/run.py <target> --check` or `--apply` when supported."
         ),
     )
     parser.add_argument(
@@ -795,6 +1034,23 @@ def main(argv: list[str] | None = None) -> int:
     if args.diagnostics and args.apply:
         print("error: --diagnostics requires --check", file=sys.stderr)
         return 2
+    runtime_bootstrap_targets = {"python-runtime", "install-deps"}
+    current_python = _running_python_version()
+    if args.targets and any(target not in runtime_bootstrap_targets for target in args.targets):
+        if current_python != SUPPORTED_PYTHON_VERSION:
+            install_command = (
+                "py -3.12 tools/run.py install-deps --apply"
+                if os.name == "nt"
+                else "python3.12 tools/run.py install-deps --apply"
+            )
+            print(
+                "error: repository tooling requires Python "
+                f"{SUPPORTED_PYTHON_VERSION[0]}.{SUPPORTED_PYTHON_VERSION[1]}; "
+                f"current interpreter is Python {current_python[0]}.{current_python[1]}. "
+                f"Install or select Python 3.12, then run: {install_command}",
+                file=sys.stderr,
+            )
+            return 2
     ctx = Ctx(
         mode="apply" if args.apply else "check",
         base_ref=None,
