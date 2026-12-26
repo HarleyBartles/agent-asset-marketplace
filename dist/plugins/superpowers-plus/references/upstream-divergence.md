@@ -268,7 +268,9 @@ Watch: upstream changes to workspace semantics should be evaluated as requiremen
 
 ### `selecting-a-subagent`
 
-Plus-only. It detects the live runtime dispatch signature and selects the least escalated adequate profile, model, reasoning, and context route. It also owns portable reviewer and implementer lens assets, installation helpers, and repo-local override discovery.
+Plus-only. It detects the live runtime dispatch signature and selects the least escalated adequate profile, model, reasoning, and context route. It also owns portable reviewer and implementer lens assets, installation helpers, and repo-local override discovery. The portable set includes focused lenses such as security, skills, plans, scripts, and advisory simplicity; Devin uses the `.md` profiles and Codex maps the same semantic roles to live exposed models at dispatch.
+
+Portable profile bodies are workflow-neutral: they may consume supplied review evidence but must not require a particular review engine, metrics schema, or generated ledger. The security lens is deliberately limited to secrets, credentials, real identifiers, and privacy exposure; behavioral security remains part of the adequate general or whole-branch review. Marketplace-specific checklist details belong in consumer or repo-local lens profiles rather than the portable assets.
 
 Watch: upstream model-tier prose does not replace this skill. Reassess only if upstream becomes runtime-concrete in a way compatible with Devin Desktop and Codex.
 

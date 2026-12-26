@@ -21,7 +21,7 @@ This note applies to the active Codex distribution of the first-party Superpower
 - Installation and export artifacts are built from canonical skill source and plugin definitions. Do not hand-edit generated packages, zips, or registry entries.
 - Frontmatter contract: [skill-frontmatter.md](https://github.com/HarleyBartles/agent-asset-marketplace/blob/main/.agents/contracts/skill-frontmatter.md)
 - OpenAI agent contract: [openai-agent-yaml.md](https://github.com/HarleyBartles/agent-asset-marketplace/blob/main/.agents/contracts/openai-agent-yaml.md)
-- conducting-code-review is a first-party workflow composition over the existing review entrypoints: applicable specialist resources and authoritative sources retain domain expertise. iterative-review source remains in the repository for later refactoring and is not exported by this plugin.
+- conducting-code-review is a first-party workflow composition over the existing review entrypoints: applicable specialist resources and authoritative sources retain domain expertise.
 - Do not place first-party expert or domain skills directly in the Superpowers+ plugin.
 - Do not use this plugin as a dumping ground for House Skills, project doctrine, verification experts, GitHub/Linear mechanics, or other first-party expert surfaces.
 - Do not use this plugin as a dumping ground for retired workflow doctrine; defer that routing to follow-up reworking instead.

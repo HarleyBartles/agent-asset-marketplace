@@ -6,7 +6,7 @@ Apply these rules in every environment:
 - Do not infer pricing, included usage, or entitlement from a model name or route.
 - Treat model, reasoning effort, and context allocation as separate decisions.
 - Use the lowest reasoning effort that is reliably adequate.
-- Ultra reasoning is forbidden for GPT-5.6 (Codex) routes; other runtimes define their own Max ceiling in their profile.
+- Max and ultra reasoning are exceptional escalation tiers, not normal Codex subagent routes; use them only when the live profile exposes them, override authority exists, and concrete evidence justifies one deliberate escalation. Other runtimes define their own ceiling in their profile.
 - Preserve reviewer independence where it adds value, but distinguish:
   - fresh-context independence;
   - model-family diversity;

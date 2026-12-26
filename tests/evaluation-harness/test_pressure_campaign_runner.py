@@ -24,14 +24,14 @@ def _read(path: Path) -> str:
 
 class TestPressureRunner:
     def test_trial_argv_has_exact_controls_and_least_privilege(self, tmp_path: Path):
-        argv = campaign_runner.build_codex_argv(tmp_path, "gpt-5.6-luna", "read-only", tmp_path / "final.txt")
+        argv = campaign_runner.build_codex_argv(tmp_path, "gpt-6-luna", "read-only", tmp_path / "final.txt")
         assert argv[:2] == ["codex", "exec"]
         assert "--ephemeral" in argv and "--json" in argv and "--ignore-user-config" in argv
-        assert "--model" in argv and "gpt-5.6-luna" in argv
+        assert "--model" in argv and "gpt-6-luna" in argv
         assert "--sandbox" in argv and "read-only" in argv
         assert "features.apps=false" in argv and 'web_search="disabled"' in argv
         with pytest.raises(ValueError):
-            campaign_runner.build_codex_argv(tmp_path, "gpt-5.6-luna", "danger-full-access", tmp_path / "final.txt")
+            campaign_runner.build_codex_argv(tmp_path, "gpt-6-luna", "danger-full-access", tmp_path / "final.txt")
 
     def test_preflight_distinguishes_missing_harness_and_missing_capability(self):
         missing = campaign_runner.preflight(resolve=lambda _: None)
@@ -147,6 +147,69 @@ class TestPressureRunner:
         meta = json.loads(_read(tmp_path / head / "_harness" / "campaign-meta.json"))
         assert meta["evaluation_head"] == head
 
+    def test_cli_check_mode_is_read_only_and_rejects_campaign_args(self, monkeypatch, capsys):
+        monkeypatch.setattr(sys, "argv", ["run_workflow_pressure_campaign.py", "--check"])
+        assert campaign_runner.main() == 0
+        assert "OK pressure campaign runner" in capsys.readouterr().out
+
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            ["run_workflow_pressure_campaign.py", "--check", "--campaign", "campaign.json"],
+        )
+        with pytest.raises(SystemExit) as exc_info:
+            campaign_runner.main()
+        assert exc_info.value.code == 2
+        assert "--check is read-only" in capsys.readouterr().err
+
+    def test_cli_requires_apply_before_running_campaign(self, monkeypatch, capsys):
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            [
+                "run_workflow_pressure_campaign.py",
+                "--campaign",
+                "campaign.json",
+                "--output-root",
+                "runs",
+                "--head",
+                "abc123",
+            ],
+        )
+        with pytest.raises(SystemExit) as exc_info:
+            campaign_runner.main()
+        assert exc_info.value.code == 2
+        assert "campaign execution requires --apply" in capsys.readouterr().err
+
+    def test_cli_apply_dispatches_campaign(self, monkeypatch):
+        calls = []
+
+        def fake_run_campaign(campaign, output_root, head, family, scenario):
+            calls.append((campaign, output_root, head, family, scenario))
+            return 0
+
+        monkeypatch.setattr(campaign_runner, "run_campaign", fake_run_campaign)
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            [
+                "run_workflow_pressure_campaign.py",
+                "--apply",
+                "--campaign",
+                "campaign.json",
+                "--output-root",
+                "runs",
+                "--head",
+                "abc123",
+                "--family",
+                "luna",
+                "--scenario",
+                "trivial-docs",
+            ],
+        )
+        assert campaign_runner.main() == 0
+        assert calls == [(Path("campaign.json"), Path("runs"), "abc123", "luna", "trivial-docs")]
+
     def test_unknown_scenario_fails_before_preflight(self, tmp_path: Path, monkeypatch):
         calls = []
 
@@ -165,19 +228,19 @@ class TestPressureRunner:
         assert calls == []
 
     def test_trial_availability_classification_is_specific_to_requested_model(self):
-        assert campaign_runner.classify_trial_availability("gpt-6-astra", 0, "", "") == "ok"
+        assert campaign_runner.classify_trial_availability("gpt-6.2-sol", 0, "", "") == "ok"
         assert (
             campaign_runner.classify_trial_availability(
-                "gpt-6-astra",
+                "gpt-6.2-sol",
                 1,
                 "",
-                "Error: requested model gpt-6-astra is not available for this account",
+                "Error: requested model gpt-6.2-sol is not available for this account",
             )
             == "model-unavailable"
         )
         assert (
             campaign_runner.classify_trial_availability(
-                "gpt-6-astra",
+                "gpt-6.2-sol",
                 1,
                 "",
                 "authentication failed while starting provider",
@@ -292,7 +355,7 @@ class TestPressureRunner:
                     argv,
                     1,
                     "",
-                    "Error: requested model gpt-6-astra is not available for this account",
+                    "Error: requested model gpt-6.2-sol is not available for this account",
                 )
             raise AssertionError(argv)
 
@@ -301,11 +364,11 @@ class TestPressureRunner:
             DOCS / "campaign.json",
             tmp_path,
             head,
-            family="astra",
+            family="sol",
             scenario_id="trivial-docs",
         )
         assert result == 0
-        meta = json.loads(_read(tmp_path / head / "astra" / "trivial-docs" / "meta.json"))
+        meta = json.loads(_read(tmp_path / head / "sol" / "trivial-docs" / "meta.json"))
         assert meta["availability"] == "model-unavailable"
 
     def test_metrics_use_unobservable_for_unprovable_values(self):

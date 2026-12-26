@@ -2,16 +2,22 @@
 
 ## Canonical location
 
-First-party portable subagent `.md` profile assets live in `dist/plugins/superpowers-plus/skills/selecting-a-subagent/assets/`. For example:
+First-party portable subagent `.md` profile assets are source-custodied in `skills/selecting-a-subagent/assets/` and copied into generated plugin output. For example:
 
 ```
-dist/plugins/superpowers-plus/skills/selecting-a-subagent/
+skills/selecting-a-subagent/
   assets/
-    reviewer.md
-    reviewer-fixes.md
-    reviewer-strong.md
     implementer.md
     implementer-strong.md
+    reviewer.md
+    reviewer-fast.md
+    reviewer-fixes.md
+    reviewer-plans.md
+    reviewer-scripts.md
+    reviewer-security.md
+    reviewer-simplicity.md
+    reviewer-skills.md
+    reviewer-strong.md
 ```
 
 Third-party marketplace packs may also ship `.md` profile assets under their own pack `assets/profiles/` directory.
@@ -28,17 +34,18 @@ The default target is `~/.config/devin/agents/` on macOS/Linux and `%APPDATA%\de
 
 ## Consumer search paths
 
-Devin Desktop searches the following locations; a later path in this list overrides an earlier one:
+Devin Desktop searches these locations for custom profiles:
 
 1. Built-in profiles documented in `devin-desktop-profile.md`.
 2. User-global: `~/.config/devin/agents/` (or `%APPDATA%\devin\agents\` on Windows).
 3. `.devin/agents/` — user- or repo-local hand-authored overrides.
 4. `.agents/agents/` — plugin-local or third-party vendor profiles.
 
-No skill should create or pressure a consumer to create `.devin/agents/`.
+Exact same-name collision resolution is runtime-owned and may change; portable packs should use unique names rather than rely on shadowing. No skill should create or pressure a consumer to create `.devin/agents/`.
 
 ## Packaging contract
 
 - First-party portable profiles are source-custodied in the `selecting-a-subagent` pack `assets/` directory.
 - Pack `assets/profiles/` is reserved for third-party vendor profiles.
+- Shipped profiles intentionally omit `allowed-tools`; reviewers and implementers need runtime write/exec access for scratch reports and verification unless a profile explicitly narrows that access.
 - The `install_profiles.py` installer records no provenance entry for first-party profiles; the canonical source is the pack tree. Repo-shape may separately deploy vendor profiles into `.agents/agents/` from Marketplace products selected by that repository.
