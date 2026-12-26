@@ -34,14 +34,14 @@ The default target is `~/.config/devin/agents/` on macOS/Linux and `%APPDATA%\de
 
 ## Consumer search paths
 
-Devin Desktop searches the following locations; a later path in this list overrides an earlier one:
+Devin Desktop searches these locations for custom profiles:
 
 1. Built-in profiles documented in `devin-desktop-profile.md`.
 2. User-global: `~/.config/devin/agents/` (or `%APPDATA%\devin\agents\` on Windows).
 3. `.devin/agents/` — user- or repo-local hand-authored overrides.
 4. `.agents/agents/` — plugin-local or third-party vendor profiles.
 
-No skill should create or pressure a consumer to create `.devin/agents/`.
+Exact same-name collision resolution is runtime-owned and may change; portable packs should use unique names rather than rely on shadowing. No skill should create or pressure a consumer to create `.devin/agents/`.
 
 ## Packaging contract
 

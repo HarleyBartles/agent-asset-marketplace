@@ -23,6 +23,7 @@ Use this section to decide whether `reviewer-plans` should be dispatched for a P
   - roadmap
   - scope
 - inputs:
+  - `<diff_path>`
   - `<log_path>`
   - `<plan_path>`
   - `<spec_path>`

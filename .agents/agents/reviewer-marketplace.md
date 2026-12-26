@@ -110,13 +110,13 @@ A partial, cited report is better than an infinite loop. Do not announce that yo
 
 ## Final response (hard contract)
 
-After writing the off-repo `review-log-*.md` report, your final response to the orchestrator must be exactly one line in this exact form:
+After writing the report at `<log_path>`, your final response to the orchestrator must be exactly one line in this exact form:
 
-`reviewer-<name>: N issue(s)`
+`reviewer-marketplace: N issue(s)`
 
 or, if there are no findings:
 
-`reviewer-<name>: clean`
+`reviewer-marketplace: clean`
 
 - Do not wrap the line in backticks, markdown, or quotes in your final response.
 - Do not output the report body, a file-path confirmation, a status message such as "The report was written successfully", or any prose summary.

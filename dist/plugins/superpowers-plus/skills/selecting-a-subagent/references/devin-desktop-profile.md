@@ -41,9 +41,9 @@ The shared policy's free/included/metered and cost-preference rules do not apply
 
 ### Custom subagent profiles (Devin Desktop only)
 
-The `.md` profile assets under `assets/` are Devin Desktop custom profiles. They are not used by Codex; for Codex, use `references/codex-multi-agent-v1-profile.md` or `references/codex-multi-agent-v2-profile.md`.
+The `.md` profile assets under `assets/` are Devin Desktop custom profiles. They are not used by Codex; for Codex, use `references/codex-spawn-agent-profile.md`.
 
-Devin Desktop searches the following locations, in order: `~/.config/devin/agents/` (or `%APPDATA%\devin\agents\` on Windows) for user-global profiles, `.devin/agents/` for user/repo-local hand-authored overrides, and `.agents/agents/` for plugin-local profiles installed by marketplace packs. Each profile is a named `.md` file: `reviewer.md`, `reviewer-fixes.md`, `reviewer-strong.md`, `implementer.md`, `implementer-strong.md`, etc. A skill can dispatch to a custom profile using the `profile:` argument to `run_subagent`.
+Devin Desktop searches `~/.config/devin/agents/` (or `%APPDATA%\devin\agents\` on Windows) for user-global profiles, `.devin/agents/` for user/repo-local hand-authored overrides, and `.agents/agents/` for plugin-local profiles installed by marketplace packs. Exact same-name collision resolution is runtime-owned and may change; portable guidance should use unique names rather than rely on shadowing. Each profile is a named `.md` file: `reviewer.md`, `reviewer-fixes.md`, `reviewer-strong.md`, `implementer.md`, `implementer-strong.md`, etc. A skill can dispatch to a custom profile using the `profile:` argument to `run_subagent`.
 
 The `selecting-a-subagent` helper installs shipped profiles to the user-global agents directory by default. `.devin/agents/` is reserved for user-managed, repo-local overrides that should not be created, modified, or removed by any skill; `.agents/agents/` remains available for plugin-local profiles installed by other marketplace tooling.
 
@@ -68,13 +68,13 @@ Reviewer dispatches must pass a prepared `<diff_path>` and optional `<pr_descrip
 | Broad read-only exploration | `subagent_explore` |
 | Broad mixed work            | `subagent_general` |
 
-Custom profiles may declare `model:` in their `.md` profile file. The runtime honors that model when the subagent is launched, but the tool set is also constrained by the profile `name` and is cached; edits may not take effect until the IDE is restarted. Inspect the active profile file for its pin rather than repeating model names in dispatch rationale. Shipped profiles intentionally omit `allowed-tools` so the runtime can provide the write and execution access needed for scratch reports and verification; do not add a restrictive `allowed-tools` list unless the profile is meant to narrow access. To create an off-repo file from a profile that does not expose `write`, use `exec`.
+Custom profiles may declare `model:` in their `.md` profile file. The runtime honors that model when the subagent is launched, but the tool set is also constrained by the profile `name` and is cached; edits may not take effect until the IDE is restarted. Inspect the active profile file for its pin rather than repeating model names in dispatch rationale. Shipped profiles intentionally omit `allowed-tools` so the runtime can provide the write and execution access needed for scratch reports and verification; do not add a restrictive `allowed-tools` list unless the profile is meant to narrow access. When a profile requires `write` for reports, missing write access is a capability limit; do not use `exec` to bypass that profile contract.
 
 ### Vendor and third-party profiles
 
 Marketplace packs can ship third-party subagent `.md` profile assets under `assets/profiles/`. First-party portable profiles are source-custodied in the `selecting-a-subagent` skill `assets/` directory, mirrored into generated plugin output, and installed to the user-global agents directory by `install_profiles.py --apply`.
 
-A repo-local `.devin/agents/<name>.md` override wins over a user-global or plugin-installed profile of the same name, but the installer does not create, modify, or remove `.devin/agents/`. Plugin-local profiles staged in `.agents/agents/` by other marketplace tooling are also considered. See `vendor-profile-packaging.md` for the packaging contract and the full consumer search-path order.
+`.devin/agents/` is the user-managed hand-authored override location, but the installer does not create, modify, or remove `.devin/agents/`. Because same-name collision resolution is runtime-owned and may change, portable guidance should use unique names rather than rely on shadowing. Plugin-local profiles staged in `.agents/agents/` by other marketplace tooling are also considered. See `vendor-profile-packaging.md` for the packaging contract and the full consumer search-path order.
 
 ### What not to do
 
@@ -86,4 +86,4 @@ A repo-local `.devin/agents/<name>.md` override wins over a user-global or plugi
 
 ## Reviewer resources and tools
 
-Apply shared-policy.md's reviewer capability check before dispatch. Supply the actual conducting-code-review entrypoint, usable resource/catalog routes, reviewed checkout/revision, scope/lens, known access limits, owned proof scratch and report destination. Preserve fresh context without stripping relevant skills or research. Verify actual child access rather than assuming it follows the parent or profile metadata. If needed execution/retrieval is absent, select another adequate exposed access route or provide attributed dispatcher research; otherwise record material coverage limits and request the best available review. This does not change the model/reasoning policy above.
+Apply shared-policy.md's reviewer capability check before dispatch. Supply the concrete reviewer inputs required by the selected profile, including the prepared diff and report destination when required, plus scope/lens, reviewed checkout/revision, and known access limits. When the child lacks the parent's catalog or the owning workflow supplies explicit review-method, resource, or proof-scratch inputs, pass the actual routes in the task brief; do not require a particular review engine. Preserve fresh context without stripping relevant skills or research. Verify actual child access rather than assuming it follows the parent or profile metadata. If needed execution/retrieval is absent, select another adequate exposed access route or provide attributed dispatcher research; otherwise record material coverage limits and request the best available review. This does not change the model/reasoning policy above.

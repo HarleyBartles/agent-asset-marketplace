@@ -25,6 +25,7 @@ Use this section to decide whether `reviewer-simplicity` should be dispatched fo
 - inputs:
   - `<diff_path>`
   - `<log_path>`
+  - `<pr_description>`
 
 ## Checklist
 

@@ -47,20 +47,19 @@ Use this skill before choosing a child subagent route. Detect the live dispatch 
 
 Routing chooses a route; it does not authorize delegation. Follow the current task, environment, and repository rules before calling a child-dispatch tool.
 
-The workflow or stage owner decides whether delegation is warranted at all. This selector is only the second decision: if delegation is warranted, choose the least-escalated adequate profile, model, reasoning, and context mode that the live runtime exposes. Do not delegate merely because a reviewer profile exists, and do not escalate to Astra when Sol or a less capable adequate route can satisfy the contract.
+The workflow or stage owner decides whether delegation is warranted at all. This selector is only the second decision: if delegation is warranted, choose the least-escalated adequate profile, model, reasoning, and context mode that the live runtime exposes. Do not delegate merely because a reviewer profile exists, and do not route subagents to Astra; Astra is excluded by cost policy even when exposed.
 
 ## Profiles
 
-| Live dispatch signature                                   | Profile                                      |
-| --------------------------------------------------------- | -------------------------------------------- |
-| `multi_agent_v1__spawn_agent` with Boolean `fork_context` | `references/codex-multi-agent-v1-profile.md` |
-| `spawn_agent` with `fork_turns`                           | `references/codex-multi-agent-v2-profile.md` |
-| Devin Desktop                                             | `references/devin-desktop-profile.md`        |
-| Unknown or non-Codex runtime                              | `references/generic-free-first-profile.md`   |
+| Live dispatch signature         | Profile                                    |
+| ------------------------------- | ------------------------------------------ |
+| `spawn_agent` with `fork_turns` (currently `collaboration.spawn_agent`) | `references/codex-spawn-agent-profile.md`  |
+| Devin Desktop                   | `references/devin-desktop-profile.md`      |
+| Unknown or non-Codex runtime    | `references/generic-free-first-profile.md` |
 
 ## Installing the custom profiles
 
-The `.md` profile assets in `assets/` are Devin Desktop custom profiles. They are not used by Codex; for Codex, use the `references/codex-multi-agent-v1-profile.md` or `references/codex-multi-agent-v2-profile.md` mappings.
+The `.md` profile assets in `assets/` are Devin Desktop custom profiles. They are not used by Codex; for Codex, use the `references/codex-spawn-agent-profile.md` mapping.
 
 If you want to use the Devin Desktop custom profiles, run the helper to install the shipped `.md` assets into the user-global Devin Desktop agents directory:
 
@@ -94,11 +93,11 @@ Do not install repo-local `<lens>.md` profiles from the pack. The consumer repo 
 | Bounded implementation / bugfix                                                  | `implementer`       |
 | Implementation that needs more reasoning or broader context                      | `implementer-strong` |
 
-The dispatcher supplies the prepared `<diff_path>` and scope/context, actual conducting-code-review skill entrypoint, usable resource/catalog entrypoints, reviewed checkout/revision, known capability limits, owned proof scratch and report destination. Supply a catalog if a fresh child does not receive one. A globally installed Devin profile cannot resolve a skill through an assumed relative path. The reviewer does not recreate missing packages; unavailable research or execution yields a truthful best-available review and explicit gaps. Use the [shared policy](references/shared-policy.md) for capability recovery.
+The dispatcher supplies the concrete inputs required by the selected profile, plus scope/context and the reviewed checkout or revision. For reviewers this includes the prepared `<diff_path>` and required `<log_path>`. When the owning workflow uses explicit review-method, catalog, resource, proof-scratch, or capability inputs, pass the actual routes and limits in the task brief; do not require a particular review engine. Supply a catalog if a fresh child does not receive one. A globally installed Devin profile cannot resolve a skill through an assumed relative path. The reviewer does not recreate missing packages; unavailable research or execution yields a truthful best-available review and explicit gaps. Use the [shared policy](references/shared-policy.md) for capability recovery.
 
 ## Lens dispatch from `## Applies to`
 
-Every lens profile in `reviewer-*.md` profiles in the Devin Desktop agents search path (portable or repo-local) should include a `## Applies to` section with:
+Every specialist lens profile in the Devin Desktop agents search path (portable or repo-local) should include a `## Applies to` section with:
 
 - `inputs:` - required and optional dispatch placeholders. Common package, description, resource and report inputs are parameter requirements, not lens applicability triggers.
 - `globs:` - changed-path cues for discovering candidate lenses.
@@ -116,24 +115,24 @@ Prefer the least escalated lens that covers the diff. For broad, multi-surface b
 
 ## Repo-specific lens profiles
 
-A consumer repo can extend the portable lens set by authoring a hand-edited `.agents/agents/reviewer-<lens>.md` override. These are not installed by the marketplace; they are repo-local and take precedence over vendor profiles.
+A consumer repo can extend the portable lens set by authoring a hand-edited `.agents/agents/reviewer-<lens>.md` override. These are not installed by the marketplace; they are repo-local and should use lens names distinct from the portable vendor profiles.
 
 Use this when the repo has domain-specific surfaces that a generic lens cannot cover. For example, one consumer might add a `.agents/agents/reviewer-marketplace.md` lens for pack generation, another might add `reviewer-domains.md` for domain canon, or `reviewer-tests.md` for a test harness. These are not part of the portable pack.
 
-When the owning review workflow authorizes lens dispatch, discover applicable reviewer profiles from the active runtime and repository routes, assess their Applies-to cues against the diff and its trust boundaries, and select only the warranted lenses. Use requesting-code-review for whole-branch review and conducting-code-review for the reviewer method; profile availability does not authorize additional dispatches.
+When the owning review workflow authorizes lens dispatch, discover applicable reviewer profiles from the active runtime and repository routes, assess their Applies-to cues against the diff and its trust boundaries, and select only the warranted lenses. When the Superpowers+ workflow owns the review, use requesting-code-review for whole-branch review and conducting-code-review for the reviewer method; otherwise use the consumer workflow's equivalent review method. Profile availability does not authorize additional dispatches.
 
 ## Vendor and third-party profiles
 
 This skill source-custodies first-party portable subagent `.md` profiles under `assets/`; generated plugin output mirrors them. Run `py -3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply` to copy the runtime copies to the Devin Desktop user-global agents directory (`~/.config/devin/agents/` or `%APPDATA%\devin\agents\` on Windows). Use `--target <dir>` to install elsewhere; the default target is the canonical surface for shared, portable profiles.
 
-When choosing a profile, apply the Devin Desktop agents search path; later directories in this list override earlier ones:
+When choosing a profile, inspect the Devin Desktop agents locations:
 
 1. Built-in profiles documented in `references/devin-desktop-profile.md`.
 2. User-global profiles (`~/.config/devin/agents/` or `%APPDATA%\devin\agents\` on Windows).
 3. `.devin/agents/<name>.md` user- or repo-local hand-authored overrides.
 4. `.agents/agents/<name>.md` plugin-local or vendor profiles.
 
-No skill should create or pressure the consumer to create `.devin/agents/`. `.agents/agents/` remains available for plugin-local or vendor profiles staged by other marketplace tooling.
+Exact same-name collision resolution is runtime-owned and may change; do not rely on shadowing for portable behavior. No skill should create or pressure the consumer to create `.devin/agents/`. `.agents/agents/` remains available for plugin-local or vendor profiles staged by other marketplace tooling.
 
 See `references/vendor-profile-packaging.md` for the packaging contract and the full consumer search-path order.
 
