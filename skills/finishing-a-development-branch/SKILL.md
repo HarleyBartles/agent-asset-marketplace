@@ -15,8 +15,7 @@ metadata:
     - a PR merged externally and its exact branch head and linked worktree need retirement.
     - finishing or pausing a development slice requires closeout of session-owned runtime resources.
   do_not_use_when:
-    - tests are failing.
-    - the work is incomplete.
+    - tests are failing or the work is incomplete, unless the request is an explicit closeout-only pause rather than integration or finishing.
     - a substitute for code review.
   related_skills:
     - executing-plans
@@ -63,6 +62,14 @@ When a PR merged externally while the agent was away, do not show the pre-integr
 7. After the worktree is gone, run the selected branch-deletion command and verify the local branch ref no longer exists.
 
 Squash is a common reason ancestry is absent, but convention is not proof. The merged state, expected base, recorded head SHA, recorded merge result, and current graph are the proof. Stop if any identity or integration fact is ambiguous.
+
+## Closeout-only pause
+
+When your human partner explicitly asks to pause a development slice without integrating, publishing, retiring, or discarding it, use this closeout-only path instead of the normal completion flow. This applies even when implementation is incomplete or tests are failing. It is not an integration decision.
+
+Do not present the integration menu. Record the current branch, `HEAD`, worktree or main-checkout state, uncommitted-file state, and test status honestly; do not hide failing or incomplete work. Then close out session resources (Step 6) and report the closeout outcome with the pause state. Failing tests and incomplete work do not block scoped closeout of unused session-owned resources, but active requests, processes, and tests remain dependency checks under the closeout reference: if a resource is depended on or state is inconclusive, retain or hold it with a finite recheck trigger.
+
+This path does not integrate, publish, retire, delete, or discard the branch or worktree. Never-committed-file protection is unchanged. If the human instead asks how to complete or integrate finished work, return to Step 1 and use the normal flow.
 
 ## Step 1: Verify Tests
 

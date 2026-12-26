@@ -328,6 +328,7 @@ Intentional differences:
 - uses `remove_worktree.py` and repository cleanup capabilities instead of path-heuristic removal;
 - separates scoped session runtime-resource closeout from worktree deletion, so a retained worktree or protected uncommitted files do not require idle services to keep running;
 - applies that closeout at PR handoff, after integration, when finishing or pausing a slice, and in both main checkouts and linked worktrees;
+- exposes closeout-only pause as its own control path for explicit pause requests, independent of the integration menu, without turning incomplete or failing work into integration authority;
 - requires ownership verification, dependency checks, data preservation or verified evidence export, scoped cleanup procedures, and finite retention triggers;
 - forbids broad pruning and unauthorized cross-session cleanup, and routes broader periodic runtime-resource inventory to custody or maintenance workflows rather than branch completion;
 - copies deferred minors or parked findings into PR descriptions.
