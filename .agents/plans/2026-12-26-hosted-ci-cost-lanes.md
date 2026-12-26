@@ -50,11 +50,11 @@
 - Consumes: approved spec section `Hook merge-parent contract`.
 - Produces: hosted mode resolves `VALIDATION_PARENT` to the requested commit's first parent when one exists and to empty for a root commit. No public interface is added; later tasks rely on the fixed hook text remaining synchronized in both hook copies.
 
-- [ ] **Step 1: Retire the eligible predecessor plan**
+- [x] **Step 1: Retire the eligible predecessor plan**
 
 Remove `.agents/plans/2026-12-26-resource-closeout-review-fixes.md` in this first substantive commit. Its completed scope shipped through merged PR #359 and its durable content is in canonical skill/test/divergence surfaces already present in this successor base.
 
-- [ ] **Step 2: Add repository-hook failing tests for ordinary, merge, and root parent selection**
+- [x] **Step 2: Add repository-hook failing tests for ordinary, merge, and root parent selection**
 
 Extend the fixture script in `tests/repository/test_tracked_hook_candidate.py` so an optional `HOOK_GATE_HEADS` environment variable receives one `git rev-parse HEAD` line per gate execution. Add a real Git-history test that:
 
@@ -66,11 +66,11 @@ Extend the fixture script in `tests/repository/test_tracked_hook_candidate.py` s
 
 Add or adapt a root-commit hosted assertion proving the unborn path still executes the adapter rather than resolving a parent.
 
-- [ ] **Step 3: Add portable-starter failing tests for the same behavior**
+- [x] **Step 3: Add portable-starter failing tests for the same behavior**
 
 In `skills/tracked-repo-hooks/tests/assets/test_pre_commit_starter.py`, add a merge-history hosted test whose adapter records `git rev-parse HEAD`; assert the recorded value equals `git rev-parse <merge>^1`. Add a root hosted assertion using an adapter that records whether `git rev-parse --verify HEAD` fails, expecting the unborn path. Ordinary parent coverage may be in the same merge-history test when it first validates an ordinary child commit.
 
-- [ ] **Step 4: Run the new tests and verify they fail for the current defect**
+- [x] **Step 4: Run the new tests and verify they fail for the current defect**
 
 Run:
 
@@ -80,7 +80,7 @@ py -3 -m pytest tests/repository/test_tracked_hook_candidate.py skills/tracked-r
 
 Expected: the merge-commit tests fail because hosted setup reports `cannot set candidate validation parent` or never reaches the adapter. Pre-existing non-merge tests may pass.
 
-- [ ] **Step 5: Implement first-parent resolution in both hook copies**
+- [x] **Step 5: Implement first-parent resolution in both hook copies**
 
 In `githooks/pre-commit` and `skills/tracked-repo-hooks/assets/hooks/pre-commit`, replace the `git rev-list --parents` plus whitespace-split logic with first-parent revision resolution equivalent to:
 
@@ -90,11 +90,11 @@ VALIDATION_PARENT=$(git rev-parse --verify "$REQUESTED_COMMIT^1" 2>/dev/null || 
 
 Keep the existing empty-parent unborn path unchanged. Keep all other candidate-preservation behavior unchanged.
 
-- [ ] **Step 6: Run the focused hook tests and verify they pass**
+- [x] **Step 6: Run the focused hook tests and verify they pass**
 
 Run the same pytest command from Step 4. Expected: PASS. If Windows path or Git default-branch differences appear, make the test use explicit branch-independent parent SHAs rather than branch names.
 
-- [ ] **Step 7: Commit the hook fix and predecessor retirement**
+- [x] **Step 7: Commit the hook fix and predecessor retirement**
 
 ```bash
 git add githooks/pre-commit skills/tracked-repo-hooks/assets/hooks/pre-commit tests/repository/test_tracked_hook_candidate.py skills/tracked-repo-hooks/tests/assets/test_pre_commit_starter.py .agents/plans/2026-12-26-resource-closeout-review-fixes.md
@@ -126,7 +126,7 @@ Expected: the tracked hook runs the complete candidate gate and the commit succe
 - Consumes: Task 1's synchronized hook copies and approved spec sections `Hosted lane contract`, `Standards and asset design`, `Planning-home README`, and `Verification design`.
 - Produces: `workflow_expression.py` test helpers `evaluate(expression, context)`, `interpolate(template, context)`, and `pull_request_context(action, *, draft=False, changes=None, event_name='pull_request', run_id=1001, number=42)`; two optional workflow asset paths; repository guidance that defines exact-head green evidence and the exceptional waiver.
 
-- [ ] **Step 1: Write failing repository workflow-filter tests**
+- [x] **Step 1: Write failing repository workflow-filter tests**
 
 Create `tests/repository/test_hosted_validation_workflow_filter.py`. Load the real `.github/workflows/marketplace-validation.yml` with `yaml.BaseLoader`, load `workflow_expression.py` by file path, and evaluate the real `jobs.marketplace-validation.if` expression and concurrency template against payload shapes. Assert:
 
@@ -140,7 +140,7 @@ Create `tests/repository/test_hosted_validation_workflow_filter.py`. Load the re
 - base retargets share the ordinary validation key;
 - `push` and `workflow_dispatch` contexts evaluate as running validation.
 
-- [ ] **Step 2: Write failing shipped-lane workflow tests**
+- [x] **Step 2: Write failing shipped-lane workflow tests**
 
 Create `workflow_expression.py` with the three helper functions named in Interfaces. Implement only the expression forms used by these workflows: dotted `github` lookups with missing values as empty strings, single-quoted strings, booleans, parentheses, `==`, `!=`, `&&`, and `||`, plus GitHub-like loose equality where needed.
 
@@ -159,7 +159,7 @@ Extend `skills/tracked-repo-hooks/tests/assets/test_hosted_workflow.py` to param
 
 Update `tests/shipping/test_aom_tracked_repo_hooks_assets.py` so packaging expects both new workflow assets and no longer expects the deleted generic asset.
 
-- [ ] **Step 3: Run focused tests and verify the current workflow/assets fail**
+- [x] **Step 3: Run focused tests and verify the current workflow/assets fail**
 
 Run:
 
@@ -169,7 +169,7 @@ py -3 -m pytest tests/repository/test_hosted_validation_workflow_filter.py skill
 
 Expected: FAIL because the Marketplace workflow still has the draft guard and wrong triggers, the two lane assets do not exist, and shipping expectations still name the old asset.
 
-- [ ] **Step 4: Implement the Marketplace public-lane workflow**
+- [x] **Step 4: Implement the Marketplace public-lane workflow**
 
 Edit `.github/workflows/marketplace-validation.yml`:
 
@@ -180,13 +180,13 @@ Edit `.github/workflows/marketplace-validation.yml`:
 - use a concurrency expression of the form `marketplace-validation-<pr-number-or-ref>-<validation-or-run-id>` where metadata-only edits use `github.run_id` and all validation-relevant events use the ordinary validation key;
 - leave checkout, exact commit validation, Python setup, dependency installation, and `githooks/pre-commit` invocation unchanged.
 
-- [ ] **Step 5: Implement the two shipped workflow examples**
+- [x] **Step 5: Implement the two shipped workflow examples**
 
 Create `github-actions-hosted-gate-public-free.yml` and `github-actions-hosted-gate-private-paid.yml` from the existing optional hosted-gate structure. Both examples keep the same exact-commit checkout, intentionally failing prerequisite seam, clean-detached check, and `bash githooks/pre-commit --hosted "$COMMIT_SHA"` invocation. Use comments to name the cost lane and warn that copied workflows are repository-owned.
 
 The public example uses the public trigger/job/concurrency contract. The private example adds `ready_for_review`, keeps draft events skipped, and otherwise uses the same metadata/base-retarget filtering and concurrency isolation. Delete `github-actions-hosted-gate.yml`.
 
-- [ ] **Step 6: Update skill, standard, adoption, certification, PR, and planning-home guidance**
+- [x] **Step 6: Update skill, standard, adoption, certification, PR, and planning-home guidance**
 
 Make these documentation changes together:
 
@@ -197,7 +197,7 @@ Make these documentation changes together:
 - `.agents/runbooks/pr.md`: replace any implication that draft means no CI with the public-lane rule; state that ordinary merge requires a full hosted validation run green on the exact current head, metadata-only skipped runs are not green, and exceptions require explicit human authorization plus recorded evidence.
 - `.agents/plans/README.md`: add a short pointer saying active in-flight plans live flat in this directory, directing authors to the planning runbook/writing-plans guidance, and routing custody decisions to existing doctrine without duplicating it.
 
-- [ ] **Step 7: Run focused workflow, asset, hook, and shipping tests before regeneration**
+- [x] **Step 7: Run focused workflow, asset, hook, and shipping tests before regeneration**
 
 Run:
 
@@ -207,7 +207,7 @@ py -3 -m pytest tests/repository/test_hosted_validation_workflow.py tests/reposi
 
 Expected: shipping packaging may still fail because `dist` is stale; workflow and behavior tests should pass. If the shipping byte-identity test fails only because generated output is stale, proceed to regeneration.
 
-- [ ] **Step 8: Regenerate generated marketplace output**
+- [x] **Step 8: Regenerate generated marketplace output**
 
 Run:
 
@@ -217,7 +217,7 @@ py -3 tools/run.py marketplace --apply
 
 Expected: generated `dist` output reflects the renamed workflow assets and changed tracked-hook skill. Inspect `git status` and `git diff --stat` to confirm no unrelated generated churn is staged blindly.
 
-- [ ] **Step 9: Commit the cost-lane implementation**
+- [x] **Step 9: Commit the cost-lane implementation**
 
 Stage the intended source, test, guidance, deleted predecessor asset, and regenerated output, then run:
 
