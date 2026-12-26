@@ -10,6 +10,8 @@
 
 **Execution Strategy:** `executing-plans` - inline implementation is appropriate because the documentation, tests, divergence record, and generated outputs are tightly coupled and the user explicitly directed end-to-end execution in this session.
 
+**Status:** completed-awaiting-retirement.
+
 **Spec:** User-approved task text in the current conversation, reproduced as the approved requirements below; no separate specification artifact is required for this single-skill slice.
 
 ## Global Constraints
@@ -135,7 +137,7 @@ Expected: generated `dist/plugins/superpowers-plus/skills/finishing-a-developmen
 
 **Interfaces:**
 - Consumes: complete canonical and generated diff.
-- Produces: reviewed branch, non-draft PR to `main`, exact head proof, and passing hosted checks.
+- Produces: reviewed branch and accurate completion state; PR publication, exact head proof, and hosted checks are handoff evidence.
 
 - [x] **Step 7: Run focused validation and inspect the diff**
 
@@ -149,6 +151,6 @@ Use the repository review runbook and available reviewer lens or fresh reviewer 
 
 Update checkboxes and status from witnessed evidence. Stage the intended source, tests, divergence record, generated output, plan, and predecessor-artifact retirements. Commit without bypassing the hook.
 
-- [ ] **Step 10: Publish a non-draft PR and wait for hosted checks**
+## Publication handoff
 
-Push `finishing-resource-closeout`, create a non-draft PR to `main`, verify the remote head SHA equals local HEAD, wait for hosted checks on that exact SHA, and report the PR URL, head SHA, local validation evidence, review result, hosted check result, and retained limitations. Do not merge unless the user separately authorizes it.
+Publication is handoff evidence rather than an implementation task that keeps this completed plan open. Push `finishing-resource-closeout`, create a non-draft PR to `main`, verify the remote head SHA equals local HEAD, wait for hosted checks on that exact SHA, and report the PR URL, head SHA, local validation evidence, review result, hosted check result, and retained limitations. Do not merge unless the user separately authorizes it.
