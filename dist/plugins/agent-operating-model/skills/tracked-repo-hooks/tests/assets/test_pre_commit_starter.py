@@ -286,6 +286,58 @@ def test_hosted_and_local_modes_check_the_same_tree_without_mutating_the_checkou
     assert not list(scratch.iterdir())
 
 
+def test_hosted_parent_selection_uses_first_parent_for_merge_commits(tmp_path: Path) -> None:
+    observed_heads = tmp_path / "observed heads.txt"
+    observe_head = (
+        f"if git rev-parse --verify HEAD >/dev/null 2>&1; then git rev-parse HEAD >> {_external(observed_heads)}; "
+        f'else printf "unborn\\n" >> {_external(observed_heads)}; fi'
+    )
+    repo = _repo(tmp_path / "merge hosted repo", check_body=observe_head)
+
+    (repo / "other.txt").write_text("ordinary candidate\n", encoding="utf-8")
+    _git(repo, "add", "other.txt")
+    _git(repo, "commit", "--quiet", "-m", "ordinary candidate")
+    ordinary = _git(repo, "rev-parse", "HEAD")
+    ordinary_parent = _git(repo, "rev-parse", ordinary + "^1")
+    _git(repo, "checkout", "--quiet", "--detach", ordinary)
+    scratch = tmp_path / "merge hosted scratch"
+    ordinary_result = _run_hook(repo, "--hosted", ordinary, scratch=scratch)
+    assert ordinary_result.returncode == 0, ordinary_result.stdout + ordinary_result.stderr
+
+    _git(repo, "checkout", "--quiet", "-b", "side", ordinary)
+    (repo / "notes file.txt").write_text("side change\n", encoding="utf-8")
+    _git(repo, "add", "notes file.txt")
+    _git(repo, "commit", "--quiet", "-m", "side change")
+    _git(repo, "checkout", "--quiet", "--detach", ordinary)
+    _git(repo, "merge", "--no-ff", "side", "-m", "merge side")
+    merge = _git(repo, "rev-parse", "HEAD")
+    merge_first_parent = _git(repo, "rev-parse", merge + "^1")
+    _git(repo, "checkout", "--quiet", "--detach", merge)
+
+    merge_result = _run_hook(repo, "--hosted", merge, scratch=scratch)
+
+    assert merge_result.returncode == 0, merge_result.stdout + merge_result.stderr
+    assert "cannot set candidate validation parent" not in merge_result.stderr
+    assert observed_heads.read_text(encoding="utf-8").splitlines() == [ordinary_parent, merge_first_parent]
+
+
+def test_hosted_root_commit_uses_unborn_validation_parent(tmp_path: Path) -> None:
+    observed_heads = tmp_path / "root observed heads.txt"
+    observe_head = (
+        f"if git rev-parse --verify HEAD >/dev/null 2>&1; then git rev-parse HEAD >> {_external(observed_heads)}; "
+        f'else printf "unborn\\n" >> {_external(observed_heads)}; fi'
+    )
+    repo = _repo(tmp_path / "root hosted repo", check_body=observe_head)
+    root = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "checkout", "--quiet", "--detach", root)
+    scratch = tmp_path / "root hosted scratch"
+
+    result = _run_hook(repo, "--hosted", root, scratch=scratch)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert observed_heads.read_text(encoding="utf-8").splitlines() == ["unborn"]
+
+
 def test_hosted_mode_rejects_dirty_or_attached_checkouts_before_gate_execution(tmp_path: Path) -> None:
     calls = tmp_path / "hosted calls.txt"
     repo = _repo(tmp_path / "dirty hosted repo", check_body=f'printf "called\\n" >> {_external(calls)}')

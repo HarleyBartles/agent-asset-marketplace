@@ -78,6 +78,11 @@ def _setup_repo(tmp_path: Path, *, reject: bool = False) -> Path:
         "if trace:\n"
         "    tree = subprocess.check_output(['git', 'write-tree'], text=True).strip()\n"
         "    with open(trace, 'a', encoding='utf-8') as stream: stream.write(tree + '\\n')\n"
+        "head_trace = os.environ.get('HOOK_GATE_HEADS')\n"
+        "if head_trace:\n"
+        "    head = subprocess.run(['git', 'rev-parse', '--verify', 'HEAD'], text=True, capture_output=True)\n"
+        "    observed_head = head.stdout.strip() if head.returncode == 0 else 'unborn'\n"
+        "    with open(head_trace, 'a', encoding='utf-8') as stream: stream.write(observed_head + '\\n')\n"
         "if (root / 'mutate-gate.txt').exists():\n"
         "    (root / 'selected.txt').write_text('corruption\\n', encoding='utf-8')\n"
         "    subprocess.run(['git', 'add', '--', 'selected.txt'], check=True)\n"
@@ -138,6 +143,56 @@ def test_path_limited_commit_checks_the_temporary_candidate_and_preserves_separa
     assert _git(repo, "show", "HEAD:unrelated.txt") == "base unrelated"
     assert _git(repo, "show", ":unrelated.txt") == "separately staged"
     assert expensive.read_text(encoding="utf-8").splitlines() == ["started"]
+
+
+def test_hosted_parent_selection_uses_first_parent_for_merge_commits(tmp_path: Path) -> None:
+    repo = _setup_repo(tmp_path)
+    observed_heads = tmp_path / "observed heads.txt"
+    env = _env(HOOK_GATE_HEADS=str(observed_heads))
+
+    (repo / "selected.txt").write_text("ordinary candidate\n", encoding="utf-8")
+    _git(repo, "add", "selected.txt", env=env)
+    _git(repo, "-c", "core.hooksPath=/dev/null", "commit", "--quiet", "-m", "ordinary candidate", env=env)
+    ordinary = _git(repo, "rev-parse", "HEAD", env=env)
+    ordinary_parent = _git(repo, "rev-parse", ordinary + "^1", env=env)
+    _git(repo, "checkout", "--quiet", "--detach", ordinary, env=env)
+    ordinary_host_env = env.copy()
+    ordinary_host_env["REPO_STANDARDS_HOSTED_COMMIT"] = ordinary
+    ordinary_result = _run_hook(repo, ordinary_host_env)
+
+    assert ordinary_result.returncode == 0, ordinary_result.stdout + ordinary_result.stderr
+
+    _git(repo, "checkout", "--quiet", "-b", "side", ordinary, env=env)
+    (repo / "unrelated.txt").write_text("side change\n", encoding="utf-8")
+    _git(repo, "add", "unrelated.txt", env=env)
+    _git(repo, "-c", "core.hooksPath=/dev/null", "commit", "--quiet", "-m", "side change", env=env)
+    _git(repo, "checkout", "--quiet", "--detach", ordinary, env=env)
+    _git(repo, "-c", "core.hooksPath=/dev/null", "merge", "--no-ff", "side", "-m", "merge side", env=env)
+    merge = _git(repo, "rev-parse", "HEAD", env=env)
+    merge_first_parent = _git(repo, "rev-parse", merge + "^1", env=env)
+    _git(repo, "checkout", "--quiet", "--detach", merge, env=env)
+    merge_host_env = env.copy()
+    merge_host_env["REPO_STANDARDS_HOSTED_COMMIT"] = merge
+    merge_result = _run_hook(repo, merge_host_env)
+
+    assert merge_result.returncode == 0, merge_result.stdout + merge_result.stderr
+    assert "cannot set candidate validation parent" not in merge_result.stderr
+    assert observed_heads.read_text(encoding="utf-8").splitlines() == [ordinary_parent, merge_first_parent]
+
+
+def test_hosted_root_commit_uses_unborn_validation_parent(tmp_path: Path) -> None:
+    repo = _setup_repo(tmp_path)
+    observed_heads = tmp_path / "root observed heads.txt"
+    env = _env(HOOK_GATE_HEADS=str(observed_heads))
+    root = _git(repo, "rev-parse", "HEAD", env=env)
+    _git(repo, "checkout", "--quiet", "--detach", root, env=env)
+    host_env = env.copy()
+    host_env["REPO_STANDARDS_HOSTED_COMMIT"] = root
+
+    result = _run_hook(repo, host_env)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert observed_heads.read_text(encoding="utf-8").splitlines() == ["unborn"]
 
 
 def test_local_and_hosted_gates_fail_fast_on_the_same_candidate(tmp_path: Path) -> None:
