@@ -108,6 +108,21 @@ def test_reviewer_blocked_output_has_a_workflow_report_destination() -> None:
     _require(text, "blocked", "workflow-supplied report destination")
 
 
+def test_blocked_and_partial_report_write_steps_require_coverage() -> None:
+    strong = _norm(ASSETS / "reviewer-strong.md")
+    reviewer = _norm(ASSETS / "reviewer.md")
+    _require(strong, "include ## coverage for every budgeted pass and for any partial or blocked outcome")
+    _require(reviewer, "include ## coverage for every budgeted pass and for any partial or blocked outcome")
+    for text in (strong, reviewer):
+        _require(
+            text,
+            "blocked: <specific reason>",
+            "coverage state: blocked",
+            "nothing reviewed",
+            "checks omitted because the package was unavailable",
+        )
+
+
 def test_reviewer_fast_accepts_blocked_and_partial_status_lines_without_budget() -> None:
     text = _norm(ASSETS / "reviewer-fast.md")
     _require(text, "blocked", "partial -", "legitimate terminal")

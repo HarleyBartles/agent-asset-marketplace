@@ -111,7 +111,7 @@ If the dispatching workflow explicitly supplies a different report destination, 
 
 1. After reading the required inputs, compose the report in plain UTF-8.
 2. Call the `write` tool with `file_path=<log_path>` and the full report content. The `write` tool is the only way to create the report file.
-3. The report must begin with `## Inputs` and `## Per-lens sign-off` sections (use `None` for sign-off when no prior lens logs exist), include `## Coverage` for every budgeted pass, then list findings with `file:line`, severity, description, and remediation. End with the terminal line that matches coverage and findings.
+3. The report must begin with `## Inputs` and `## Per-lens sign-off` sections (use `None` for sign-off when no prior lens logs exist), include `## Coverage` for every budgeted pass and for any partial or blocked outcome, then list findings with `file:line`, severity, description, and remediation. End with the terminal line that matches coverage and findings.
 4. After `write` succeeds, your final response must be exactly one line from the terminal contract below. Do not output the report body or any other text.
 
 ## What not to do
@@ -119,7 +119,7 @@ If the dispatching workflow explicitly supplies a different report destination, 
 - Do not modify repo files or run mutating commands. You may write only the off-repo report at `<log_path>`.
 - You may use `exec` only for non-mutating `git` queries, canonical verification, and the narrow epoch-clock exception described above. Do not use `exec`, Python, or any other tool to write the report.
 - Do not resolve the diff yourself; the orchestrator must provide `<diff_path>`.
-- If the prepared diff package is missing or the `diff_path` is not a file, report that and stop; do not use `git` or `exec` to recreate it.
+- If the prepared diff package is missing or the `diff_path` is not a file, use the `write` tool to create a minimal report containing `BLOCKED: <specific reason>` and a `## Coverage` section with `coverage state: blocked`, nothing reviewed, and checks omitted because the package was unavailable; then stop. Do not use `git` or `exec` to recreate the package.
 - Do not use `glob` to enumerate files; it can produce large, unhelpful overflow output and is unnecessary when paths are supplied.
 
 ## Stop condition and loop breaker
