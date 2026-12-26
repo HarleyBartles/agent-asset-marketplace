@@ -36,7 +36,7 @@
 
 ## Plan ingress
 
-The base is current `origin/main` at `9ed001ed549d2ece2587672773305d3c5e8c606f`. Two predecessor artifacts are eligible for retirement: `.agents/plans/2026-10-08-gitflow-semver-standards.md` and `.agents/plans/2026-10-08-worktree-default-branch.md` are marked complete, their full scope is present in current main, their durable rules live in canonical skills, tests, doctrine, and generated marketplace surfaces, and no inbound tracked references were found. Retire them in this slice's first commit. `.agents/plans/2026-12-13-repo-owned-worktree-lifecycle-hooks.md` is merged in PR #353 but its independent-review evidence is not visible enough for confident semantic retirement, so preserve it rather than expanding this slice. Preserve active, mixed, or uncertain artifacts.
+The base is current `origin/main` at `9ed001ed549d2ece2587672773305d3c5e8c606f`. Two predecessor artifacts are eligible for retirement: `.agents/plans/2026-10-08-gitflow-semver-standards.md` and `.agents/plans/2026-10-08-worktree-default-branch.md` are marked complete, their full scope is present in current main, their durable rules live in canonical skills, tests, doctrine, and generated marketplace surfaces, and no inbound tracked references were found. Retire them in this slice's first commit. Preserve active, mixed, or uncertain artifacts.
 
 ## Approved Requirements
 
