@@ -25,7 +25,9 @@ The tracked pre-commit hook is the local and hosted gate authority. Hosted CI pa
 | workflow/caller                     | event                       | branch/state                   | automatic? | paid-equivalent? | runs during Draft?        | rationale                                          |
 | ----------------------------------- | --------------------------- | ------------------------------ | ---------- | ---------------- | ------------------------- | -------------------------------------------------- |
 | `marketplace-validation.yml` PR job | opened/synchronize/reopened | any PR, exact PR head          | yes        | yes              | yes                       | checks the proposed commit on every PR update       |
-| `marketplace-validation.yml` PR job | ready_for_review            | PR becomes Ready               | yes        | yes              | yes                       | the exact-head gate continues when the PR becomes Ready |
+| `marketplace-validation.yml` PR job | edited                      | base retarget                  | yes        | yes              | yes                       | changed integration context receives exact-head validation |
+| `marketplace-validation.yml` PR job | edited                      | title/body-only metadata       | yes        | no               | skipped job               | skips before runner allocation and uses isolated concurrency |
+| `marketplace-validation.yml` PR job | ready/draft transitions     | `ready_for_review`/`converted_to_draft` | no subscription | no        | no duplicate              | transition events do not queue duplicate same-head validation |
 | `marketplace-validation.yml` push   | push                        | `main`                         | yes        | yes              | n/a                       | feature branches are excluded                      |
 | `marketplace-validation.yml` manual | `workflow_dispatch`         | selected ref                   | no         | yes              | only by explicit dispatch | separate manual operation, not an automatic bypass |
 

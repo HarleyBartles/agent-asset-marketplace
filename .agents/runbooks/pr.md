@@ -27,7 +27,7 @@ None.
 
 Before Ready, complete the repository's plan and specification closeout procedure: promote enduring content, mark governed artifacts `completed-awaiting-retirement`, retain them in the PR, and verify the published head contains them. Commit through the tracked hook, push the task branch, open a Draft PR, and verify the published head.
 
-Draft is normally a commercial and CI posture, not evidence that implementation is unfinished. When the agent hands off a fully reviewable Draft, every agent-owned plan item is complete and human-owned Ready or merge actions must not remain unchecked. Keep the plan open only when the Draft is explicitly declared incomplete. Whoever later changes the PR state applies the repository's Ready preflight at that time.
+Draft is a commercial/review handoff posture, not a hosted-CI suppression mechanism in this public repository. Hosted validation starts when a Draft or Ready PR opens and when its code changes; marking Ready or converting back to Draft does not queue duplicate same-head validation. When the agent hands off a fully reviewable Draft, every agent-owned plan item is complete and human-owned Ready or merge actions must not remain unchecked. Keep the plan open only when the Draft is explicitly declared incomplete. Whoever later changes the PR state applies the repository's Ready preflight at that time.
 
 ## Doctrine and contracts
 
@@ -36,7 +36,7 @@ Draft is normally a commercial and CI posture, not evidence that implementation 
 
 ## Local commands and paths
 
-The base branch is `main`. Hosted proof comes from GitHub checks for the exact pushed SHA.
+The base branch is `main`. Hosted proof comes from a full `Marketplace validation` run that completed successfully on the exact pushed PR head SHA. Pending, missing, failed, stale-head, and metadata-only skipped runs are not green even if GitHub aggregation presents the skipped jobs as successful. A code change invalidates prior validation; a title/body-only edit does not. Ordinary merge requires exact-head full-run green evidence. A hosted-check exception requires explicit human authorization, exact PR/base/head/run evidence, fresh independent same-head review, local complete-gate evidence where technically possible, a residual-risk statement, and post-merge verification.
 
 ## Evidence contract
 
