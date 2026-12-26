@@ -1,6 +1,6 @@
 ---
 name: finishing-a-development-branch
-description: Use when implementation is complete and needs integration, or when a PR merged externally and its exact branch head and worktree need retirement.
+description: Use when implementation is complete and needs integration, when a PR merged externally and its exact branch head and worktree need retirement, or when finishing or pausing work requires session resource closeout.
 metadata:
   source-id: finishing-a-development-branch
   source-path: skills/finishing-a-development-branch/SKILL.md
@@ -13,6 +13,7 @@ metadata:
     - implementation through executing-plans or subagent-driven-development is complete.
     - the branch needs merge, PR, keep, or discard.
     - a PR merged externally and its exact branch head and linked worktree need retirement.
+    - finishing or pausing a development slice requires closeout of session-owned runtime resources.
   do_not_use_when:
     - tests are failing.
     - the work is incomplete.
@@ -23,6 +24,7 @@ metadata:
     - requesting-code-review
     - using-git-worktrees
     - receiving-code-review
+    - cleanup-custody
 license: MIT
 ---
 
@@ -38,7 +40,7 @@ Resolve the helper script under this skill's directory supplied by the active ru
 
 ## Overview
 
-**Core principle:** Verify state-bound evidence → Detect environment → Present options → Execute choice → Clean up.
+**Core principle:** Verify state-bound evidence → Detect environment → Present options → Execute choice → Close out session resources → Clean up workspace.
 
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
@@ -56,8 +58,9 @@ When a PR merged externally while the agent was away, do not show the pre-integr
 2. Verify the PR's recorded head SHA equals the branch head being retired. If the branch moved after that recorded head SHA, stop: it contains additional work.
 3. Verify the PR's recorded merge result is contained in the current expected base history.
 4. Check whether the feature head is an ancestor of the base and record the branch-deletion command. Preserved ancestry selects `git branch -d <branch>`; verified non-ancestry integration selects deliberate `git branch -D <branch>` because ancestry-aware deletion cannot succeed.
-5. Run `py -3 <runtime-skill-path-for-finishing-a-development-branch>/scripts/remove_worktree.py --check <target>` and then `py -3 <runtime-skill-path-for-finishing-a-development-branch>/scripts/remove_worktree.py --apply <target>` from outside the target worktree. The helper runs an optional repository command-bus capability `worktree-remove --check --worktree-root <path>` during preview; this check must be read-only. On apply, it first refuses consumer-owned dirty files unless explicitly authorized with `--force`, then repeats the repository preflight and runs `worktree-remove --apply --worktree-root <path>` before removing the Git worktree. A repository hook can stop removal if ownership is ambiguous or cleanup fails; a missing hook preserves the generic helper's existing behavior. The repository hook owns resource identity checks and cleanup scope, and must not disclose secrets in output. Use `--force` only with explicit authority to discard consumer-owned modified or untracked files.
-6. After the worktree is gone, run the selected branch-deletion command and verify the local branch ref no longer exists.
+5. Close out session resources (Step 6) before retirement. This closeout is separate from worktree deletion and must not bypass the repository hook contract below.
+6. Run `py -3 <runtime-skill-path-for-finishing-a-development-branch>/scripts/remove_worktree.py --check <target>` and then `py -3 <runtime-skill-path-for-finishing-a-development-branch>/scripts/remove_worktree.py --apply <target>` from outside the target worktree. The helper runs an optional repository command-bus capability `worktree-remove --check --worktree-root <path>` during preview; this check must be read-only. On apply, it first refuses consumer-owned dirty files unless explicitly authorized with `--force`, then repeats the repository preflight and runs `worktree-remove --apply --worktree-root <path>` before removing the Git worktree. A repository hook can stop removal if ownership is ambiguous or cleanup fails; a missing hook preserves the generic helper's existing behavior. The repository hook owns resource identity checks and cleanup scope, and must not disclose secrets in output. Use `--force` only with explicit authority to discard consumer-owned modified or untracked files.
+7. After the worktree is gone, run the selected branch-deletion command and verify the local branch ref no longer exists.
 
 Squash is a common reason ancestry is absent, but convention is not proof. The merged state, expected base, recorded head SHA, recorded merge result, and current graph are the proof. Stop if any identity or integration fact is ambiguous.
 
@@ -99,7 +102,7 @@ Tests failing (<N> failures). Must fix before completing:
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
 GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 # Capture now, while still inside the workspace — Step 5 changes directory
-# before cleanup (Step 6) needs this value
+# before cleanup (Step 7) needs this value
 WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ```
 
@@ -109,7 +112,7 @@ If `GIT_DIR != GIT_COMMON`, list files that exist only in this worktree:
 git status --porcelain -uall
 ```
 
-If it prints anything, the worktree cannot be cleaned up until your human partner decides what happens to those files (see Step 6). Tests and the chosen integration can still go ahead.
+If it prints anything, the worktree cannot be cleaned up until your human partner decides what happens to those files (see Step 7). Tests and the chosen integration can still go ahead.
 
 Superpowers plan workspaces and persisted brainstorm sessions can be self-ignoring, so `git status` may omit them. From the top of the worktree, check for surviving local scratch directories too:
 
@@ -117,14 +120,14 @@ Superpowers plan workspaces and persisted brainstorm sessions can be self-ignori
 find .superpowers/sdd .superpowers/brainstorm -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true
 ```
 
-Each printed directory counts alongside the `git status` listing above and stops cleanup until your human partner decides (see Step 6). Off-repo canonical scratch under `_agent-scratch` is outside the worktree and does not block removal, but any rulings it contains must already have been reported by the executor.
+Each printed directory counts alongside the `git status` listing above and stops cleanup until your human partner decides (see Step 7). Off-repo canonical scratch under `_agent-scratch` is outside the worktree and does not block removal, but any rulings it contains must already have been reported by the executor.
 
 This determines which menu to show and how cleanup works:
 
 | State                                  | Menu                         | Cleanup                             |
 | -------------------------------------- | ---------------------------- | ----------------------------------- |
 | `GIT_DIR == GIT_COMMON` (normal repo)  | Standard 3 options           | No worktree to clean up             |
-| `GIT_DIR != GIT_COMMON`, named branch  | Standard 3 options           | Provenance-based (see Step 6)       |
+| `GIT_DIR != GIT_COMMON`, named branch  | Standard 3 options           | Provenance-based (see Step 7)       |
 | `GIT_DIR != GIT_COMMON`, detached HEAD | Reduced 2 options (no merge) | Externally managed — leave in place |
 
 ## Step 3: Determine Base Branch
@@ -178,7 +181,7 @@ git merge <feature-branch>
 
 If tests fail on the merged result: stop, leave the worktree and branch in place, and investigate — nothing has been pushed, so the merge is local and recoverable.
 
-Once the merged result is green: clean up the worktree (Step 6), then delete the branch:
+Once the merged result is green: close out session resources (Step 6), clean up the worktree (Step 7), then delete the branch:
 
 ```bash
 git branch -d <feature-branch>
@@ -192,17 +195,17 @@ git push -u origin <feature-branch>
 # git push origin HEAD:refs/heads/<new-branch>
 ```
 
-Then create the pull/merge request against <base-branch> with the forge's tooling — its CLI if one is available, or the creation URL most forges print when you push — following the repo's PR template and conventions if present, and report the URL to your human partner.
+Then create the pull/merge request against <base-branch> with the forge's tooling — its CLI if one is available, or the creation URL most forges print when you push — following the repo's PR template and conventions if present.
 
 If a plan executor's final message listed deferred minors or parked findings, copy those lines into the PR description under `Deferred items`: that is where your human partner reviews, and it outlives the session.
 
 Before opening a PR or changing its draft state, follow repository-declared PR workflow guidance when it exists, including any local draft-to-ready transition. If no such guidance exists, follow this skill's portable publication guidance.
 
-Keep the worktree — your human partner iterates on PR feedback there.
+Keep the worktree — your human partner iterates on PR feedback there. Keeping the worktree does not require keeping idle runtime resources running. Close out session resources (Step 6), then report the PR URL to your human partner and complete the PR handoff.
 
 ### Option 3: Keep As-Is
 
-Report: "Keeping branch <name>. Worktree preserved at <path>."
+Close out session resources (Step 6) before the final report, including resources owned in a main checkout. Report: "Keeping branch <name>. Worktree preserved at <path>." Include the resource closeout outcome and any retained exceptions.
 
 ### If your human partner asks to discard the work
 
@@ -224,13 +227,23 @@ MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-tople
 cd "$MAIN_ROOT"
 ```
 
-Then clean up the worktree (Step 6) and force-delete the branch:
+Then close out session resources (Step 6), clean up the worktree (Step 7), and force-delete the branch:
 
 ```bash
 git branch -D <feature-branch>
 ```
 
-## Step 6: Cleanup Workspace
+## Step 6: Close Out Session Resources
+
+**Runs for post-merge re-entry, every integration choice, confirmed discards, and any finish or pause of a development slice.** This includes PR handoff, after integration, keep-as-is pauses, and work in a main checkout or linked worktree. For Option 2, complete the closeout before reporting the PR URL and final handoff. Runtime-resource closeout is separate from worktree deletion.
+
+Follow [references/resource-closeout.md](references/resource-closeout.md). In summary: identify only significant runtime resources the session created or explicitly owns through repository or platform ownership mechanisms; check active requests, processes, tests, and other dependencies before stopping anything; stop unused session-owned services promptly; preserve data and verify exported evidence before source deletion; and use identity-verified repository hooks or procedures for disposal. Never prescribe Docker for projects that do not use it; never use broad pruning; and never clean another session's resources without explicit assignment and authorization.
+
+A complete closeout has no unaccounted session-owned significant runtime resources. Report stopped or removed resources with verification, preserved evidence with destination and verification, retained resources with owner, specific purpose, and finite release or recheck trigger, and held uncertain resources with the decision needed. "Might be useful" is not a sufficient retention reason.
+
+Never-committed-file protection is unchanged. Those files can stop worktree removal, but they do not require keeping an idle container or service running. Stopping a service is not deleting its data. The repository `worktree-remove` hook remains part of the worktree-removal path in Step 7 or post-merge retirement; do not bypass, duplicate, or weaken that hook behavior here.
+
+## Step 7: Cleanup Workspace
 
 **Runs for Option 1 and confirmed discards.** Options 2 and 3 always preserve the worktree. Both callers have already changed directory to the main repo root — worktree removal must run from outside the worktree — and use the `GIT_DIR`/`GIT_COMMON`/`WORKTREE_PATH` values captured in Step 2, from before that directory change.
 
@@ -270,12 +283,12 @@ Directories under `.superpowers/` are local scratch and mockups, not branch comm
 
 ## Quick Reference
 
-| Option                          | Merge | Push | Keep Worktree | Cleanup Branch |
-| ------------------------------- | ----- | ---- | ------------- | -------------- |
-| 1. Merge locally                | yes   | -    | -             | yes            |
-| 2. Create PR                    | -     | yes  | yes           | -              |
-| 3. Keep as-is                   | -     | -    | yes           | -              |
-| Discard (explicit request only) | -     | -    | -             | yes (force)    |
+| Option                          | Merge | Push | Keep Worktree | Resource Closeout | Cleanup Branch |
+| ------------------------------- | ----- | ---- | ------------- | ----------------- | -------------- |
+| 1. Merge locally                | yes   | -    | -             | yes               | yes            |
+| 2. Create PR                    | -     | yes  | yes           | yes               | -              |
+| 3. Keep as-is                   | -     | -    | yes           | yes               | -              |
+| Discard (explicit request only) | -     | -    | -             | yes               | yes (force)    |
 
 ## Common Rationalizations
 
@@ -285,7 +298,12 @@ Directories under `.superpowers/` are local scratch and mockups, not branch comm
 | "They obviously want it merged"                               | Integration is your human partner's decision. Present the menu and wait.                                                   |
 | "They seem done with this feature — I'll offer to discard it" | The menu is complete as written. Discard happens only when your human partner asks for it in so many words.                |
 | "'Yeah, get rid of it' counts as confirmation"                | Only the typed word `discard` authorizes deletion.                                                                         |
-| "The PR is up, so the worktree is clutter now"                | PR feedback gets fixed in that worktree. It stays until the work lands.                                                    |
+| "The PR is up, so the worktree is clutter now"                | PR feedback gets fixed in that worktree. It stays until the work lands, while unused session-owned services can still stop. |
+| "The worktree is staying, so its containers have to stay up"  | Worktree retention and runtime-resource closeout are separate. Preserve files and data without keeping idle services running. |
+| "Uncommitted files mean nothing can be cleaned up"            | The files block worktree deletion, not scoped stopping of unused session-owned services. Data deletion remains a separate decision. |
+| "This resource might be useful later"                         | Retention requires an owner, specific purpose, and finite release or recheck trigger.                                      |
+| "Prune everything is faster than identifying owners"          | Broad pruning can destroy another session's work. Use scoped, ownership-verified cleanup only.                              |
+| "There is no worktree, so there are no session resources"     | Work in a main checkout can leave services, databases, volumes, and other runtime resources behind. Close them out too.      |
 | "This other worktree looks stale — I'll clean it too"         | Clean up only worktrees under `.worktrees/` or `worktrees/`, or under the worktree directory the instructions declare. Everything else belongs to the host. |
 | "Removal refused — `--force` is just finishing the cleanup"   | The refusal means files exist only in that worktree. `--force` destroys them permanently. Show your human partner and ask. |
 | "I'll delete the untracked files first, so removal works without `--force`" | Same loss as `--force`. `rm`, `git clean`, and `git stash` are all deletion here. Show the list and ask. |

@@ -4,8 +4,8 @@ metadata:
   source_category: first_party
 interface:
   display_name: Finishing A Development Branch
-  short_description: Integrate completed work or retire a merged PR branch and worktree.
-  default_prompt: Use finishing-a-development-branch when implementation needs integration or a PR merged externally and its exact branch head and linked worktree need verified retirement.
+  short_description: Integrate completed work, close out session resources, or retire a merged PR branch and worktree.
+  default_prompt: Use finishing-a-development-branch when implementation needs integration, finishing or pausing work requires session resource closeout, or a PR merged externally and its exact branch head and linked worktree need verified retirement.
 policy:
   products:
   - codex
