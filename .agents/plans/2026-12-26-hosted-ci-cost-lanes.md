@@ -10,6 +10,8 @@
 
 **Execution Strategy:** `executing-plans` - recommended because the workflow, hook, shipped standard, tests, certification, and generated output are tightly coupled and the user directed this agent to perform the slice; confirm before execution.
 
+**Status:** completed-awaiting-retirement
+
 **Spec:** `.agents/specs/2026-12-26-hosted-ci-cost-lanes-design.md`
 
 ## Global Constraints
