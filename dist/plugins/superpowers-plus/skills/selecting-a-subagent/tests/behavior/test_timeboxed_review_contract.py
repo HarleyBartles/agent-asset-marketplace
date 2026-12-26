@@ -55,7 +55,8 @@ def test_timebox_clock_exhaustion_and_coverage_contract() -> None:
             "explicitly budgeted focused",
             "fix-review pass",
             "for a complete pass",
-            "none",
+            "use none for unreviewed",
+            "any report whose coverage state is partial",
         )
 
 
@@ -72,6 +73,15 @@ def test_partial_terminal_grammar_is_distinct_and_complete_forms_are_preserved()
     _require(strong, "repeated whole-branch", "completed coverage")
 
 
+def test_shared_contract_reviewer_fast_and_profiles_cover_literal_reviewer_partial_examples() -> None:
+    reference = _norm(REFERENCES / "portable-profile-contract.md")
+    fast = _norm(ASSETS / "reviewer-fast.md")
+    for text in (reference, fast):
+        _require(text, "reviewer: partial - clean", "reviewer: partial - n issue(s)")
+        _require(text, "reviewer-strong: partial - clean", "reviewer-strong: partial - n issue(s)")
+        assert "reviewer-reviewer" not in text
+
+
 def test_continuation_inputs_and_single_coverage_continuation() -> None:
     for path in (ASSETS / "reviewer-strong.md", ASSETS / "reviewer.md"):
         text = _norm(path)
@@ -82,8 +92,7 @@ def test_continuation_inputs_and_single_coverage_continuation() -> None:
             "fresh <time_budget_minutes>",
             "does not restart coverage from zero",
             "unless it disputes",
-            "separate",
-            "fix re-review",
+            "separate from fix re-review",
             "one scoped continuation",
         )
 
@@ -91,7 +100,12 @@ def test_continuation_inputs_and_single_coverage_continuation() -> None:
 def test_workflow_override_cannot_erase_coverage_truth() -> None:
     for path in (ASSETS / "reviewer-strong.md", ASSETS / "reviewer.md"):
         text = _norm(path)
-        _require(text, "workflow", "coverage truth", "not overridable", "partial", "take precedence")
+        _require(text, "coverage truth", "not overridable", "take precedence")
+
+
+def test_reviewer_blocked_output_has_a_workflow_report_destination() -> None:
+    text = _norm(ASSETS / "reviewer.md")
+    _require(text, "blocked", "workflow-supplied report destination")
 
 
 def test_reviewer_fast_accepts_blocked_and_partial_status_lines_without_budget() -> None:
@@ -118,5 +132,19 @@ def test_contract_reference_and_selector_explain_implemented_vs_target_state() -
     selector = _norm(SKILL_ROOT / "SKILL.md")
     _require(reference, "maintainer", "orchestrator", "not a runtime include", "implemented", "target-state")
     assert "reviewer-fast" in reference and "wall-clock budget" in reference
-    _require(selector, "portable-profile-contract.md", "time_budget_minutes", "review_scope", "partial", "continuation")
-    _require(selector, "does not authorize delegation")
+    _require(
+        selector,
+        "portable-profile-contract.md",
+        "time_budget_minutes",
+        "review_scope",
+        "partial terminal forms",
+        "continuation",
+    )
+    _require(
+        selector,
+        "prior_review_report_path",
+        "continuation_scope",
+        "state the chosen",
+        "even when",
+        "does not authorize delegation",
+    )

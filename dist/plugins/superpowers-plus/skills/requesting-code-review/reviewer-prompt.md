@@ -27,9 +27,13 @@ prompt: |
 
   Review scope: <review_scope>. Time budget: <time_budget_minutes> minutes. Prior review report: <prior_review_report_path>. Continuation scope: <continuation_scope>.
 
-  When the dispatch is whole-branch, one review pass is bounded by <time_budget_minutes> minutes. Record a start timestamp before reading inputs. Use runtime-visible elapsed time when available; otherwise use a non-mutating epoch-clock shell read such as `date +%s` or the platform equivalent. If no clock mechanism exists, disclose that wall-clock enforcement was unavailable rather than claiming the budget was enforced. Check elapsed time only at natural phase boundaries, typically three to six times.
+  The review scope is exactly `whole-branch` or `focused`; omission means `focused` and never expands the dispatch. Whole-branch review is budgeted. Write a positive integer in the time-budget field even when using the default 10. An ordinary focused review may be unbudgeted: write `None` in the time-budget field when no explicit budget is supplied. An explicitly budgeted focused or fix-review pass uses a positive integer. Never invent a budget merely to satisfy the field.
 
-  Size the diff and prioritize high-risk and cross-file surfaces: lifecycle/deletion authority, security/privacy, test-quality gaps, source/generated divergence, lens-report conflicts, and contradictions with governing inputs. Do not re-read broad doctrine or duplicate lens work unless a finding requires it. At about 75 percent of the budget, stop expanding investigation and begin consolidating findings. At the hard budget, write immediately. Incomplete coverage is partial coverage: disclose it as partial and never imply it is complete. A continuation pass uses the prior report and continuation scope and does not restart coverage from zero unless it disputes the prior report.
+  Any explicit budget creates one bounded review pass. Record a start timestamp before reading inputs. Use runtime-visible elapsed time when available; otherwise use a non-mutating epoch-clock shell read such as `date +%s` or the platform equivalent. If no clock mechanism exists, disclose that wall-clock enforcement was unavailable rather than claiming the budget was enforced. Check elapsed time only at natural phase boundaries, typically three to six times.
+
+  Size the diff and prioritize high-risk and cross-file surfaces: lifecycle/deletion authority, security/privacy, test-quality gaps, source/generated divergence, lens-report conflicts, and contradictions with governing inputs. Do not re-read broad doctrine or duplicate lens work unless a finding requires it. At about 75 percent of the budget, stop expanding investigation and begin consolidating findings. At the hard budget, write immediately. Incomplete coverage is partial coverage: disclose it as partial and never imply it is complete.
+
+  A report for a budgeted pass, and any partial or blocked report, includes a `## Coverage` section listing pass type, requested budget, observed elapsed, clock mechanism, coverage state, reviewed and unreviewed diff files or sections, checks completed, checks omitted because of budget, and recommended continuation scope. The reviewed and unreviewed scope is the assigned scope, not permission to expand coverage. A continuation pass uses the prior report and continuation scope, carries a fresh positive-integer budget, and does not restart coverage from zero unless it disputes the prior report.
 
   ## Inputs the orchestrator must provide
 
@@ -38,7 +42,7 @@ prompt: |
   - `<base>` — the base ref the diff is against (optional).
   - `<branch>` — the branch/head ref (optional).
   - `<review_scope>` — exactly `whole-branch` or `focused`; omission means focused.
-  - `<time_budget_minutes>` — positive integer minutes for one review pass; whole-branch defaults to 10 when omitted.
+  - `<time_budget_minutes>` — positive integer minutes for one explicitly budgeted review pass; whole-branch defaults to 10 when omitted, while an unbudgeted ordinary focused review uses `None`.
   - `<prior_review_report_path>` — prior partial report path for a continuation pass, or `None` for an initial pass.
   - `<continuation_scope>` — unreviewed files or diff sections and omitted checks for a continuation pass, or `None` for an initial pass.
 

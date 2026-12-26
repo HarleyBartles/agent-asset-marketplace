@@ -367,7 +367,7 @@ Do not commit yet.
 ### Task 4: executing-plans final-review continuation handling
 
 **Files:**
-- Create: `skills/executing-plans/tests/behavior/test_final_review_timeboxing.py`
+- Create: `skills/executing-plans/tests/behavior/test_executing_plans_final_review_timeboxing.py`
 - Modify: `skills/executing-plans/SKILL.md`
 
 **Interfaces:**
@@ -376,7 +376,7 @@ Do not commit yet.
 
 - [ ] **Step 1: Write the failing executing-plans tests**
 
-Create `test_final_review_timeboxing.py` with normalized-text helpers. Define `SKILL`, `_norm(path)`, and `_require(text, *fragments)` locally. Include:
+Create `test_executing_plans_final_review_timeboxing.py` with normalized-text helpers. Define `SKILL`, `_norm(path)`, and `_require(text, *fragments)` locally. Include:
 
 ```python
 def test_executing_plans_final_review_states_budget_scope_and_partial_interpretation() -> None:
@@ -397,7 +397,7 @@ def test_executing_plans_self_review_continuation_is_disclosed() -> None:
 
 - [ ] **Step 2: Run the executing-plans tests to verify they fail**
 
-Run: `py -3 -m pytest skills/executing-plans/tests/behavior/test_final_review_timeboxing.py -q`
+Run: `py -3 -m pytest skills/executing-plans/tests/behavior/test_executing_plans_final_review_timeboxing.py -q`
 
 Expected: FAIL.
 
@@ -409,7 +409,7 @@ Update the no-subagent fallback so the executor performs the same timeboxed pass
 
 - [ ] **Step 4: Run the executing-plans tests to verify they pass**
 
-Run: `py -3 -m pytest skills/executing-plans/tests/behavior/test_final_review_timeboxing.py -q`
+Run: `py -3 -m pytest skills/executing-plans/tests/behavior/test_executing_plans_final_review_timeboxing.py -q`
 
 Expected: PASS.
 
@@ -485,7 +485,7 @@ Run in order:
 py -3 -m pytest skills/selecting-a-subagent/tests/behavior/test_timeboxed_review_contract.py -q
 py -3 -m pytest skills/requesting-code-review/tests/behavior/test_timeboxed_whole_branch.py -q
 py -3 -m pytest skills/subagent-driven-development/tests/behavior/test_final_review_timeboxing.py -q
-py -3 -m pytest skills/executing-plans/tests/behavior/test_final_review_timeboxing.py -q
+py -3 -m pytest skills/executing-plans/tests/behavior/test_executing_plans_final_review_timeboxing.py -q
 py -3 -m pytest tests/repository/test_superpowers_plus_timebox_divergence.py -q
 git diff --check
 git status --short

@@ -36,11 +36,12 @@ that fix wave: dispatch at most one coverage-continuation pass with a fresh
 budget, `<prior_review_report_path>` set to the prior report, and
 `<continuation_scope>` limited to the unreviewed files or diff sections,
 omitted checks, and citation-completion needs. This continuation does not
-consume or replace the one fix subagent wave or its scoped fix re-review;
-either order is allowed for fixing findings and completing coverage. Final
-review is complete only when complete combined coverage is established or
-residual coverage risk is explicitly documented and surfaced to your human
-partner rather than silently finishing.
+consume or replace the one fix subagent wave or its scoped fix re-review.
+Complete any needed coverage continuation before dispatching the one fix
+subagent wave, so late continuation findings join the initial findings in
+that single fix wave. Final review is complete only when complete combined
+coverage is established or residual coverage risk is explicitly documented
+and surfaced to your human partner rather than silently finishing.
 
 If the final whole-branch review returns findings, dispatch ONE fix subagent
 with the complete findings list — not one fixer per finding.

@@ -85,7 +85,7 @@ At about 75 percent of the budget, stop expanding investigation and begin consol
 
 ### Coverage report section
 
-Every budgeted report includes a `## Coverage` section with these fields:
+Every budgeted report, and any report whose coverage state is partial or blocked, includes a `## Coverage` section with these fields:
 
 - pass type: initial or continuation;
 - requested budget and observed elapsed time;

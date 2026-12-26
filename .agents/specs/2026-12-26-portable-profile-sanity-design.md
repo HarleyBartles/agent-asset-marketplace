@@ -18,7 +18,7 @@ These decisions came from the design conversation and are binding unless the hum
 1. The first timeboxing experiment applies to whole-branch reviewers, not every focused lens.
 2. The default first-pass wall-clock budget is 10 minutes.
 3. `<time_budget_minutes>` is optional in the profile and defaults to 10 when omitted. Orchestrator workflows that dispatch whole-branch review must still state the chosen budget explicitly, even when it is 10.
-4. Complete terminal forms remain unchanged. Partial terminal forms are `reviewer-<name>: partial - clean` and `reviewer-<name>: partial - N issue(s)`. `blocked` remains distinct.
+4. Complete terminal forms remain unchanged. Partial terminal forms are `reviewer-<name>: partial - clean` and `reviewer-<name>: partial - N issue(s)` for suffix-bearing profiles; the general reviewer uses the literal forms `reviewer: partial - clean` and `reviewer: partial - N issue(s)`. `blocked` remains distinct.
 5. The portable clock mechanism is a non-mutating `exec` read of `date +%s` at natural phase boundaries unless the runtime exposes a better elapsed-time mechanism. If no clock mechanism exists, the reviewer must disclose that wall-clock enforcement was unavailable rather than claim it was enforced.
 6. The default continuation cap is one scoped continuation pass after a partial initial pass. After that, the orchestrator must either accept documented residual coverage risk or escalate the decision.
 7. Repeated profile wording follows a hybrid structure: profiles remain self-contained, shared contract expectations are documented and test-enforced, and generation machinery is deferred unless later evidence proves it is needed.
@@ -161,7 +161,7 @@ A partial cited report is better than an unbounded review. The report must not u
 
 ### Required coverage section
 
-Every budgeted report includes a `## Coverage` section with these fields. This includes the normal budgeted whole-branch pass and any explicitly budgeted focused or fix-review pass; in the latter cases the reviewed/unreviewed scope is the assigned focused or fix scope, not permission to expand coverage:
+Every budgeted report, and any report whose coverage state is partial or blocked, includes a `## Coverage` section with these fields. This includes the normal budgeted whole-branch pass and any explicitly budgeted focused or fix-review pass; in the latter cases the reviewed/unreviewed scope is the assigned focused or fix scope, not permission to expand coverage:
 
 - pass type: initial or continuation;
 - requested budget and observed elapsed time;
@@ -181,7 +181,7 @@ When an initial pass is partial, the orchestrator may dispatch one continuation 
 
 A continuation must not restart coverage from zero unless it disputes the prior findings or coverage claims. It uses the same coverage section and terminal grammar.
 
-A continuation pass completes coverage of the unreviewed surface and does not consume or replace the fix/re-review loop for findings already raised; a `<fix_diff_path>` re-review is a separate seat. The orchestrator may order the continuation and the fix wave in either order, but the one-continuation default applies to coverage completion only.
+A continuation pass completes coverage of the unreviewed surface and does not consume or replace the fix/re-review loop for findings already raised; a `<fix_diff_path>` re-review is a separate seat. The orchestrator completes any needed coverage continuation before the single fix wave so late continuation findings are triaged and fixed in that same wave. The one-continuation default applies to coverage completion only.
 
 After one continuation, the branch is strong-review complete only if the combined coverage is complete or the orchestrator explicitly accepts and documents residual coverage risk. A partial result is never interpreted as a clean complete review.
 
@@ -189,9 +189,9 @@ After one continuation, the branch is strong-review complete only if the combine
 
 Update these concrete orchestration surfaces in Slice 1:
 
-- `skills/selecting-a-subagent/SKILL.md` and the portable profile contract reference: describe budgeted whole-branch routing, required budget/scope inputs, partial terminal forms, and continuation inputs without making profile availability itself authorize delegation.
+- `skills/selecting-a-subagent/SKILL.md` and the portable profile contract reference: describe budgeted whole-branch routing, required `review_scope` and `time_budget_minutes` inputs, partial terminal forms, and the `<prior_review_report_path>` / `<continuation_scope>` continuation inputs without making profile availability itself authorize delegation.
 - `skills/requesting-code-review/SKILL.md`, `skills/requesting-code-review/code-reviewer.md`, and `skills/requesting-code-review/reviewer-prompt.md`: instruct whole-branch dispatchers to choose and state `time_budget_minutes`, pass `review_scope` where needed, interpret partial terminal forms, and follow the one-continuation default. When these templates are used on runtimes that do not inject portable profile bodies, they must embed the compact reviewer-facing whole-branch contract: budget and clock discipline, coverage planning/exhaustion behavior, the required `## Coverage` section, partial terminal/disclosure rules, and continuation inputs when applicable. Where a template verdict such as `Ready to merge? Yes | No | With fixes` cannot represent partial coverage, the portable partial forms take precedence for coverage truth.
-- `skills/subagent-driven-development/references/final-review.md` and the SDD final-review invocation in `skills/subagent-driven-development/SKILL.md`: do not treat a partial whole-branch review as clean. Run at most one scoped continuation, then either establish complete combined coverage or surface documented residual coverage risk rather than silently finishing.
+- `skills/subagent-driven-development/references/final-review.md` and the SDD final-review invocation in `skills/subagent-driven-development/SKILL.md`: do not treat a partial whole-branch review as clean. Run at most one scoped continuation before the single fix wave, then either establish complete combined coverage or surface documented residual coverage risk rather than silently finishing.
 - `skills/executing-plans/SKILL.md`: state the chosen `time_budget_minutes` in whole-branch dispatches and apply the same partial-coverage interpretation to its final whole-branch review and self-review fallback; a partial result is not mergeable merely because it contains no findings. In the no-subagent self-review fallback, one in-session continuation may complete the missing coverage, but the ledger and final message must still disclose that both passes were author self-review and do not provide fresh-context independence.
 - `skills/selecting-a-subagent/assets/reviewer-strong.md` and `skills/selecting-a-subagent/assets/reviewer.md`: implement the profile-facing budget, clock, coverage, terminal, and continuation contract described above, including the new documented inputs.
 - `skills/selecting-a-subagent/assets/reviewer-fast.md`: widen its status-line consistency check so `reviewer-<name>: blocked` and `reviewer-<name>: partial - ...` are recognized as legitimate terminal forms. This does not give `reviewer-fast` a wall-clock budget.

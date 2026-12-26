@@ -77,7 +77,7 @@ Describe the review needed, then consult `selecting-a-subagent` before every rev
 - `[BASE_SHA]` - Starting commit
 - `[HEAD_SHA]` - Ending commit
 - `[REVIEW_SCOPE]` - exactly `whole-branch` or `focused`
-- `[TIME_BUDGET_MINUTES]` - positive integer minutes for one review pass
+- `[TIME_BUDGET_MINUTES]` - positive integer minutes for one explicitly budgeted review pass, or `None` for an unbudgeted ordinary focused review
 - `[PRIOR_REVIEW_REPORT_PATH]` - prior partial report path for a continuation pass, or `None`
 - `[CONTINUATION_SCOPE]` - unreviewed files or diff sections and omitted checks for a continuation pass, or `None`
 
@@ -105,7 +105,7 @@ Inputs to pass to the subagent:
 - `<pr_description>` — the PR title/body and any linked issue/spec context (optional).
 - `<base>` and `<branch>` — the base and head refs (optional, for extra verification).
 - `<review_scope>` — exactly `whole-branch` or `focused`; omission means focused.
-- `<time_budget_minutes>` — positive integer minutes for one review pass. For whole-branch review, state the chosen budget explicitly even when the choice is the default `10`; when omitted by a direct profile dispatch, the profile defaults to 10 minutes.
+- `<time_budget_minutes>` — positive integer minutes for one explicitly budgeted review pass. For whole-branch review, state the chosen budget explicitly even when the choice is the default `10`; when omitted by a direct profile dispatch, the profile defaults to 10 minutes. An unbudgeted ordinary focused review uses `None`; do not invent a budget merely to satisfy the field.
 - `<prior_review_report_path>` — the prior partial report path for a continuation pass, or `None` for an initial pass.
 - `<continuation_scope>` — the unreviewed files or diff sections and omitted checks for a continuation pass, or `None` for an initial pass.
 

@@ -38,13 +38,15 @@ Coverage truth is not overridable. A workflow contract must not make a budget-li
 
 ## Terminal grammar
 
-For reviewer profiles that support budgeted passes:
+For reviewer profiles that support budgeted passes, use the profile's literal name in the terminal line:
 
-- `reviewer-<name>: clean` means complete coverage with no findings.
-- `reviewer-<name>: N issue(s)` means complete coverage with findings.
-- `reviewer-<name>: partial - clean` means incomplete coverage with no findings in the covered scope.
-- `reviewer-<name>: partial - N issue(s)` means incomplete coverage with findings in the covered scope.
-- `reviewer-<name>: blocked` means required inputs or package prerequisites prevent meaningful review.
+- `reviewer-strong: clean` means complete coverage with no findings.
+- `reviewer-strong: N issue(s)` means complete coverage with findings.
+- `reviewer-strong: partial - clean` means incomplete coverage with no findings in the covered scope.
+- `reviewer-strong: partial - N issue(s)` means incomplete coverage with findings in the covered scope.
+- `reviewer-strong: blocked` means required inputs or package prerequisites prevent meaningful review.
+
+The general reviewer uses the same grammar without a suffix after `reviewer`: `reviewer: clean`, `reviewer: N issue(s)`, `reviewer: partial - clean`, `reviewer: partial - N issue(s)`, or `reviewer: blocked`. The `reviewer-<name>` pattern describes suffix-bearing profiles and does not replace the literal `reviewer` forms.
 
 A complete review must never use the partial forms. A budget-limited or otherwise incomplete review must never use the complete forms.
 

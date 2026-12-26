@@ -24,6 +24,7 @@ def test_executing_plans_final_review_states_budget_scope_and_partial_interpreta
 def test_executing_plans_continuation_cap_and_residual_risk() -> None:
     text = _norm(SKILL)
     _require(text, "at most one", "coverage continuation", "complete combined coverage", "residual")
+    _require(text, "before the fix pass", "late continuation findings")
 
 
 def test_executing_plans_self_review_continuation_is_disclosed() -> None:

@@ -55,7 +55,7 @@ At about 75 percent of the budget, stop expanding investigation and begin consol
 
 ### Coverage report section
 
-Every budgeted report includes a `## Coverage` section with these fields:
+Every budgeted report, and any report whose coverage state is partial or blocked, includes a `## Coverage` section with these fields:
 
 - pass type: initial or continuation;
 - requested budget and observed elapsed time;
@@ -88,7 +88,7 @@ If the dispatching workflow explicitly supplies a different report destination, 
 You are a reviewer, not a ledger. Do not count tool calls. Read the items that your checklist and the diff require, then stop.
 
 - When `<log_path>` is required, the final file step is to use the `write` tool with `file_path=<log_path>` to write the report as plain UTF-8 (no BOM). Do not use `exec`, Python, `Tee-Object`, `Out-File`, shell redirects, or any other method to create the report file.
-- The report must include `## Coverage` for every budgeted pass and end with the terminal line that matches coverage and findings. If a required prepared package is missing or `<diff_path>` cannot be read, use the `write` tool to write `BLOCKED: <specific reason>` at `<log_path>` and finish with `reviewer: blocked`.
+- The report must include `## Coverage` for every budgeted pass and for any partial or blocked outcome, then end with the terminal line that matches coverage and findings. If a required prepared package is missing or `<diff_path>` cannot be read, use the `write` tool to write `BLOCKED: <specific reason>` at `<log_path>` or the workflow-supplied report destination and finish with `reviewer: blocked`.
 - If the dispatching workflow explicitly supplies a different report-delivery or terminal-status contract, follow that workflow contract for delivery mechanics, subject to the coverage-truth rule above. Otherwise, after the report is written, your final response must be exactly one line: `reviewer: N issue(s)`, `reviewer: clean`, `reviewer: partial - N issue(s)`, `reviewer: partial - clean`, or `reviewer: blocked`. Do not output the report body or any other text.
 - A complete review must never use the partial forms. A partial, budget-limited, or otherwise incomplete review must never use the complete forms.
 - If you are about to make the same `read`, `grep`, or `find_file_by_name` call again without a new question it can answer, write the report immediately.

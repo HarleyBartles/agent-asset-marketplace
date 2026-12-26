@@ -20,7 +20,7 @@ def _require(text: str, *fragments: str) -> None:
 
 def test_sdd_final_review_states_explicit_budget_and_whole_branch_scope() -> None:
     combined = f"{_norm(FINAL_REVIEW)} {_norm(SKILL)}"
-    _require(combined, "time_budget_minutes", "10", "review_scope", "whole-branch")
+    _require(combined, "time_budget_minutes", "10 minutes", "review_scope", "whole-branch")
 
 
 def test_sdd_partial_review_is_not_clean_and_gets_one_coverage_continuation() -> None:
@@ -29,8 +29,14 @@ def test_sdd_partial_review_is_not_clean_and_gets_one_coverage_continuation() ->
     _require(text, "unreviewed", "omitted checks", "citation")
 
 
-def test_sdd_continuation_is_separate_from_single_fix_wave() -> None:
+def test_sdd_continuation_precedes_and_feeds_the_single_fix_wave() -> None:
     text = _norm(FINAL_REVIEW)
     _require(text, "does not consume or replace", "one fix subagent", "scoped fix re-review")
-    _require(text, "either order", "complete combined coverage", "residual coverage risk")
-    assert "silently finishing" in text or "surface" in text
+    _require(
+        text,
+        "before dispatching the one fix subagent wave",
+        "late continuation findings",
+        "complete combined coverage",
+        "residual coverage risk",
+    )
+    assert "silently finishing" in text

@@ -61,8 +61,21 @@ def test_templates_represent_partial_coverage_in_assessment() -> None:
         _require(text, "partial terminal", "take precedence")
 
 
+def test_templates_represent_unbudgeted_focused_dispatch_without_fake_budget() -> None:
+    for path in (CODE_REVIEWER, REVIEWER_PROMPT):
+        text = _norm(path)
+        _require(text, "unbudgeted", "ordinary focused", "positive integer")
+        _require(text, "explicitly budgeted focused", "assigned scope")
+
+
+def test_commit_range_template_does_not_authorize_self_continuation_passes() -> None:
+    text = _norm(CODE_REVIEWER)
+    assert "review it in passes yourself" not in text
+    _require(text, "single review pass", "additional review passes", "recommended continuation scope")
+
+
 def test_orchestrator_interprets_partial_and_caps_continuation() -> None:
     text = _norm(SKILL)
     _require(text, "partial", "not complete", "at most one", "fresh budget", "prior report")
     _require(text, "separate from fixing findings", "residual coverage risk")
-    assert "escalate" in text or "escalation" in text
+    assert "escalate" in text

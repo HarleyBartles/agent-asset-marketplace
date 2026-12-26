@@ -319,11 +319,13 @@ Interpret coverage before sorting findings. Partial coverage is not
 mergeable merely because the covered scope has no findings. With a subagent,
 dispatch at most one coverage continuation using a fresh budget, the prior
 report path, and a continuation scope limited to the unreviewed files or diff
-sections, omitted checks, and citation-completion needs. Findings still
-follow the re-grade/fix-pass rules below; coverage continuation does not
-consume or replace them. After the continuation, either establish complete
-combined coverage from the reports or document residual coverage risk and
-surface it rather than claiming the branch was fully reviewed.
+sections, omitted checks, and citation-completion needs. Coverage continuation
+does not consume or replace the re-grade/fix-pass rules below, but complete
+the continuation before the fix pass so late continuation findings can be
+triaged and fixed in the same single fix pass. After the continuation, either
+establish complete combined coverage from the reports or document residual
+coverage risk and surface it rather than claiming the branch was fully
+reviewed.
 
 Sort the findings before you act on any of them. The reviewer's severity
 labels are advice; the gate is yours. Its "Declined to judge" list is
@@ -365,7 +367,7 @@ line under "Deferred minors". Both lists are exhaustive. Your final
 message is the only place the decisions you took on your human partner's
 behalf — and the findings you chose not to act on — reach them.
 
-When the final review is clean and its fixes are committed, delete this
+When the final review is clean — meaning complete coverage with no unresolved findings, not merely a partial clean report — and its fixes are committed, delete this
 plan's workspace directory after verifying it is the exact directory
 printed by `sdd-workspace` for this plan — the git history is the record
 now. Sibling directories belong to other plans; leave them alone.
