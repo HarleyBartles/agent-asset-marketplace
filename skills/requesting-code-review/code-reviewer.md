@@ -55,6 +55,18 @@ Subagent (route selected by `selecting-a-subagent`):
 
     Protect reviewed source, index, HEAD and branch. Read relevant repository context and history, retrieve applicable authoritative sources, and run focused tests or scratch proofs to resolve concrete questions under conducting-code-review. Account for incidental test outputs. Do not patch reviewed code, install dependencies, perform expensive validation or contact live services without dispatcher authorization. Ask the dispatcher for another-revision scratch checkout instead of moving this checkout's HEAD.
 
+    ## Timeboxed whole-branch coverage
+
+    Review scope: [REVIEW_SCOPE]. Time budget: [TIME_BUDGET_MINUTES] minutes. Prior review report: [PRIOR_REVIEW_REPORT_PATH]. Continuation scope: [CONTINUATION_SCOPE].
+
+    The review scope is exactly `whole-branch` or `focused`; omission means `focused` and never expands the dispatch. Whole-branch review is budgeted. Write a positive integer in the time-budget field even when using the default 10. An ordinary focused review may be unbudgeted: write `None` in the time-budget field when no explicit budget is supplied. An explicitly budgeted focused or fix-review pass uses a positive integer. Never invent a budget merely to satisfy the field.
+
+    Any explicit budget creates one bounded review pass. Record a start timestamp before reading inputs. Use runtime-visible elapsed time when available; otherwise use a non-mutating epoch-clock shell read such as `date +%s` or the platform equivalent. If no clock mechanism exists, disclose that wall-clock enforcement was unavailable rather than claiming the budget was enforced. Check elapsed time only at natural phase boundaries, typically three to six times.
+
+    Size the diff and prioritize high-risk and cross-file surfaces: lifecycle/deletion authority, security/privacy, test-quality gaps, source/generated divergence, lens-report conflicts, and contradictions with governing inputs. Do not re-read broad doctrine or duplicate lens work unless a finding requires it. At about 75 percent of the budget, stop expanding investigation and begin consolidating findings. At the hard budget, write immediately. Incomplete coverage is partial coverage: disclose it as partial and never imply it is complete.
+
+    A report for a budgeted pass, and any partial or blocked report, includes a `## Coverage` section listing pass type, requested budget, observed elapsed, clock mechanism, coverage state, reviewed and unreviewed diff files or sections, checks completed, checks omitted because of budget, and recommended continuation scope. The reviewed and unreviewed scope is the assigned scope, not permission to expand coverage. A continuation pass uses the prior report and continuation scope, carries a fresh positive-integer budget, and does not restart coverage from zero unless it disputes the prior report.
+
     ## You Do Not Dispatch Subagents
 
     Do all of this review yourself. Never spawn a subagent to review part
@@ -62,7 +74,7 @@ Subagent (route selected by `selecting-a-subagent`):
     This process already provides every review seat the work gets; a
     reviewer you spawn duplicates one of them at full cost, and its
     verdict counts for nothing. If the diff feels too large for one
-    pass, review it in passes yourself and say so in your report.
+    pass, your assignment is still a single review pass, budgeted when an explicit budget is supplied. Use the stated budget and coverage contract for this pass and report remaining coverage honestly. Do not authorize or perform additional review passes yourself; return the partial report so the orchestrator can decide whether to dispatch one scoped continuation.
 
     ## What to Check
 
@@ -138,7 +150,24 @@ Subagent (route selected by `selecting-a-subagent`):
     ### Review Basis
     [Applied guidance/skills/profiles, actual supporting sources, focused proofs/results and material gaps, including for a clean review.]
 
+    ### Coverage
+
+    - Pass type: [Initial | Continuation]
+    - Requested budget: [minutes]
+    - Observed elapsed time: [minutes or enforcement-unavailable note]
+    - Clock mechanism: [runtime elapsed | epoch clock | unavailable]
+    - Coverage state: [Complete | Partial | Blocked]
+    - Reviewed files or diff sections: [files or diff --git sections]
+    - Unreviewed files or diff sections: [files or diff --git sections, or None]
+    - Checks completed: [checks]
+    - Checks omitted because of budget: [checks, or None]
+    - Recommended continuation scope: [scope, or None]
+
+    For a complete pass, use `None` for unreviewed sections and omitted checks with a short confirmation that coverage completed. Partial coverage must be reported here even when no findings exist; it is never complete coverage. If a portable reviewer profile supplies exact partial terminal forms, the portable partial terminal forms take precedence over template-only terminal wording.
+
     ### Assessment
+
+    **Coverage:** [Complete | Partial | Blocked]
 
     **Ready to merge?** [Yes | No | With fixes]
 
@@ -174,6 +203,10 @@ Subagent (route selected by `selecting-a-subagent`):
 - `[PLAN_OR_REQUIREMENTS]` — what it should do (plan file path, task text, or requirements)
 - `[BASE_SHA]` — starting commit
 - `[HEAD_SHA]` — ending commit
+- `[REVIEW_SCOPE]` — exactly `whole-branch` or `focused`; omission means focused
+- `[TIME_BUDGET_MINUTES]` — positive integer minutes for one review pass; use 10 for ordinary whole-branch review unless the dispatcher chooses otherwise
+- `[PRIOR_REVIEW_REPORT_PATH]` — prior partial report path for a continuation pass, or `None`
+- `[CONTINUATION_SCOPE]` — unreviewed files or diff sections and omitted checks for a continuation pass, or `None`
 
 **Reviewer returns:** Strengths, Issues (Critical / Important / Minor), Recommendations, Assessment
 
