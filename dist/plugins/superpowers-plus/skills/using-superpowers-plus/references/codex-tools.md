@@ -1,11 +1,11 @@
-## Subagent dispatch requires multi-agent support
+## Subagent dispatch in current Codex
 
-Which tools you get depends on the multi-agent version your model preset selects (current presets run V2; older ones run V1). Trust your actual tool list over any table — including this one — when they disagree.
+The verified current child-dispatch surface is `collaboration.spawn_agent` with `fork_turns`. Trust your actual tool list and `functions.list_agent_models` over any table, including this one, when they disagree.
 
-- **Spawning:** give children a clean context with `spawn_agent {fork_turns: "none"}`; the default `"all"` copies your entire transcript into the child. On Codex 0.145+, role files under `~/.codex/agents/` attach to isolated forks via `agent_type`. Full-history forks (`fork_turns: "all"`) reject `model`, `reasoning_effort`, and `agent_type` overrides; use `fork_turns: "none"` for clean SDD children.
-- **Fix rounds:** resume the implementer with `followup_task` — it delivers your message, triggers a turn, and transparently reloads a child the harness evicted. Never dispatch a fresh implementer on the theory that a spawned agent cannot be messaged again; on V2 it always can.
-- **Lifecycle:** V2 has no `close_agent`. Finished children are evicted automatically when slots are needed; leaving them unclosed costs nothing. Only V1 sessions have `close_agent` — there, close reviewers when their review returns, and close each implementer after its task's review passes.
-- **Model names:** never copy a model name from a skill, table, or old session into `spawn_agent` without checking it against your current spawn allowlist — V2 accepts only V2-capable presets and hard-errors on the rest.
+- **Spawning:** give children a clean context with `spawn_agent {fork_turns: "none"}` when a self-contained brief or an authorized override is needed. The default `"all"` copies the parent transcript into the child and inherits the parent model and reasoning. `fork_turns` accepts only `"all"` and `"none"`; do not use a positive turn count. Full-history forks reject `model` and `reasoning_effort` overrides. The schema has no `profile`, `agent_type`, or service-tier field; reviewer and implementer names are semantic roles rather than native tool parameters.
+- **Fix rounds:** resume the implementer with `followup_task` - it assigns follow-up work and starts a turn if the child is idle; a running child receives the task at a message boundary. Never dispatch a fresh implementer on the theory that a spawned agent cannot be messaged again.
+- **Lifecycle:** the verified current tool list has no `close_agent`. Do not call legacy lifecycle tools; use `list_agents`, `wait_agent`, `interrupt_agent`, `send_message`, and `followup_task` according to their live schemas.
+- **Model names:** never copy a model name from a skill, table, or old session into `spawn_agent` without checking it against `functions.list_agent_models`. Astra is not used for subagents under the current cost policy even when exposed.
 
 ## Waiting on children
 
@@ -17,13 +17,13 @@ Which tools you get depends on the multi-agent version your model preset selects
 
 ## Model routing on spawns
 
-Every `spawn_agent` you issue — including when you are yourself a spawned child running a fan-out — sets `model` AND `reasoning_effort` explicitly, per the Model Selection rules of the skill you are executing. Setting `model` alone is a trap: the child's effort silently resets to that model's default, not to yours.
+Inherit the parent model and reasoning by default. Set `model` or `reasoning_effort` only when the user, applicable repository instructions, or applicable skill instructions explicitly authorize an override. When a model override is authorized, set `model` and `reasoning_effort` explicitly together: setting `model` alone resets the child's effort to that model's default rather than preserving the parent's effort.
 
-Ask your human partner to add a machine-level backstop to `~/.codex/config.toml` so any spawn that slips through still routes to a deliberate tier instead of silently inheriting the session's most expensive model:
+If your Codex installation supports machine-level subagent defaults and you want that machine policy, ask your human partner to configure `~/.codex/config.toml` explicitly. This is optional local policy, not a substitute for checking `functions.list_agent_models` or for honoring override authority:
 
 ```toml
 [agents]
-default_subagent_model = "<a mid-tier model from your spawn allowlist>"
+default_subagent_model = "<a current Luna, Terra, or Sol model from the live inventory>"
 default_subagent_reasoning_effort = "medium"
 ```
 

@@ -17,10 +17,9 @@ from typing import Any, Callable
 
 
 MODEL_MATRIX = {
-    "luna": "gpt-5.6-luna",
-    "terra": "gpt-5.6-terra",
-    "sol": "gpt-5.6-sol",
-    "astra": "gpt-6-astra",
+    "luna": "gpt-6-luna",
+    "terra": "gpt-6.1-terra",
+    "sol": "gpt-6.2-sol",
 }
 ALLOWED_SANDBOXES = {"read-only", "workspace-write"}
 REQUIRED_CAPABILITIES = {
@@ -703,7 +702,14 @@ def main() -> int:
     parser.add_argument("--family", choices=sorted(MODEL_MATRIX))
     parser.add_argument("--scenario")
     args = parser.parse_args()
-    if args.check and not any((args.campaign, args.output_root, args.head)):
+    if args.check and args.apply:
+        parser.error("--apply and --check are mutually exclusive")
+    campaign_args = (args.campaign, args.output_root, args.head, args.family, args.scenario)
+    if args.check and any(campaign_args):
+        parser.error("--check is read-only and cannot be combined with campaign execution arguments")
+    if not args.apply:
+        if any(campaign_args):
+            parser.error("campaign execution requires --apply")
         print("OK pressure campaign runner: CLI contract available")
         return 0
     missing = [
