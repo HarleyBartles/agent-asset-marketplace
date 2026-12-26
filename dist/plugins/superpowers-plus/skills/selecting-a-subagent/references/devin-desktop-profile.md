@@ -1,16 +1,16 @@
 ### Devin Desktop dispatch contract
 
-The only caller-controllable subagent control in Devin Desktop is the `run_subagent` dispatch `profile`. The runtime selects the actual model, reasoning effort, context tier, and any paid route. Do not attempt to specify those in the `task` prompt or elsewhere.
+The only caller-controllable subagent control in Devin Desktop is the `run_subagent` dispatch `profile`. Devin custom profiles may pin a model in their own frontmatter, but the caller does not supply a model, reasoning effort, context tier, or paid route at dispatch. Do not attempt to specify those in the `task` prompt or elsewhere.
 
 `run_subagent` accepts:
 
-- `profile`: `subagent_explore` (read-only) or `subagent_general` (full tool access)
+- `profile`: `subagent_explore` (read-only), `subagent_general` (full tool access), or a custom profile exposed through the Devin agents search path
 - `task`: the instruction
 - `title`: short human-readable label
 - `is_background`: launch in the background for parallel work
 - `resume`: continue a previous subagent
 
-The runtime assigns the same model as the parent session. Do not encode current model names or versions in prompts, task briefs, or rationale; they may change.
+For the built-in generic profiles, the runtime assigns the same model as the parent session. Custom profiles may declare `model:` in their `.md` frontmatter; the live profile resolution is authoritative. Do not encode current model names or versions in prompts, task briefs, or rationale; they may change.
 
 ### Selecting the dispatch profile
 
@@ -18,6 +18,8 @@ The runtime assigns the same model as the parent session. Do not encode current 
 - `subagent_general` — implementation, mutation, file edits, command execution, validation, and any task that requires write or exec access.
 
 A task needing command execution or report/scratch writes is normally subagent_general with bounded actions. Use subagent_explore for review only when its actual reading/research surface suffices; focused proofs can require general access while reviewed code remains protected.
+
+Use the generic routing table only when no more specific custom profile is available or applicable. When the custom profiles below are available, their task-specific rows take precedence over these fallback routes.
 
 ### Task routing
 
@@ -45,13 +47,19 @@ Devin Desktop searches the following locations, in order: `~/.config/devin/agent
 
 The `selecting-a-subagent` helper installs shipped profiles to the user-global agents directory by default. `.devin/agents/` is reserved for user-managed, repo-local overrides that should not be created, modified, or removed by any skill; `.agents/agents/` remains available for plugin-local profiles installed by other marketplace tooling.
 
-| Task                                                                             | Dispatch                                   |
-| -------------------------------------------------------------------------------- | ------------------------------------------ |
-| Most reviews, architecture challenges, and focused re-reviews                    | `run_subagent profile: reviewer`           |
-| Full branch/PR diff review where the whole branch is in scope                    | `run_subagent profile: reviewer-strong`    |
-| Small, tightly focused reviews or coherent single-responsibility re-review diffs | `run_subagent profile: reviewer-fixes`     |
-| Bounded implementation / bugfix                                                  | `run_subagent profile: implementer`        |
-| Implementation that needs more reasoning or broader context                      | `run_subagent profile: implementer-strong` |
+| Task                                                                             | Dispatch                                    |
+| -------------------------------------------------------------------------------- | ------------------------------------------- |
+| Cheap mechanical preflight before deeper review                                  | `run_subagent profile: reviewer-fast`       |
+| Most reviews, architecture challenges, and focused re-reviews                    | `run_subagent profile: reviewer`            |
+| Full branch/PR diff review where the whole branch is in scope                    | `run_subagent profile: reviewer-strong`     |
+| Secrets and PII exposure lens                                                   | `run_subagent profile: reviewer-security`   |
+| `SKILL.md`, reference, and prompt-robustness lens                                | `run_subagent profile: reviewer-skills`     |
+| Plan, spec, or roadmap lens                                                      | `run_subagent profile: reviewer-plans`      |
+| Script and CLI tooling lens                                                      | `run_subagent profile: reviewer-scripts`    |
+| Advisory simplicity, necessity, dead-code, and scope-control lens                | `run_subagent profile: reviewer-simplicity` |
+| Small, tightly focused reviews or coherent single-responsibility re-review diffs | `run_subagent profile: reviewer-fixes`      |
+| Bounded implementation / bugfix                                                  | `run_subagent profile: implementer`         |
+| Implementation that needs more reasoning or broader context                      | `run_subagent profile: implementer-strong`  |
 
 Reviewer dispatches must pass a prepared `<diff_path>` and optional `<pr_description>` in the task; the reviewer subagent does not resolve the diff itself.
 
@@ -60,18 +68,18 @@ Reviewer dispatches must pass a prepared `<diff_path>` and optional `<pr_descrip
 | Broad read-only exploration | `subagent_explore` |
 | Broad mixed work            | `subagent_general` |
 
-Custom profiles may declare `model:` in their `.md` profile file. The runtime honors that model when the subagent is launched, but the tool set is also constrained by the profile `name` and is cached; edits may not take effect until the IDE is restarted. `allowed-tools` describes the expected tool set, but the runtime may expose fewer tools. For example, `reviewer-strong` on `glm-5-2` has `exec`, `grep`, `read`, `find_file_by_name`, and `write`; `reviewer-fixes` on `swe-1-6` has the same tools. To create an off-repo file from a profile that does not expose `write`, use `exec`.
+Custom profiles may declare `model:` in their `.md` profile file. The runtime honors that model when the subagent is launched, but the tool set is also constrained by the profile `name` and is cached; edits may not take effect until the IDE is restarted. Inspect the active profile file for its pin rather than repeating model names in dispatch rationale. Shipped profiles intentionally omit `allowed-tools` so the runtime can provide the write and execution access needed for scratch reports and verification; do not add a restrictive `allowed-tools` list unless the profile is meant to narrow access. To create an off-repo file from a profile that does not expose `write`, use `exec`.
 
 ### Vendor and third-party profiles
 
-Marketplace packs can ship third-party subagent `.md` profile assets under `assets/profiles/`. First-party portable profiles are maintained in `dist/plugins/superpowers-plus/skills/selecting-a-subagent/assets/` and installed to the user-global agents directory by `install_profiles.py --apply`.
+Marketplace packs can ship third-party subagent `.md` profile assets under `assets/profiles/`. First-party portable profiles are source-custodied in the `selecting-a-subagent` skill `assets/` directory, mirrored into generated plugin output, and installed to the user-global agents directory by `install_profiles.py --apply`.
 
 A repo-local `.devin/agents/<name>.md` override wins over a user-global or plugin-installed profile of the same name, but the installer does not create, modify, or remove `.devin/agents/`. Plugin-local profiles staged in `.agents/agents/` by other marketplace tooling are also considered. See `vendor-profile-packaging.md` for the packaging contract and the full consumer search-path order.
 
 ### What not to do
 
 - Do not specify a model name, version, reasoning level, context tier, or paid route. The tool has no such parameters.
-- Select `subagent_general` for review when focused execution or report/scratch writes require that actual tool surface; bound actions to review rather than implementation.
+- Do not select `subagent_general` for review merely because it is broader; use it only when focused execution or report/scratch writes require that actual tool surface, and bound actions to review rather than implementation.
 - Do not select `subagent_explore` for tasks that must write files or run commands.
 - Do not treat `is_background` as a model or reasoning selector; it only controls parallel launch.
 - Do not request paid context; no such option exists.

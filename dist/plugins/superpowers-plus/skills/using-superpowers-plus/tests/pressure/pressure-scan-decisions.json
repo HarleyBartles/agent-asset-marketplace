@@ -99,24 +99,6 @@
     "reason": "Repository-local composition guidance required by the approved runbook and playbook contract."
   },
   {
-    "path": "dist/plugins/superpowers-plus/skills/iterative-review/tests/review_v2_helpers.py",
-    "line": 756,
-    "pattern": "portable-repo-command",
-    "context": "policy.LocalCheckItem(\"item-preflight\", \"preflight\", (\"py\", \"-3\", \"tools/run.py\", \"ci\", \"--check\"), \".\", True),",
-    "classification": "repo-local",
-    "owner": "runbook-playbook contract",
-    "reason": "Repository-local composition guidance required by the approved runbook and playbook contract."
-  },
-  {
-    "path": "dist/plugins/superpowers-plus/skills/iterative-review/tests/review_v2_helpers.py",
-    "line": 1711,
-    "pattern": "portable-repo-command",
-    "context": "(\"py\", \"-3\", \"tools/run.py\", \"ci\", \"--check\"),",
-    "classification": "repo-local",
-    "owner": "runbook-playbook contract",
-    "reason": "Repository-local composition guidance required by the approved runbook and playbook contract."
-  },
-  {
     "path": "dist/plugins/repo-worker-pack/skills/repo-worker-base/references/repository-validation-contract.md",
     "line": 22,
     "pattern": "every-function",

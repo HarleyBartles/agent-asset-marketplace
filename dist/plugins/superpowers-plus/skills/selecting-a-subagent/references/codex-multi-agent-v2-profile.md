@@ -16,7 +16,7 @@ Check supported reasoning values and capacity in the live schema rather than tre
 - `gpt-6-sol` at the lowest adequate effort: normal implementation, planning, and review, with proportionate reasoning for consequential or complex work.
 - `gpt-6-astra` is exceptional, for a clearly described highly complex integration problem that Sol cannot adequately handle. Astra reasoning must never exceed `low`.
 
-Review difficulty, branch size, the word “strong”, or a desire for extra confidence does not justify Astra. A failed Sol attempt does not automatically justify Astra; identify the capability need the failure demonstrates before considering it. Do not use Astra merely because it is exposed.
+Review difficulty, branch size, the word "strong", or a desire for extra confidence does not justify Astra. A failed Sol attempt does not automatically justify Astra; identify the capability need the failure demonstrates before considering it. Do not use Astra merely because it is exposed.
 
 Choose full history only when the inherited parent model and reasoning are adequate. When the task needs another model or a reasoning override, send a bounded brief with `fork_turns: "none"` or a positive count; do not silently inherit the parent route.
 
@@ -28,11 +28,17 @@ These are semantic roles in Codex. The `.md` custom profiles are installed for D
 
 | Shared role          | Normal Codex V2 route                                |
 | -------------------- | ---------------------------------------------------- |
-| `reviewer`           | `gpt-6-sol` at medium or the lowest adequate effort  |
-| `reviewer-strong`    | `gpt-6-sol` at high or the lowest adequate effort    |
-| `reviewer-fixes`     | `gpt-6-luna` at medium or the lowest adequate effort |
-| `implementer`        | `gpt-6-sol` at medium or the lowest adequate effort  |
-| `implementer-strong` | `gpt-6-sol` at high or the lowest adequate effort    |
+| `reviewer-fast`      | `gpt-6-luna` at `low` or the lowest adequate effort    |
+| `reviewer`           | `gpt-6-sol` at `medium` or the lowest adequate effort  |
+| `reviewer-strong`    | `gpt-6-sol` at `high` or the lowest adequate effort    |
+| `reviewer-security`  | `gpt-6-sol` at `high` or the lowest adequate effort    |
+| `reviewer-skills`    | `gpt-6-sol` at `medium` or the lowest adequate effort  |
+| `reviewer-plans`     | `gpt-6-sol` at `medium` or the lowest adequate effort  |
+| `reviewer-scripts`   | `gpt-6-sol` at `medium` or the lowest adequate effort  |
+| `reviewer-simplicity` | `gpt-6-sol` at `medium` or the lowest adequate effort  |
+| `reviewer-fixes`     | `gpt-6-luna` at `medium` or the lowest adequate effort |
+| `implementer`        | `gpt-6-sol` at `medium` or the lowest adequate effort  |
+| `implementer-strong` | `gpt-6-sol` at `high` or the lowest adequate effort    |
 
 No role name alone authorizes Astra. If the live runtime no longer exposes these routes, select the least escalated adequate route it does expose and record the deviation.
 

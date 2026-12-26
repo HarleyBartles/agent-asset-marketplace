@@ -18,7 +18,7 @@ Omitting `model` or `reasoning_effort` inherits the parent value. Do not infer t
 
 Use `fork_context: true` when the child needs current-thread history. Use `fork_context: false` or omit it for a fresh-context brief. V1 exposes no documented model/fork incompatibility; do not claim whether backend enforcement is hard or advisory without dispatch evidence.
 
-The current schema may expose a priority service tier, but it does not expose pricing, entitlement, or numeric concurrency. A desired absent route is “not exposed by this dispatch surface,” not proof that it is unavailable in the backend.
+The current schema may expose a priority service tier, but it does not expose pricing, entitlement, or numeric concurrency. A desired absent route is "not exposed by this dispatch surface," not proof that it is unavailable in the backend.
 
 ## Route policy
 
@@ -36,13 +36,19 @@ Fresh context is not model-family diversity. Name the review property honestly: 
 
 These are the Codex MultiAgentV1 equivalents of the Devin Desktop custom profiles. Use them when a sibling skill says "use `selecting-a-subagent`" for a role.
 
-| Shared role          | Codex V1 route                 |
-| -------------------- | ------------------------------ |
-| `reviewer`           | `gpt-5.6-terra` at `high`      |
-| `reviewer-strong`    | `gpt-5.6-sol` at `high`        |
-| `reviewer-fixes`     | `gpt-5.4` at `low` or `medium` |
-| `implementer`        | `gpt-5.4` at `medium`          |
-| `implementer-strong` | `gpt-5.6-terra` at `high`      |
+| Shared role          | Codex V1 route                       |
+| -------------------- | ------------------------------------ |
+| `reviewer-fast`      | `gpt-5.4` at `low`                   |
+| `reviewer`           | `gpt-5.6-terra` at `high`            |
+| `reviewer-strong`    | `gpt-5.6-sol` at `high`              |
+| `reviewer-security`  | `gpt-5.6-sol` at `high`              |
+| `reviewer-skills`    | `gpt-5.6-terra` at `high`            |
+| `reviewer-plans`     | `gpt-5.6-terra` at `high`            |
+| `reviewer-scripts`   | `gpt-5.6-terra` at `high`            |
+| `reviewer-simplicity` | `gpt-5.6-terra` at `high`            |
+| `reviewer-fixes`     | `gpt-5.4` at `low` or `medium`       |
+| `implementer`        | `gpt-5.4` at `medium`                |
+| `implementer-strong` | `gpt-5.6-terra` at `high`            |
 
 ## Vendor and third-party profiles
 

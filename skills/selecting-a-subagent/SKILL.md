@@ -13,7 +13,7 @@ metadata:
     - creating or selecting a named subagent configuration.
     - recommending a child model, reasoning level, or context mode.
     - retrying failed work by changing model, reasoning, or context.
-    - choosing a custom subagent profile such as `reviewer`, `reviewer-fixes`, `reviewer-strong`, `reviewer-security`, `reviewer-skills`, `reviewer-plans`, `reviewer-scripts`, `implementer`, or `implementer-strong`.
+    - choosing a custom subagent profile such as `reviewer-fast`, `reviewer`, `reviewer-fixes`, `reviewer-strong`, `reviewer-security`, `reviewer-skills`, `reviewer-plans`, `reviewer-scripts`, `reviewer-simplicity`, `implementer`, or `implementer-strong`.
     - selecting an implementation, code-review, architecture-review, or adjudication agent.
   do_not_use_when:
     - to switch the current parent session when the runtime cannot change models mid-session.
@@ -79,15 +79,20 @@ Do not install repo-local `<lens>.md` profiles from the pack. The consumer repo 
 
 ## Common custom subagent profile dispatch
 
-| Task                                                                    | Profile             |
-| ----------------------------------------------------------------------- | ------------------- |
-| Most review tasks, focused re-reviews, and architecture challenges      | `reviewer`          |
-| Full branch/PR diff review where the whole branch is in scope           | `reviewer-strong`   |
-| Security and PII lens in a full-branch/PR diff                          | `reviewer-security` |
-| `SKILL.md`/reference/prompt-robustness lens                             | `reviewer-skills`   |
-| Plans, specs, or roadmap changes at the repository's declared locations | `reviewer-plans`    |
-
-| Script safety, CLI compliance, shebangs, or `--check`/`--apply` classification | `reviewer-scripts` | | Small, tightly focused reviews or coherent single-responsibility re-review diffs | `reviewer-fixes` | | Repo-specific lens for surfaces not covered by the portable set | `.agents/agents/reviewer-<lens>.md` (see below) | | Bounded implementation / bugfix | `implementer` | | Implementation that needs more reasoning or broader context | `implementer-strong` |
+| Task                                                                             | Profile             |
+| -------------------------------------------------------------------------------- | ------------------- |
+| Cheap mechanical preflight before deeper review                                  | `reviewer-fast`     |
+| Most review tasks, focused re-reviews, and architecture challenges               | `reviewer`          |
+| Full branch/PR diff review where the whole branch is in scope                    | `reviewer-strong`   |
+| Secrets and PII exposure lens in a full-branch/PR diff                                   | `reviewer-security` |
+| `SKILL.md`/reference/prompt-robustness lens                                      | `reviewer-skills`   |
+| Plans, specs, or roadmap changes at the repository's declared locations          | `reviewer-plans`    |
+| Script safety, CLI compliance, shebangs, or `--check`/`--apply` classification   | `reviewer-scripts`  |
+| Advisory simplicity, necessity, dead-code, and scope-control lens                | `reviewer-simplicity` |
+| Small, tightly focused reviews or coherent single-responsibility re-review diffs | `reviewer-fixes`    |
+| Repo-specific lens for surfaces not covered by the portable set                  | `.agents/agents/reviewer-<lens>.md` (see below) |
+| Bounded implementation / bugfix                                                  | `implementer`       |
+| Implementation that needs more reasoning or broader context                      | `implementer-strong` |
 
 The dispatcher supplies the prepared `<diff_path>` and scope/context, actual conducting-code-review skill entrypoint, usable resource/catalog entrypoints, reviewed checkout/revision, known capability limits, owned proof scratch and report destination. Supply a catalog if a fresh child does not receive one. A globally installed Devin profile cannot resolve a skill through an assumed relative path. The reviewer does not recreate missing packages; unavailable research or execution yields a truthful best-available review and explicit gaps. Use the [shared policy](references/shared-policy.md) for capability recovery.
 
@@ -103,7 +108,9 @@ When selecting one or more lenses for a PR or a branch diff, read the relevant p
 
 1. Establish the requested review role and scope. A supplied domain artifact can warrant its lens when that artifact is being reviewed or governs the change, such as `<plan_path>` for plan compliance. Merely supplying `<diff_path>`, `<pr_description>`, resource entrypoints or report paths does not select any specialist.
 2. Use changed-file globs and subject keywords to discover candidate lenses, then verify relevance against the changed behavior and each lens's remit. A broad glob or incidental word alone does not justify an unrelated specialist seat. Honor an explicit human or repository requirement for a lens.
-3. Assess relevant trust boundaries even without keyword matches; use reviewer-security for applicable authentication/authorization, untrusted input/output, process/filesystem, serialization, dependency or privacy changes. If no specialist applies, select the adequate whole-branch route.
+3. Assess relevant trust boundaries even without keyword matches. Use reviewer-security for committed secrets, credentials, real identifiers, or privacy/PII exposure. Treat behavioral authentication/authorization, untrusted input/output, process/filesystem, serialization, and dependency risks as part of the adequate general or whole-branch review route rather than the secrets/PII lens. If no specialist applies, select the adequate whole-branch route.
+
+`reviewer-simplicity` is advisory and intentionally broad-globbed. Do not dispatch it for every diff merely because `**/*` matches; use it when necessity, dead code, excessive abstraction, or scope control is a meaningful review question, or when a human or repository policy explicitly requests it.
 
 Prefer the least escalated lens that covers the diff. For broad, multi-surface branches, include all matching lenses rather than a single generalist.
 
@@ -117,7 +124,7 @@ When the owning review workflow authorizes lens dispatch, discover applicable re
 
 ## Vendor and third-party profiles
 
-This skill ships first-party portable subagent `.md` profiles under `dist/plugins/superpowers-plus/skills/selecting-a-subagent/assets/`. Run `py -3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply` to copy them to the Devin Desktop user-global agents directory (`~/.config/devin/agents/` or `%APPDATA%\devin\agents\` on Windows). Use `--target <dir>` to install elsewhere; the default target is the canonical surface for shared, portable profiles.
+This skill source-custodies first-party portable subagent `.md` profiles under `assets/`; generated plugin output mirrors them. Run `py -3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply` to copy the runtime copies to the Devin Desktop user-global agents directory (`~/.config/devin/agents/` or `%APPDATA%\devin\agents\` on Windows). Use `--target <dir>` to install elsewhere; the default target is the canonical surface for shared, portable profiles.
 
 When choosing a profile, apply the Devin Desktop agents search path; later directories in this list override earlier ones:
 

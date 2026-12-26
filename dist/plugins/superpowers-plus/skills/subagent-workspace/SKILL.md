@@ -1,7 +1,7 @@
 ---
 name: subagent-workspace
 description: Use when resolving the off-repo scratch workspace for subagent tasks and placing short-lived subagent inputs and outputs.
-license: MIT.
+license: MIT
 metadata:
   source-id: subagent-workspace
   source-path: skills/subagent-workspace/SKILL.md
@@ -57,7 +57,7 @@ For branch or PR review:
 
 1. Run `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/workspace.py --apply` with no plan file and capture the workspace path.
 2. Run `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/review_package.py --apply - <base> <head> <output-path>` to produce the UTF-8 diff package.
-3. Write `pr.json` and `review-log.md` under the same resolved review workspace. Existing legacy scratch directory names such as `iterative-review-<pr_number>` need not be renamed; they do not require that skill to be installed.
+3. Write `pr.json` and `review-log.md` under the same resolved review workspace.
 
 ## Rules
 
