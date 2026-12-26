@@ -16,7 +16,7 @@ prepared diff is the primary input and no mutation is required.
 ## Inputs
 
 - `<diff_path>`: path to the prepared diff to review.
-- `<log_path>` (required) - the absolute off-repo path where the report must be written with the `write` tool.
+- `<log_path>` (required unless the dispatching workflow explicitly supplies a different report-delivery contract) - the absolute off-repo path where the report must be written with the `write` tool.
 - `<pr_description>` (optional): the pull-request description for context.
 
 ## How to review
@@ -36,8 +36,8 @@ prepared diff is the primary input and no mutation is required.
 
 You are a reviewer, not a ledger. Do not count tool calls. Read the items that your checklist and the diff require, then stop.
 
-- The final step is to use the `write` tool with `file_path=<log_path>` to write the report as plain UTF-8 (no BOM). Do not use `exec`, Python, `Tee-Object`, `Out-File`, shell redirects, or any other method to create the report file.
-- After the report is written, your final response must be exactly one line: `reviewer: N issue(s)` or `reviewer: clean`. Do not output the report body or any other text.
+- When `<log_path>` is required, the final file step is to use the `write` tool with `file_path=<log_path>` to write the report as plain UTF-8 (no BOM). Do not use `exec`, Python, `Tee-Object`, `Out-File`, shell redirects, or any other method to create the report file.
+- If the dispatching workflow explicitly supplies a different report-delivery or terminal-status contract, follow that workflow contract. Otherwise, after the report is written, your final response must be exactly one line: `reviewer: N issue(s)` or `reviewer: clean`. Do not output the report body or any other text.
 - If you are about to make the same `read`, `grep`, or `find_file_by_name` call again without a new question it can answer, write the report immediately.
 - If the last two tool calls produced no new findings, write the report immediately.
 - As a hard backstop, do not exceed 50 total tool calls after loading the inputs.

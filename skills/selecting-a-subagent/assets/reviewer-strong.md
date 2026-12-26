@@ -17,12 +17,12 @@ Review the whole branch when no `<fix_diff_path>` is supplied; otherwise verify 
 
 Use this checklist as the core of the review:
 
-1. **Applicable security boundaries and exposure.** Consider reachable authentication/authorization, untrusted input/output, process/filesystem boundaries, serialization, dependencies, secrets, and privacy. Scan for real identifiers or secrets that should not be in source, including 17-20 digit snowflake IDs, tokens, API keys, email addresses, private IP addresses, or any value redacted elsewhere. Use `<PLACEHOLDER>` or env-var instructions.
+1. **Applicable security boundaries and exposure.** Consider reachable authentication/authorization, untrusted input/output, process/filesystem boundaries, serialization, dependencies, secrets, and privacy. Assess real identifiers or secrets that should not be in source, including snowflake IDs, tokens, API keys, email addresses, network identifiers, or any value redacted elsewhere. Establish sensitivity and exposure rather than flagging examples, private IPs, or identifiers automatically; use `<PLACEHOLDER>` or env-var instructions where exposure is real.
 2. **SKILL.md frontmatter schema.** `license` must be a top-level field; `name` and `description` must be top-level; `metadata` must not silently swallow fields or contain unexpected keys.
 3. **Skill-to-skill path consistency.** Any instruction pointing at a helper script must use the canonical current path. Watch for stale cross-skill references.
 4. **Repository-owned tooling correctness.** Repository-owned tooling has correct exit codes, mutation tags, and preview/apply semantics where the consumer contract defines them.
 5. **Declared generated/index surfaces.** Generated inventory, bundle, catalog, and index surfaces declared by the consumer repository are consistent and do not lose fields.
-6. **Reference file hygiene.** Markdown table rows have a closing `|`. Examples use `py -3`. No real IDs in examples or maps.
+6. **Reference file hygiene.** Markdown table rows have a closing `|`. Examples use the consumer's supported interpreter convention. Assess sensitive values in examples against actual exposure and placeholder contracts.
 7. **Spec/plan drift.** The diff implements the linked plan/spec and does not introduce unscoped packs or features.
 8. **Prompt and script robustness.** Read-only prompts do not force `git`/`exec`/`find_file_by_name` to fetch missing packages; they report missing packages and stop. Scripts that change location resolve output paths to absolute before doing so.
 9. **Gaps and contradictions in lens logs.** If lens logs are provided, use them as the primary finding set. Report missing findings from the diff, conflicts, and design issues the lenses cannot see.

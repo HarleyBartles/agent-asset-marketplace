@@ -25,10 +25,10 @@ Use this section to decide whether `reviewer-skills` should be dispatched for a 
 
 Use this checklist as the core of the diff review:
 
-1. **SKILL.md frontmatter schema** - `license`, `name`, `description` are top-level; `license` is not under `metadata`; `metadata` only contains permitted skill-policy keys: `source-id`, `source-path`, `provenance-name`, `source-category`, `status`, `owner`, `scope`, `use_when`, `do_not_use_when`, `related_skills`.
+1. **SKILL.md frontmatter schema** - `license`, `name`, `description` are top-level; `license` is not under `metadata`; `metadata` only contains permitted skill-policy keys: `source-id`, `source-path`, `provenance-name`, `source-category`, `status`, `owner`, `scope`, `use_when`, `do_not_use_when`, `related_skills`, `use_before`, `use_after`, `use_instead`, `use_with`.
 2. **SKILL.md metadata block** - a missing `metadata:` key is allowed; reject present `metadata: `, `metadata: null`, `metadata: ~`, `metadata: {}`, and any unexpected keys.
 3. **Markdown table hygiene** - every table row containing `|` must end with `|`.
-4. **`py -3` convention** - runnable examples use `py -3 -m <module>`; do not omit the `-3` qualifier.
+4. **Interpreter convention** - runnable examples use the consumer repository's supported interpreter convention; do not impose one runtime-specific interpreter spelling as portable policy.
 5. **Script path safety** - scripts that `Push-Location` or `cd` resolve output paths to absolute before changing directory; PowerShell/Bash writing UTF-8 for `read` do not emit a BOM.
 6. **Prompt robustness** - read-only subagent prompts do not instruct `git`, `exec`, or `find_file_by_name` to recreate missing packages or mutate files.
 7. **Generated skill hygiene** - in consumer repos, no hand-edits to installed `.agents/skills/` files.
@@ -70,9 +70,9 @@ Write the report to `<log_path>` in the off-repo scratch. Begin with a brief `##
 4. Inspect the diff for:
    - Changed `SKILL.md` files:
      - `license`, `name`, and `description` must be top-level keys; `license` must not be nested under `metadata`.
-     - `metadata` block hygiene: a missing `metadata:` key is allowed; reject present `metadata: `, `metadata: null`, `metadata: ~`, and `metadata: {}` values, and any unexpected keys; only the permitted skill-policy keys (`source-id`, `source-path`, `provenance-name`, `source-category`, `status`, `owner`, `scope`, `use_when`, `do_not_use_when`, `related_skills`) are permitted.
+     - `metadata` block hygiene: a missing `metadata:` key is allowed; reject present `metadata: `, `metadata: null`, `metadata: ~`, and `metadata: {}` values, and any unexpected keys; only the permitted skill-policy keys (`source-id`, `source-path`, `provenance-name`, `source-category`, `status`, `owner`, `scope`, `use_when`, `do_not_use_when`, `related_skills`, `use_before`, `use_after`, `use_instead`, `use_with`) are permitted.
    - Malformed markdown table rows (rows containing `|` that do not end with `|`).
-   - Examples that use `python`, `python3`, or `py` to invoke a module without the `py -3` qualifier.
+   - Examples that contradict the consumer repository's supported interpreter convention or impose one runtime-specific interpreter spelling as portable policy.
    - PowerShell/Bash scripts that `Push-Location` or `cd` and then write to a relative path without resolving it first.
    - Read-only subagent prompts that force the subagent to run `git` or `exec` to recreate a missing diff, or to mutate files.
    - Portable `SKILL.md` or `references` that embed consumer-repo specifics such as named repo aliases (`<repo_alias_1>`, `<repo_alias_2>`), Windows drive letters (`Z:/`, `C:/`), user paths, branch names, or PR slugs.

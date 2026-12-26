@@ -31,7 +31,7 @@ Use this checklist as the core of the diff review:
 1. **Discord/Slack/Matrix snowflake IDs** - 17-20 digit numbers, especially next to `guild_id`, `server_id`, `channel_id`, `user_id`, `tenant_id`, or `discord`.
 2. **Credentials and secrets** - `api_key`, `token`, `secret`, `password`, `private_key`, `credential` with a real-looking value.
 3. **Email addresses** in source, examples, or test data.
-4. **Private IP addresses** - `10.x`, `172.16-31.x`, `192.168.x`, `127.x`.
+4. **Network identifiers** - private or loopback addresses such as `10.x`, `172.16-31.x`, `192.168.x`, or `127.x` only when their exposure is sensitive in context; do not treat ordinary examples or documentation as exposure automatically.
 5. **Redaction consistency** - any value redacted in one file but present in another.
 6. **Placeholder acceptability** - prefer `<PLACEHOLDER>` or an env-var instruction over real values.
 
@@ -71,9 +71,9 @@ Write the report to `<log_path>` in the off-repo scratch. Begin with a brief `##
    - 17-20 digit Discord/Slack/Matrix snowflake IDs, especially next to `guild_id`, `server_id`, `channel_id`, `user_id`, `tenant_id`, `discord`.
    - `api_key`, `token`, `secret`, `password`, `private_key`, `credential` with a value.
    - Email addresses.
-   - Private IP addresses (`10.x`, `172.16-31.x`, `192.168.x`, `127.x`).
+   - Private or loopback IP addresses (`10.x`, `172.16-31.x`, `192.168.x`, `127.x`), while distinguishing real exposure from ordinary examples or documentation.
    - Any value that was redacted in one file but appears in another.
-5. For each finding, decide whether it is a real secret/identifier or an acceptable placeholder. If in doubt, report it.
+5. For each finding, decide whether it is a real secret/identifier or sensitive exposure rather than an acceptable placeholder, example, or documentation value. If sensitivity is uncertain but material, report the uncertainty.
 6. Report only security/PII issues. Cite `file:line`, severity, and remediation.
 7. End with `reviewer-security: N issue(s)` or `reviewer-security: clean`.
 

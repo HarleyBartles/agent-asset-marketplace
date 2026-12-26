@@ -22,10 +22,10 @@ fully describe the context in a few lines.
 
 ## Inputs
 
-- `<log_path>` (required) - the absolute off-repo path where the implementation report must be written with the `write` tool.
+- `<log_path>` (required) - the absolute off-repo path where the implementation report must be written with the `write` tool. If the dispatching workflow supplies a workflow-owned report path under another label, treat that path as `<log_path>`.
 - The task scope, relevant file paths, validation commands, and any plan or review context needed to perform the work.
 
-If `<log_path>` is missing, do not start implementation. Respond with exactly `implementer-strong: blocked`.
+If no report path is available, do not start implementation. Respond with exactly `implementer-strong: blocked` unless the dispatching workflow explicitly supplies a different blocked-status contract.
 
 ## What not to do
 
@@ -58,6 +58,6 @@ When test-driven-development is required, end the implementation report with a `
 The final step is mandatory:
 
 1. Use the `write` tool with `file_path=<log_path>` to write the implementation report as plain UTF-8 (no BOM).
-2. Begin the report with `## Inputs`, `## Changes`, and `## Validation` sections. Include commands run and their outcomes. When TDD is required, include the `## TDD Evidence` section described above.
-3. After `write` succeeds, your final response must be exactly one line: `implementer-strong: done` if the requested work and validation completed, or `implementer-strong: blocked` if it could not be completed. Do not output the report body or any other text.
-4. If the report write fails, respond with exactly `implementer-strong: blocked`.
+2. If the dispatching workflow explicitly supplies a report shape, use that shape while preserving the validation and TDD evidence required by this profile. Otherwise begin the report with `## Inputs`, `## Changes`, and `## Validation` sections. Include commands run and their outcomes. When TDD is required, include the `## TDD Evidence` section described above.
+3. After `write` succeeds, follow an explicit workflow-supplied status and final-response contract when one is provided. Otherwise your final response must be exactly one line: `implementer-strong: done` if the requested work and validation completed, or `implementer-strong: blocked` if it could not be completed. Do not output the report body or any other text.
+4. If the report write fails, respond with exactly `implementer-strong: blocked` unless the dispatching workflow explicitly supplies a different failure-status contract.
