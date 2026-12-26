@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
-# Start one Native task: materialize its brief and report the review-range base.
+# Begin one task of an inline plan execution in a single call: extract the
+# task's brief (via subagent-driven-development's task-brief, so both skills
+# share one workspace) and record BASE, the commit the task's review range is
+# cut from. One tool call instead of two, because every call in an inline
+# session is a turn that re-reads the whole context.
+#
+# Usage: task-start [-C DIR] PLAN_FILE TASK_NUMBER
+# Prints:
+#   brief: <path to the task's brief file>
+#   base:  <full SHA of HEAD>
 set -euo pipefail
+
+script_dir=$(cd "$(dirname "$0")" && pwd)
 
 if [ "${1:-}" = "-C" ]; then
   [ -d "${2:-}" ] || { echo "bad -C directory: ${2:-}" >&2; exit 2; }
@@ -8,23 +19,24 @@ if [ "${1:-}" = "-C" ]; then
   shift 2
 fi
 
-if [ "$#" -ne 2 ]; then
-  echo "usage: bash task-start [-C DIR] PLAN_FILE TASK_NUMBER" >&2
+if [ $# -ne 2 ]; then
+  echo "usage: task-start [-C DIR] PLAN_FILE TASK_NUMBER" >&2
   exit 2
 fi
 
 plan=$1
 n=$2
-script_dir=$(cd "$(dirname "$0")" && pwd)
-workspace_scripts=$(cd "$script_dir/../../subagent-workspace/scripts" && pwd)
-python_executable=$(bash "$script_dir/resolve-runtime")
+sdd="$(cd "$script_dir/../../subagent-driven-development/scripts" && pwd)"
 
-repo=$(git rev-parse --show-toplevel)
-git -C "$repo" rev-parse --verify --quiet 'HEAD^{commit}' >/dev/null || { echo "repository has no commit yet: $repo" >&2; exit 2; }
-
-out=$("$python_executable" "$workspace_scripts/task_brief.py" --apply "$plan" "$n")
+# BASE comes from the same repository the brief is written into (sdd-repo
+# also refuses one with no commit yet), not from the bare cwd.
+# Invoke via bash rather than direct exec: some extractors (Python zipfile)
+# strip Unix exec bits when unpacking marketplace packages (#2040, #2642).
+repo=$("${BASH:-bash}" "$sdd/sdd-repo" --with-commit)
+out=$("${BASH:-bash}" "$sdd/task-brief" "$plan" "$n")
 brief=$(printf '%s\n' "$out" | sed -n 's/^wrote \(.*\): [0-9][0-9]* lines$/\1/p')
-[ -n "$brief" ] || { echo "task_brief.py did not report a path: $out" >&2; exit 1; }
+[ -n "$brief" ] || { echo "task-brief did not report a path: $out" >&2; exit 1; }
+base=$(git -C "$repo" rev-parse --verify HEAD)
 
 echo "brief: $brief"
-echo "base: $(git -C "$repo" rev-parse --verify HEAD)"
+echo "base: $base"

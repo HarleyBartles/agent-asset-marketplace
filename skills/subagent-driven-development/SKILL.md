@@ -34,7 +34,7 @@ This marketplace-maintained derivative is based on `obra/superpowers` v7.1.0 com
 
 ## Bundled helper paths
 
-Resolve workspace helpers under the active runtime location of `subagent-workspace`. In examples, `<runtime-skill-path-for-subagent-workspace>` is a placeholder supplied by the runtime, not a consumer `.agents/skills/` path. If a required helper is unavailable, stop and report it.
+Use this skill's upstream-shaped no-extension entrypoints when bash is available. `sdd-repo`, `task-brief`, and `review-package` retain upstream Bash implementations. `sdd-workspace` preserves the upstream CLI while delegating plus-only off-repo custody resolution to the portable Python helper owned by `subagent-workspace`. `<runtime-skill-path-for-subagent-driven-development>` and `<runtime-skill-path-for-subagent-workspace>` are placeholders supplied by the runtime, not consumer `.agents/skills/` paths. If bash is unavailable, workspace, task-brief, and review-package artifacts can be produced through the Python implementations under `subagent-workspace` with `--apply` and the same positional inputs. `sdd-repo`, `task-start`, and `task-done` require bash and have no Python fallback. If a required helper is unavailable, stop and report it.
 
 Execute plan by dispatching a fresh implementer subagent per task, a task review (spec compliance + code quality) after each, and a broad whole-branch review at the end.
 
@@ -141,7 +141,7 @@ sequences — the single most expensive failure observed. Track progress in
 a ledger file, not only in todos.
 
 - Each plan owns a workspace: at skill start, run this skill's
-  `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/workspace.py --apply PLAN_FILE` by its absolute path, from the
+  `bash <runtime-skill-path-for-subagent-driven-development>/scripts/sdd-workspace PLAN_FILE` from the
   working tree you're executing in — it prints the plan's off-repo directory under the canonical scratch root, home to every artifact for THIS plan: ledger, briefs, reports, review packages.
   Another plan's directory is never yours to read or write.
 - Check for this plan's ledger at `<workspace>/progress.md`. If one exists,
@@ -228,7 +228,7 @@ Record BASE (`git rev-parse HEAD`) before dispatching — the review package
 and fix-round diffs need it.
 
 - **Task brief:** before dispatching an implementer, run this skill's
-  `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/task_brief.py --apply PLAN_FILE N` by its absolute path, from the
+  `bash <runtime-skill-path-for-subagent-driven-development>/scripts/task-brief PLAN_FILE N` from the
   working tree you're executing in — it writes the plan header (whose
   Global Constraints bind every task) and the task's full text to a
   uniquely named file and prints the path. Compose the dispatch so the
@@ -268,7 +268,7 @@ Template: [implementer-prompt.md](implementer-prompt.md)
 
 Implementer subagents report one of four statuses. Handle each appropriately:
 
-**DONE:** Generate the review package (`py -3 <runtime-skill-path-for-subagent-workspace>/scripts/review_package.py --apply PLAN_FILE BASE HEAD` by its absolute path, from the working tree you're executing in — it prints the unique file path it wrote; BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task), then dispatch the task reviewer with the printed path.
+**DONE:** Generate the review package (`bash <runtime-skill-path-for-subagent-driven-development>/scripts/review-package PLAN_FILE BASE HEAD` from the working tree you're executing in; it prints the unique file path it wrote. BASE is the commit you recorded before dispatching the implementer, never `HEAD~1`, which silently drops all but the last commit of a multi-commit task), then dispatch the task reviewer with the printed path.
 
 **Any other status** (DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED): read
 [references/handling-reports.md](references/handling-reports.md) and follow
@@ -287,11 +287,10 @@ required. Implementer self-review never replaces the task review; both are
 needed.
 
 - Hand the reviewer its diff as a file: run this skill's
-  `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/review_package.py --apply PLAN_FILE BASE HEAD` by its absolute path, from
+  `bash <runtime-skill-path-for-subagent-driven-development>/scripts/review-package PLAN_FILE BASE HEAD` from
   the working tree you're executing in, and pass the reviewer the file path
-  it prints (or, without bash: `git log`, `git diff --stat`,
-  and `git diff -U10` for the range, redirected to one uniquely named
-  file). The output never enters your own context, and the reviewer sees
+  it prints. If bash is unavailable, use the direct Python fallback described
+  under bundled helper paths. The output never enters your own context, and the reviewer sees
   the commit list, stat summary, and full diff with context in one Read
   call. Use the BASE you recorded before dispatching the implementer —
   never `HEAD~1`, which silently truncates multi-commit tasks. Never

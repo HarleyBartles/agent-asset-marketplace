@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Resolve and ensure the working directory SDD uses for one plan's short-lived
+# artifacts: task briefs, implementer reports, review packages, and the progress
+# ledger. Print the plan directory's absolute path.
+#
+# One directory per plan keeps concurrent plans from reading or overwriting one
+# another's artifacts. This script is the single source of truth for that
+# location, so task-brief, review-package, task-start, and task-done cannot
+# drift to different directories.
+#
+# Superpowers+ intentional divergence: upstream implements this resolution in
+# Bash and places workspaces in the repository's .superpowers/sdd directory.
+# Superpowers+ preserves upstream's command-line contract and -C behavior, but
+# delegates resolution to subagent-workspace's portable Python implementation
+# because plan identity, collision handling, and canonical off-repo scratch
+# custody are plus-only behavior. Git Bash is the supported Windows Bash host.
+#
+# Usage: sdd-workspace [-C DIR] PLAN_FILE
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+if [ "${1:-}" = "-C" ]; then
+  [ -d "${2:-}" ] || { echo "bad -C directory: ${2:-}" >&2; exit 2; }
+  cd "$2"
+  shift 2
+fi
+
+if [ $# -ne 1 ]; then
+  echo "usage: sdd-workspace [-C DIR] PLAN_FILE" >&2
+  exit 2
+fi
+
+workspace_scripts=$(cd "$here/../../subagent-workspace/scripts" && pwd)
+python_executable=$("${BASH:-bash}" "$here/resolve-runtime")
+
+exec "$python_executable" "$workspace_scripts/workspace.py" --apply -- "$@"

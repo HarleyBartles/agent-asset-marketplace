@@ -35,7 +35,7 @@
 
 ## Execution setup
 
-Before Task 1, confirm the Bash used by the execution helpers can operate on this worktree, then run `.agents/skills/executing-plans/scripts/resolve-runtime` from that Bash. Record its absolute output as `<PYTHON>` and use that exact executable in every command below. Resolve the off-repo campaign root with:
+Before Task 1, confirm the Bash used by the execution helpers can operate on this worktree, then run `.agents/skills/subagent-driven-development/scripts/resolve-runtime` from that Bash. Record its absolute output as `<PYTHON>` and use that exact executable in every command below. Resolve the off-repo campaign root with:
 
 ```powershell
 & "<PYTHON>" .agents/skills/subagent-workspace/scripts/workspace.py --apply .agents/plans/2026-09-21-receiving-code-review-deeper-smell.md

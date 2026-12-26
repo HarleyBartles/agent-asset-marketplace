@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Print the Python 3 executable used by Superpowers+ artifact helpers.
+# PYTHON_EXECUTABLE may name a concrete interpreter. Otherwise prefer python3,
+# then python, then the Windows py launcher with -3, as the invoking Bash sees
+# them. Git Bash is the supported Windows Bash host; this script does not try
+# to reconcile a different host.
+#
+# Usage: resolve-runtime
+set -euo pipefail
+
+if [ $# -ne 0 ]; then
+  echo "usage: resolve-runtime" >&2
+  exit 2
+fi
+
+probe_python() {
+  local candidate=$1 executable
+  shift
+  executable=$("$candidate" "$@" -c 'import sys; print(sys.executable); raise SystemExit(0 if sys.version_info.major == 3 else 1)' 2>/dev/null) || return 1
+  [ -n "$executable" ] || return 1
+  printf '%s\n' "$executable"
+}
+
+python_executable=""
+if [ -n "${PYTHON_EXECUTABLE:-}" ]; then
+  python_executable=$(probe_python "$PYTHON_EXECUTABLE" || true)
+  if [ -z "$python_executable" ]; then
+    echo "PYTHON_EXECUTABLE is not a Python 3 interpreter: $PYTHON_EXECUTABLE" >&2
+    exit 1
+  fi
+else
+  for name in python3 python; do
+    candidate=$(command -v "$name" 2>/dev/null || true)
+    [ -n "$candidate" ] || continue
+    python_executable=$(probe_python "$candidate" || true)
+    [ -n "$python_executable" ] && break
+  done
+
+  if [ -z "$python_executable" ]; then
+    candidate=$(command -v py 2>/dev/null || true)
+    if [ -n "$candidate" ]; then
+      python_executable=$(probe_python "$candidate" -3 || true)
+    fi
+  fi
+fi
+
+if [ -z "$python_executable" ]; then
+  echo "Python 3 not found; set PYTHON_EXECUTABLE to a concrete interpreter path" >&2
+  exit 1
+fi
+
+printf '%s\n' "$python_executable"
