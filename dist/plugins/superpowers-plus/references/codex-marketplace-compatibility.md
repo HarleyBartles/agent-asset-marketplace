@@ -13,6 +13,7 @@ This note applies to the active Codex distribution of the first-party Superpower
 - `superpowers-plus` is the first-party plugin bundle for the Superpowers+ workflow skill family.
 - The active plugin includes the first-party Superpowers+ skills, including the `using-superpowers-plus` workflow-selection entrypoint, plus the compositional helper skills (`inspecting-the-environment`, `conducting-code-review`, `requesting-code-review`, `receiving-code-review`, `selecting-a-subagent`, `writing-roadmaps`).
 - `SOURCE.md` records the active `obra/superpowers` v7.1.0 MIT comparison basis and the audited v6.4.1 prior point. The upstream source tree is not vendored here.
+- `references/upstream-divergence.md` records the intentional behavioral divergence from that upstream basis. Keep it current when the upstream pin or Superpowers+ behavior changes.
 - Editable custody lives in the source repository's `skills/<name>/` tree. When a Superpowers+ skill needs to change, edit canonical skill source and rebuild the plugin.
 - The repo-specific adaptation text lives in canonical skill source and remains separate from the upstream comparison basis.
 - Keep provenance and comparison instructions in `SOURCE.md`; do not describe that record as a retained source snapshot.

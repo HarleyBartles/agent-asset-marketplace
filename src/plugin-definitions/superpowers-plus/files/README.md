@@ -9,6 +9,7 @@ It also includes `diagnosing-superpowers`, the v7.1.0 evidence-reporting flow ad
 ### Documentation
 
 - provenance and source mapping in `SOURCE.md` (see `## Upstream Basis` and `## Plugin custody`)
+- intentional upstream divergence inventory in `references/upstream-divergence.md`
 - bundle inventory in `references/bundle-manifest.json`
 
 ## Boundary

@@ -11,6 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[4]
 EXECUTING = ROOT / "skills/executing-plans"
+SDD = ROOT / "skills/subagent-driven-development"
 
 
 def _bash() -> str | None:
@@ -20,53 +21,75 @@ def _bash() -> str | None:
     return shutil.which("bash")
 
 
-def _wsl_path(path: Path) -> str:
-    resolved = path.resolve()
-    drive = resolved.drive.rstrip(":").lower()
-    tail = resolved.as_posix().split(":", 1)[1].lstrip("/")
-    return f"/mnt/{drive}/{tail}"
+def _env() -> dict[str, str]:
+    env = os.environ.copy()
+    env.setdefault("PYTHON_EXECUTABLE", sys.executable)
+    return env
 
 
-def test_upstream_task_helpers_remain_bash_and_resolve_python_workspace_helpers():
+def _git(cwd: Path, *args: str) -> str:
+    result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True)
+    return result.stdout.strip()
+
+
+def _repo_with_plan(tmp_path: Path, task_title: str = "One") -> tuple[Path, Path]:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init")
+    _git(repo, "config", "user.email", "test@example.invalid")
+    _git(repo, "config", "user.name", "Test User")
+    plan = repo / "plan.md"
+    plan.write_text(f"### Task 1: {task_title}\n\nOne bounded task.\n", encoding="utf-8")
+    _git(repo, "add", "plan.md")
+    _git(repo, "commit", "-m", "seed")
+    return repo, plan
+
+
+def _run_executing(script: str, cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    bash = _bash()
+    assert bash is not None
+    return subprocess.run(
+        [bash, (EXECUTING / "scripts" / script).as_posix(), *args],
+        cwd=cwd,
+        env=_env(),
+        capture_output=True,
+        text=True,
+    )
+
+
+def test_upstream_task_helpers_remain_bash_entrypoints_over_python_workspace_helpers():
     scripts = EXECUTING / "scripts"
     assert {path.name for path in scripts.iterdir() if path.is_file()} == {
-        "resolve-runtime",
         "task-done",
         "task-start",
     }
     for name in ("task-start", "task-done"):
         text = (scripts / name).read_text(encoding="utf-8")
         assert text.startswith("#!/usr/bin/env bash\n")
-        assert '"$script_dir/resolve-runtime"' in text
+        assert "subagent-driven-development/scripts" in text
+        assert "resolve-runtime" not in text
         assert "py -3" not in text
         assert ".ps1" not in text
+    assert '"$sdd/task-brief"' in (scripts / "task-start").read_text(encoding="utf-8")
+    assert '"$sdd/sdd-workspace"' in (scripts / "task-done").read_text(encoding="utf-8")
 
 
 @pytest.mark.skipif(_bash() is None, reason="Git Bash/bash is unavailable")
 def test_upstream_task_helpers_have_valid_bash_syntax():
     bash = _bash()
     assert bash is not None
-    for name in ("resolve-runtime", "task-start", "task-done"):
+    for name in ("task-start", "task-done"):
         subprocess.run([bash, "-n", (EXECUTING / "scripts" / name).as_posix()], check=True)
 
 
 @pytest.mark.skipif(_bash() is None, reason="Git Bash/bash is unavailable")
-def test_task_start_uses_explicit_python_when_launcher_is_absent(tmp_path: Path):
+def test_task_start_uses_explicit_python_for_workspace_resolution(tmp_path: Path):
+    repo, plan = _repo_with_plan(tmp_path, "Explicit interpreter")
+
+    env = _env()
+    env["PYTHON_EXECUTABLE"] = sys.executable
     bash = _bash()
     assert bash is not None
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True)
-    subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=repo, check=True)
-    subprocess.run(["git", "config", "user.name", "Test User"], cwd=repo, check=True)
-    plan = repo / "plan.md"
-    plan.write_text("### Task 1: Explicit interpreter\n\nOne bounded task.\n", encoding="utf-8")
-    subprocess.run(["git", "add", "plan.md"], cwd=repo, check=True)
-    subprocess.run(["git", "commit", "-m", "seed"], cwd=repo, check=True, capture_output=True)
-
-    env = os.environ.copy()
-    env["PYTHON_EXECUTABLE"] = sys.executable
-    env["PATH"] = os.pathsep.join(entry for entry in env["PATH"].split(os.pathsep) if "Python\\Launcher" not in entry)
     result = subprocess.run(
         [bash, (EXECUTING / "scripts" / "task-start").as_posix(), str(plan), "1"],
         cwd=repo,
@@ -80,107 +103,87 @@ def test_task_start_uses_explicit_python_when_launcher_is_absent(tmp_path: Path)
     assert "base:" in result.stdout
 
 
-@pytest.mark.skipif(shutil.which("cygpath") is None, reason="cygpath is required for Windows path conversion")
 @pytest.mark.skipif(_bash() is None, reason="Git Bash/bash is unavailable")
-def test_runtime_resolution_falls_back_from_broken_python3_to_python(tmp_path: Path):
+def test_task_start_resolves_its_own_directory_before_minus_c(tmp_path: Path):
+    repo, _plan = _repo_with_plan(tmp_path, "Relative script")
+
     bash = _bash()
     assert bash is not None
-    fake_bin = tmp_path / "bin"
-    fake_bin.mkdir()
-    (fake_bin / "python3").write_text("#!/usr/bin/env bash\nexit 9\n", encoding="utf-8")
-    concrete_python = Path(sys.executable).as_posix()
-    (fake_bin / "python").write_text(
-        f'#!/usr/bin/env bash\nexec "{concrete_python}" "$@"\n',
-        encoding="utf-8",
-    )
-    for path in (fake_bin / "python3", fake_bin / "python"):
-        path.chmod(0o755)
-
-    env = os.environ.copy()
-    env.pop("PYTHON_EXECUTABLE", None)
-    env["PATH"] = f"{fake_bin}{os.pathsep}{env['PATH']}"
     result = subprocess.run(
-        [bash, (EXECUTING / "scripts" / "resolve-runtime").as_posix()],
+        [bash, "skills/executing-plans/scripts/task-start", "-C", str(repo), "plan.md", "1"],
         cwd=ROOT,
-        env=env,
+        env=_env(),
         capture_output=True,
         text=True,
     )
 
     assert result.returncode == 0, result.stderr
-    native = subprocess.run(
-        [bash, "-lc", 'cygpath -w "$1"', "resolve-runtime-test", result.stdout.strip()],
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.strip()
-    assert Path(native).resolve() == Path(sys.executable).resolve()
-
-
-@pytest.mark.skipif(sys.platform != "win32", reason="Windows host mismatch scenario")
-def test_wsl_bash_rejects_a_windows_managed_worktree_before_running_python():
-    system_bash = Path("C:/Windows/System32/bash.exe")
-    if not system_bash.is_file():
-        pytest.skip("WSL bash is unavailable")
-
-    probe = subprocess.run(
-        [str(system_bash), "-lc", "grep -qi microsoft /proc/sys/kernel/osrelease"],
-        capture_output=True,
-        text=True,
-    )
-    if probe.returncode != 0:
-        pytest.skip("System bash is not WSL")
-
-    result = subprocess.run(
-        [
-            str(system_bash),
-            _wsl_path(EXECUTING / "scripts" / "task-start"),
-            ".agents/plans/2026-09-21-receiving-code-review-deeper-smell.md",
-            "5",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    )
-
-    assert result.returncode != 0
-    assert "execution environment mismatch" in result.stderr.lower()
-    assert "traceback" not in result.stderr.lower()
+    assert "brief:" in result.stdout
 
 
 @pytest.mark.skipif(_bash() is None, reason="Git Bash/bash is unavailable")
 def test_task_done_records_a_silent_success(tmp_path: Path):
-    bash = _bash()
-    assert bash is not None
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True)
-    subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=repo, check=True)
-    subprocess.run(["git", "config", "user.name", "Test User"], cwd=repo, check=True)
-    plan = repo / "plan.md"
-    plan.write_text("### Task 1: Silent\n", encoding="utf-8")
-    subprocess.run(["git", "add", "plan.md"], cwd=repo, check=True)
-    subprocess.run(["git", "commit", "-m", "seed"], cwd=repo, check=True, capture_output=True)
-    base = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
-    ).stdout.strip()
+    repo, plan = _repo_with_plan(tmp_path, "Silent")
+    base = _git(repo, "rev-parse", "HEAD")
 
-    result = subprocess.run(
-        [
-            bash,
-            (EXECUTING / "scripts" / "task-done").as_posix(),
-            str(plan),
-            "1",
-            base,
-            "--",
-            sys.executable,
-            "-c",
-            "pass",
-        ],
-        cwd=repo,
-        capture_output=True,
-        text=True,
+    result = _run_executing(
+        "task-done",
+        repo,
+        str(plan),
+        "1",
+        base,
+        "--",
+        sys.executable,
+        "-c",
+        "pass",
     )
 
     assert result.returncode == 0, result.stderr
     assert "exit 0 (no output), log: task-1-tests.log" in result.stdout
+
+    bash = _bash()
+    assert bash is not None
+    workspace = subprocess.run(
+        [bash, (SDD / "scripts" / "sdd-workspace").as_posix(), str(plan)],
+        cwd=repo,
+        env=_env(),
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    ledger = (Path(workspace) / "progress.md").read_text(encoding="utf-8")
+    assert "Task 1: complete" in ledger
+    assert "exit 0" in ledger
+
+
+@pytest.mark.skipif(_bash() is None, reason="Git Bash/bash is unavailable")
+def test_task_done_does_not_record_a_failed_verification(tmp_path: Path):
+    repo, plan = _repo_with_plan(tmp_path, "Failing verification")
+    base = _git(repo, "rev-parse", "HEAD")
+
+    result = _run_executing(
+        "task-done",
+        repo,
+        str(plan),
+        "1",
+        base,
+        "--",
+        sys.executable,
+        "-c",
+        "import sys; print('failed'); sys.exit(7)",
+    )
+
+    assert result.returncode == 7
+    assert "Task 1 NOT recorded" in result.stderr
+
+    bash = _bash()
+    assert bash is not None
+    workspace = subprocess.run(
+        [bash, (SDD / "scripts" / "sdd-workspace").as_posix(), str(plan)],
+        cwd=repo,
+        env=_env(),
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    assert not (Path(workspace) / "progress.md").exists()

@@ -118,6 +118,6 @@ Subagent (general-purpose):
 - `[REPORT_FILE]` — the implementer's report file (fix reports appended)
 - `[FIX_BASE_SHA]` — the head the previous review saw
 - `[HEAD_SHA]` — current commit
-- `[DIFF_FILE]` — the path `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/review_package.py --apply PLAN_FILE FIX_BASE HEAD`, run by its absolute path from the working tree you're executing in, printed
+- `[DIFF_FILE]` — the path `bash <runtime-skill-path-for-subagent-driven-development>/scripts/review-package PLAN_FILE FIX_BASE HEAD`, run from the working tree you're executing in, printed
 
 **Re-reviewer returns:** per-finding verdicts (ADDRESSED / NOT ADDRESSED), new breakage in the fix diff, out-of-scope observations, and a round verdict.

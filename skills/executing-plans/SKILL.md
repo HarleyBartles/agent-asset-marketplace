@@ -31,7 +31,7 @@ This marketplace-maintained derivative is based on `obra/superpowers` v7.1.0 com
 
 ## Bundled helper paths
 
-Resolve workspace helpers under the active runtime location of `subagent-workspace`, and this skill's shell shims under its own runtime location. `<runtime-skill-path-for-subagent-workspace>` and `<runtime-skill-path-for-executing-plans>` are placeholders supplied by the runtime, not consumer `.agents/skills/` paths.
+Use the upstream-shaped no-extension entrypoints owned by `subagent-driven-development` when bash is available. `task-brief` and `review-package` retain upstream Bash implementations; `sdd-workspace` preserves the upstream CLI while delegating plus-only off-repo custody resolution to the portable Python helper owned by `subagent-workspace`. This skill's `task-start` and `task-done` scripts live under its own runtime location. `<runtime-skill-path-for-subagent-driven-development>`, `<runtime-skill-path-for-subagent-workspace>`, and `<runtime-skill-path-for-executing-plans>` are placeholders supplied by the runtime, not consumer `.agents/skills/` paths. If bash is unavailable, workspace, task-brief, and review-package artifacts can be produced through the Python implementations under `subagent-workspace` with `--apply` and the same positional inputs. `sdd-repo`, `task-start`, and `task-done` require bash and have no Python fallback.
 
 ## Implementation baseline
 
@@ -169,8 +169,8 @@ The workspace and ledger are shared with subagent-driven-development
 and the new one resumes from the same ledger.
 
 - Each plan owns a workspace: at skill start, run
-  `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/workspace.py --apply PLAN_FILE` by
-  its absolute path, from the working tree you're executing in — it prints the plan's off-repo directory under the canonical scratch root, home to every artifact for THIS plan: ledger, briefs, review packages. Another plan's
+  `bash <runtime-skill-path-for-subagent-driven-development>/scripts/sdd-workspace PLAN_FILE` from
+  the working tree you're executing in — it prints the plan's off-repo directory under the canonical scratch root, home to every artifact for THIS plan: ledger, briefs, review packages. Another plan's
   directory is never yours to read or write.
 - Check for this plan's ledger at `<workspace>/progress.md`. If its first
   line names your plan file, tasks with a `Task <N>: complete` line are
@@ -212,8 +212,8 @@ in the workspace and read its tail; read a brief, not the whole plan.
 
 ### 1. Take the task
 
-- Run this skill's `bash <runtime-skill-path-for-executing-plans>/scripts/task-start PLAN_FILE N` by its absolute
-  path, from the working tree you're executing in. It prints the brief
+- Run this skill's `bash <runtime-skill-path-for-executing-plans>/scripts/task-start PLAN_FILE N`
+  from the working tree you're executing in. It prints the brief
   path and BASE (the commit the task's range is cut from) in one call.
   Read the brief for every task, including ones you remember from setup:
   what you remember is a summary, the brief has the exact values,
@@ -266,7 +266,7 @@ the claim. If any item is missing, the task is not complete: finish it.
 ### 4. Complete the task
 
 Run this skill's `bash <runtime-skill-path-for-executing-plans>/scripts/task-done PLAN_FILE N BASE -- <test command>`
-by its absolute path, from the working tree you're executing in, with the test command the brief names for the whole task. It runs the
+from the working tree you're executing in, with the test command the brief names for the whole task. It runs the
 tests, keeps the full output in the workspace, prints the tail, and — only
 if they pass — appends the completion line to the ledger:
 
@@ -278,14 +278,14 @@ mark the todo complete and take the next task.
 ## Final Review
 
 Before the review package, finish the plan's closing sections. The last
-task's brief ends at the first plan-level heading after it (`task_brief.py`
+task's brief ends at the first plan-level heading after it (`task-brief`
 names it), so nothing from there on is in any brief. Read those sections
 and run every check they name, comparing each `Expected:` line; fix any
 failure like a failing step before building the package. Plan-authoring
 notes (self-review, execution handoff) are not steps.
 
-Run `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/review_package.py --apply PLAN_FILE MERGE_BASE HEAD`
-by its absolute path, from the working tree you're executing in (MERGE_BASE = the commit the branch started from, e.g.
+Run `bash <runtime-skill-path-for-subagent-driven-development>/scripts/review-package PLAN_FILE MERGE_BASE HEAD`
+from the working tree you're executing in (MERGE_BASE = the commit the branch started from, e.g.
 `git merge-base main HEAD`) and review from the file it prints.
 
 **With a subagent tool:** dispatch the reviewer on the most capable
@@ -350,7 +350,7 @@ behalf — and the findings you chose not to act on — reach them.
 
 When the final review is clean and its fixes are committed, delete this
 plan's workspace directory after verifying it is the exact directory
-printed by `workspace.py` for this plan — the git history is the record
+printed by `sdd-workspace` for this plan — the git history is the record
 now. Sibling directories belong to other plans; leave them alone.
 
 Use finishing-a-development-branch.
