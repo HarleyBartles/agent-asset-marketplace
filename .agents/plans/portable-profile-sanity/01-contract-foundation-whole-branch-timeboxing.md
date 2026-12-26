@@ -10,7 +10,7 @@
 
 **Execution Strategy:** `executing-plans` - selected by the human after plan review. The contract wording is tightly coupled across profiles, templates, tests, divergence documentation, and generated output; fresh task contexts would pay a high reconstruction cost for little isolation benefit. A whole-branch independent review remains required before publication.
 
-**Status:** active
+**Status:** completed-awaiting-retirement
 
 **Spec:** `.agents/specs/2026-12-26-portable-profile-sanity-design.md`
 
@@ -58,7 +58,7 @@ The implementation base is branch head `8405ca551`, which contains the approved 
 - Consumes: the design's Contract architecture, Whole-branch timeboxing design, and Testing and validation sections.
 - Produces: input names `<review_scope>`, `<time_budget_minutes>`, `<prior_review_report_path>`, and `<continuation_scope>`; the terminal grammar; the `## Coverage` field names; and the maintainer-facing contract reference used by later orchestrator tasks.
 
-- [ ] **Step 1: Write the failing portable-profile instruction-contract tests**
+- [x] **Step 1: Write the failing portable-profile instruction-contract tests**
 
 Create `test_timeboxed_review_contract.py` with whitespace/case-normalizing helpers following `skills/finishing-a-development-branch/tests/behavior/test_resource_closeout_contract.py`. Define `SKILL_ROOT`, `ASSETS`, `REFERENCES`, `_norm(path)`, and `_require(text, *fragments)` locally in the test file. Include these tests and assertions:
 
@@ -160,13 +160,13 @@ def test_contract_reference_and_selector_explain_implemented_vs_target_state() -
     _require(selector, "does not authorize delegation")
 ```
 
-- [ ] **Step 2: Run the portable-profile tests to verify they fail**
+- [x] **Step 2: Run the portable-profile tests to verify they fail**
 
 Run: `py -3 -m pytest skills/selecting-a-subagent/tests/behavior/test_timeboxed_review_contract.py -q`
 
 Expected: FAIL because the contract reference, inputs, partial grammar, timebox procedure, and reviewer-fast acceptance do not exist yet. Record the failing test names in scratch or the session transcript; do not commit a test-result receipt.
 
-- [ ] **Step 3: Implement the maintainer-facing portable profile contract reference**
+- [x] **Step 3: Implement the maintainer-facing portable profile contract reference**
 
 Create `skills/selecting-a-subagent/references/portable-profile-contract.md`. Keep it concise and structured as maintainer/orchestrator guidance, not runtime-include instructions. Cover:
 
@@ -177,23 +177,23 @@ Create `skills/selecting-a-subagent/references/portable-profile-contract.md`. Ke
 - time-budget, clock, coverage, and continuation conventions;
 - an applicability matrix that marks Slice 1 implemented behavior separately from target-state behavior for implementers, `reviewer`, `reviewer-strong`, specialist lenses, `reviewer-fast`, and `reviewer-fixes`.
 
-- [ ] **Step 4: Implement budgeted whole-branch review in `reviewer-strong.md`**
+- [x] **Step 4: Implement budgeted whole-branch review in `reviewer-strong.md`**
 
 Using the design as authority, add the new inputs and self-contained sections for activation, clock procedure, coverage planning, budget exhaustion, `## Coverage`, continuation passes, workflow-override coverage truth, and expanded terminal grammar. State explicitly that the epoch-clock read is a narrow exception to reviewer `exec` restrictions and does not permit other uses outside the existing non-mutating boundaries. Require `None` entries plus a short completion confirmation for a complete pass, and apply the same coverage section to an explicitly budgeted fix-review pass without expanding its scope. Preserve the existing checklist, model pin, report-write `write` tool requirement, 50-tool hard backstop, missing-package blocked behavior, and scoped `<fix_diff_path>` semantics. Reconcile the repeated whole-branch stop condition so `reviewer-strong: clean` is valid only when that pass completed coverage.
 
-- [ ] **Step 5: Implement budgeted whole-branch review in `reviewer.md`**
+- [x] **Step 5: Implement budgeted whole-branch review in `reviewer.md`**
 
 Add `<review_scope>`, `<time_budget_minutes>`, `<prior_review_report_path>`, and `<continuation_scope>`. Implement the same budget/clock/coverage/continuation/terminal rules for explicit `<review_scope> = whole-branch` dispatches, including `reviewer: blocked` when required inputs or package prerequisites prevent meaningful review. Keep focused review unbudgeted by default and state that a budget never expands focused scope; if an orchestrator explicitly budgets a focused pass, carry the same coverage section for that assigned focused scope only. Preserve the existing focused-review role, model pin, 50-tool backstop, and workflow-contract fallback while adding the coverage-truth limit.
 
-- [ ] **Step 6: Update `reviewer-fast.md` status-line recognition only**
+- [x] **Step 6: Update `reviewer-fast.md` status-line recognition only**
 
 Change checklist item 4 so `reviewer-<name>: blocked` and `reviewer-<name>: partial - ...` are legitimate report endings. Do not add a wall-clock budget, time inputs, or coverage-pass duties to `reviewer-fast`.
 
-- [ ] **Step 7: Update `selecting-a-subagent/SKILL.md` routing guidance**
+- [x] **Step 7: Update `selecting-a-subagent/SKILL.md` routing guidance**
 
 Link `references/portable-profile-contract.md` in the maintainer/orchestrator guidance. In the common custom profile dispatch section, explain that whole-branch dispatches must state `time_budget_minutes`, pass `review_scope` when using `reviewer`, interpret partial terminal forms, and pass `<prior_review_report_path>` plus `<continuation_scope>` for a continuation. Preserve the warning that routing does not authorize delegation. Do not change model routing or the Codex profile mapping.
 
-- [ ] **Step 8: Run the portable-profile tests to verify they pass**
+- [x] **Step 8: Run the portable-profile tests to verify they pass**
 
 Run: `py -3 -m pytest skills/selecting-a-subagent/tests/behavior/test_timeboxed_review_contract.py -q`
 
@@ -213,7 +213,7 @@ Do not commit yet; generated marketplace output would be stale and the tracked h
 - Consumes: Task 1's input names, coverage fields, terminal grammar, and one-continuation rule.
 - Produces: template placeholder names `REVIEW_SCOPE`, `TIME_BUDGET_MINUTES`, `PRIOR_REVIEW_REPORT_PATH`, and `CONTINUATION_SCOPE` in each template's existing delimiter style, plus template coverage output requirements consumed by SDD and executing-plans.
 
-- [ ] **Step 1: Write the failing requesting-code-review orchestration tests**
+- [x] **Step 1: Write the failing requesting-code-review orchestration tests**
 
 Create `test_timeboxed_whole_branch.py` with normalized-text helpers. Define `SKILL`, `CODE_REVIEWER`, `REVIEWER_PROMPT`, `_norm(path)`, and `_require(text, *fragments)` locally. Include:
 
@@ -267,17 +267,17 @@ def test_orchestrator_interprets_partial_and_caps_continuation() -> None:
     assert "escalate" in text or "escalation" in text
 ```
 
-- [ ] **Step 2: Run the requesting-code-review tests to verify they fail**
+- [x] **Step 2: Run the requesting-code-review tests to verify they fail**
 
 Run: `py -3 -m pytest skills/requesting-code-review/tests/behavior/test_timeboxed_whole_branch.py -q`
 
 Expected: FAIL because the placeholders, compact template contract, and continuation interpretation do not exist yet.
 
-- [ ] **Step 3: Update `requesting-code-review/SKILL.md`**
+- [x] **Step 3: Update `requesting-code-review/SKILL.md`**
 
 Add `[REVIEW_SCOPE]` and `[TIME_BUDGET_MINUTES]` to the dispatch guidance and branch/PR input list. Require explicit budget selection for whole-branch review, with 10 as the default when no reason exists to choose otherwise. Add a concise partial-coverage interpretation section: partial is not complete/clean; the orchestrator may dispatch at most one coverage continuation with a fresh budget, prior report path, and continuation scope; continuation is separate from fixing findings; after that either complete combined coverage exists or residual risk must be documented/escalated.
 
-- [ ] **Step 4: Embed the compact reviewer-facing contract in both templates**
+- [x] **Step 4: Embed the compact reviewer-facing contract in both templates**
 
 Update `code-reviewer.md` and `reviewer-prompt.md` without removing their existing review-method, resource, declined-to-judge, or action-boundary contracts. Add placeholders named `REVIEW_SCOPE`, `TIME_BUDGET_MINUTES`, `PRIOR_REVIEW_REPORT_PATH`, and `CONTINUATION_SCOPE`, using each file's existing delimiter style (`[NAME]` in `code-reviewer.md`, `<name>` in `reviewer-prompt.md`).
 
@@ -296,7 +296,7 @@ Add a required `### Coverage` output block with the design's exact fields: pass 
 
 In the assessment, add a separate `Coverage: [Complete | Partial | Blocked]` line rather than overloading `Ready to merge?`. State that a portable reviewer profile's exact partial terminal line takes precedence when that profile supplies one.
 
-- [ ] **Step 5: Run the requesting-code-review tests to verify they pass**
+- [x] **Step 5: Run the requesting-code-review tests to verify they pass**
 
 Run: `py -3 -m pytest skills/requesting-code-review/tests/behavior/test_timeboxed_whole_branch.py -q`
 
@@ -315,7 +315,7 @@ Do not commit yet.
 - Consumes: Task 2's template placeholders and coverage assessment.
 - Produces: SDD final-review rules for explicit budget, partial interpretation, one coverage continuation, and separation from the single fix wave.
 
-- [ ] **Step 1: Write the failing SDD final-review tests**
+- [x] **Step 1: Write the failing SDD final-review tests**
 
 Create `test_final_review_timeboxing.py` with normalized-text helpers. Define `SKILL`, `FINAL_REVIEW`, `_norm(path)`, and `_require(text, *fragments)` locally. Include:
 
@@ -338,13 +338,13 @@ def test_sdd_continuation_is_separate_from_single_fix_wave() -> None:
     assert "silently finishing" in text or "surface" in text
 ```
 
-- [ ] **Step 2: Run the SDD tests to verify they fail**
+- [x] **Step 2: Run the SDD tests to verify they fail**
 
 Run: `py -3 -m pytest skills/subagent-driven-development/tests/behavior/test_final_review_timeboxing.py -q`
 
 Expected: FAIL.
 
-- [ ] **Step 3: Implement SDD final-review timeboxing**
+- [x] **Step 3: Implement SDD final-review timeboxing**
 
 In `references/final-review.md`, update the whole-branch dispatch paragraph to require explicit `time_budget_minutes` and `review_scope=whole-branch` where needed. Use 10 minutes as the default value to state when no deliberate reason exists to choose a different budget. Add a short partial-coverage procedure after the review-dispatch paragraph and before the fix-wave paragraph:
 
@@ -356,7 +356,7 @@ In `references/final-review.md`, update the whole-branch dispatch paragraph to r
 
 Update the finish wording so "clean" means complete coverage with no unresolved findings, not a partial clean report. In `SKILL.md`, add one sentence near the final whole-branch model-selection paragraph requiring the final review dispatch to state its time budget and scope.
 
-- [ ] **Step 4: Run the SDD tests to verify they pass**
+- [x] **Step 4: Run the SDD tests to verify they pass**
 
 Run: `py -3 -m pytest skills/subagent-driven-development/tests/behavior/test_final_review_timeboxing.py -q`
 
@@ -374,7 +374,7 @@ Do not commit yet.
 - Consumes: Task 2's template placeholders and coverage assessment.
 - Produces: executing-plans rules for explicit whole-branch budgets, partial interpretation, one continuation, and disclosed self-review continuation.
 
-- [ ] **Step 1: Write the failing executing-plans tests**
+- [x] **Step 1: Write the failing executing-plans tests**
 
 Create `test_executing_plans_final_review_timeboxing.py` with normalized-text helpers. Define `SKILL`, `_norm(path)`, and `_require(text, *fragments)` locally. Include:
 
@@ -395,19 +395,19 @@ def test_executing_plans_self_review_continuation_is_disclosed() -> None:
     _require(text, "fresh-context independence")
 ```
 
-- [ ] **Step 2: Run the executing-plans tests to verify they fail**
+- [x] **Step 2: Run the executing-plans tests to verify they fail**
 
 Run: `py -3 -m pytest skills/executing-plans/tests/behavior/test_executing_plans_final_review_timeboxing.py -q`
 
 Expected: FAIL.
 
-- [ ] **Step 3: Implement executing-plans final-review timeboxing**
+- [x] **Step 3: Implement executing-plans final-review timeboxing**
 
 In `skills/executing-plans/SKILL.md`, update the subagent final-review paragraph to state the chosen `time_budget_minutes`, use 10 as the default unless a deliberate reason exists to choose otherwise, and pass `review_scope=whole-branch` where needed. Add partial-coverage handling before findings are sorted: partial is not mergeable merely because no findings exist; at most one coverage continuation may be dispatched with prior report and continuation scope; findings still follow the existing re-grade/fix-pass rules.
 
 Update the no-subagent fallback so the executor performs the same timeboxed pass itself. If partial, it may perform one in-session continuation for the missing scope, but must write both the self-review and coverage-continuation disclosure to the ledger and final message. It must not claim fresh-context independence.
 
-- [ ] **Step 4: Run the executing-plans tests to verify they pass**
+- [x] **Step 4: Run the executing-plans tests to verify they pass**
 
 Run: `py -3 -m pytest skills/executing-plans/tests/behavior/test_executing_plans_final_review_timeboxing.py -q`
 
@@ -426,7 +426,7 @@ Do not commit yet.
 - Consumes: all canonical source changes from Tasks 1-4.
 - Produces: current generated install copies and a repository-level test that keeps the intentional upstream-divergence record aligned with timeboxed review behavior.
 
-- [ ] **Step 1: Write the failing divergence contract test**
+- [x] **Step 1: Write the failing divergence contract test**
 
 Create `tests/repository/test_superpowers_plus_timebox_divergence.py`:
 
@@ -455,29 +455,29 @@ def test_timeboxed_whole_branch_review_is_recorded_as_intentional_divergence() -
     assert "executing-plans" in text
 ```
 
-- [ ] **Step 2: Run the divergence test to verify it fails**
+- [x] **Step 2: Run the divergence test to verify it fails**
 
 Run: `py -3 -m pytest tests/repository/test_superpowers_plus_timebox_divergence.py -q`
 
 Expected: FAIL because the living divergence record does not yet mention the new intentional behavior.
 
-- [ ] **Step 3: Update the upstream-divergence living record**
+- [x] **Step 3: Update the upstream-divergence living record**
 
 Update `src/plugin-definitions/superpowers-plus/files/references/upstream-divergence.md` minimally and semantically. In the subagent routing/review resources cross-cutting section or the detailed rows for `requesting-code-review`, `subagent-driven-development`, and `executing-plans`, record that Superpowers+ intentionally adds prompt-level whole-branch review timeboxes, explicit partial-coverage reporting, and one scoped continuation pass. Do not turn the record into a changelog or duplicate the full design.
 
-- [ ] **Step 4: Run the divergence test to verify it passes**
+- [x] **Step 4: Run the divergence test to verify it passes**
 
 Run: `py -3 -m pytest tests/repository/test_superpowers_plus_timebox_divergence.py -q`
 
 Expected: PASS.
 
-- [ ] **Step 5: Regenerate marketplace output after all source edits are complete**
+- [x] **Step 5: Regenerate marketplace output after all source edits are complete**
 
 Run: `py -3 tools/run.py marketplace --apply`
 
 Expected: generated copies under `dist/plugins/superpowers-plus/` mirror the changed canonical skills, references, profiles, and tests. Inspect `git status` and the generated diff for unexpected churn before staging.
 
-- [ ] **Step 6: Run focused tests and inspect the complete diff**
+- [x] **Step 6: Run focused tests and inspect the complete diff**
 
 Run in order:
 
@@ -493,7 +493,7 @@ git status --short
 
 Expected: all tests PASS, no whitespace errors, and the diff contains only intended canonical, test, divergence, plan/roadmap, and generated outputs.
 
-- [ ] **Step 7: Commit the coupled implementation through the tracked hook**
+- [x] **Step 7: Commit the coupled implementation through the tracked hook**
 
 Stage the intended source, tests, divergence record, generated output, and plan updates. Commit without bypassing the hook. Suggested message:
 
@@ -514,11 +514,11 @@ Expected: the hook's isolated candidate validation passes and the commit exists.
 - Consumes: committed implementation diff.
 - Produces: reviewed branch, accurate task completion state, and publication handoff evidence.
 
-- [ ] **Step 1: Prepare the review package**
+- [x] **Step 1: Prepare the review package**
 
 Use the repository review runbook and `py -3 <runtime-skill-path-for-subagent-workspace>/scripts/review_package.py --apply - <base> <branch> <diff_path>` to prepare a review package in off-repo scratch. Include the design, roadmap, plan, complete branch diff, and PR-style description context. Do not ask reviewers to regenerate the diff.
 
-- [ ] **Step 2: Obtain independent review**
+- [x] **Step 2: Obtain independent review**
 
 Dispatch relevant fresh reviewer lenses for the changed surfaces, at minimum plans/contract coherence and skills/prompt robustness, plus a general reviewer for the whole branch. Use the active runtime's selecting-a-subagent route. Because this branch's new profiles are not yet merged or installed, do not claim the new timeboxed profile behavior is already enforced by the runtime; evaluate it as source text.
 
@@ -533,15 +533,15 @@ Require review of:
 - scope control and unintended expansion into Slice 2;
 - upstream-divergence accuracy.
 
-- [ ] **Step 3: Triage and correct actionable findings**
+- [x] **Step 3: Triage and correct actionable findings**
 
 Fix only current-slice correctness issues. Defer wider normalization, lens timeboxing, model experiments, generator machinery, and measurement hardening to later roadmap slices unless a finding shows the Slice 1 contract itself is defective. Re-run focused tests and regenerate if source changes affect generated output.
 
-- [ ] **Step 4: Re-review corrected diff**
+- [x] **Step 4: Re-review corrected diff**
 
 Use a focused fresh reviewer or applicable lens for the correction diff. Do not loop indefinitely; apply the repository's review-breaker judgment and surface unresolved material risk.
 
-- [ ] **Step 5: Update completion state and commit bookkeeping**
+- [x] **Step 5: Update completion state and commit bookkeeping**
 
 Mark completed steps in this plan only from witnessed evidence. If implementation and review are complete, mark this plan `completed-awaiting-retirement` and update the roadmap row with the implementation commit and PR when those facts exist. Commit only accurate bookkeeping through the tracked hook. If publication is still pending, leave PR/hosted fields blank rather than predicting them.
 
