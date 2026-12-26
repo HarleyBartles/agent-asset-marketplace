@@ -63,7 +63,7 @@ The base is current `origin/main` at `9ed001ed549d2ece2587672773305d3c5e8c606f`.
 - Consumes: canonical `skills/finishing-a-development-branch/SKILL.md`, `references/resource-closeout.md`, and `skills/cleanup-custody/SKILL.md`.
 - Produces: pytest helpers that normalize Markdown text and assert topic coverage without pinning exact line numbers or full prose.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Write pytest tests named:
 
@@ -78,7 +78,7 @@ def test_periodic_inventory_is_routed_without_gating_unrelated_branch_work()
 
 Use whitespace-normalized lowercase text and section-aware assertions. Assert semantic requirements such as `owner`, `purpose`, `finite`, `recheck`, `active requests`, `uncommitted files`, `main checkout`, `stopping`, `deleting data`, `another session`, and the absence of generic prune commands. Do not assert a full paragraph verbatim.
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `py -3 -m pytest skills/finishing-a-development-branch/tests/behavior/test_resource_closeout_contract.py -q`
 Expected: FAIL because `references/resource-closeout.md` and the new closeout step do not exist. Record the failing output in the implementation notes, not as a permanent receipt.
@@ -95,7 +95,7 @@ Expected: FAIL because `references/resource-closeout.md` and the new closeout st
 - Consumes: Task 1's behavioral assertions.
 - Produces: a portable closeout procedure that `SKILL.md` routes agents through before integration handoff or pause, while worktree removal remains a separate later decision.
 
-- [ ] **Step 3: Implement the reference and integration points**
+- [x] **Step 3: Implement the reference and integration points**
 
 Add `references/resource-closeout.md` with sections for scope and ownership, dependency checks, stop versus data deletion, evidence export and verification, repository hooks or procedures, retained exceptions, cross-session boundaries, and closeout reporting. Use repository or platform ownership mechanisms as the authority. Keep commands conceptual unless they are generic read-only examples; do not prescribe Docker.
 
@@ -103,7 +103,7 @@ In `SKILL.md`, add a distinct `Step 6: Close Out Session Resources` before works
 
 Update `agents/openai.yaml` discovery copy only enough to expose the added closeout responsibility. Add a concise `cleanup-custody` note making broader periodic runtime-resource inventory a scoped custody activity, not a prerequisite for unrelated branch work.
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `py -3 -m pytest skills/finishing-a-development-branch/tests/behavior/test_resource_closeout_contract.py -q`
 Expected: PASS, 6 passed.
@@ -118,11 +118,11 @@ Expected: PASS, 6 passed.
 - Consumes: Task 2's canonical skill behavior.
 - Produces: current intentional-divergence documentation and generated install copies.
 
-- [ ] **Step 5: Update the living divergence record**
+- [x] **Step 5: Update the living divergence record**
 
 In the `finishing-a-development-branch` row and detailed section of `upstream-divergence.md`, record that Superpowers+ now intentionally separates scoped session runtime-resource closeout from worktree deletion, applies it to PR handoff and main-checkout work, preserves uncommitted-file protection, forbids broad pruning and unauthorized cross-session cleanup, and routes broader periodic inventory outside this skill. Keep the entry semantic rather than a textual diff log.
 
-- [ ] **Step 6: Regenerate and inspect output**
+- [x] **Step 6: Regenerate and inspect output**
 
 Run: `py -3 tools/run.py marketplace --apply`
 Expected: generated `dist/plugins/superpowers-plus/skills/finishing-a-development-branch/` and `dist/plugins/superpowers-plus/references/upstream-divergence.md` reflect canonical source, plus any plugin carrying `cleanup-custody` is refreshed. Inspect the diff for generator-only or unexpected churn before staging.
@@ -137,15 +137,15 @@ Expected: generated `dist/plugins/superpowers-plus/skills/finishing-a-developmen
 - Consumes: complete canonical and generated diff.
 - Produces: reviewed branch, non-draft PR to `main`, exact head proof, and passing hosted checks.
 
-- [ ] **Step 7: Run focused validation and inspect the diff**
+- [x] **Step 7: Run focused validation and inspect the diff**
 
 Run the behavior tests and `py -3 tools/run.py ci --check` after regeneration. Inspect `git status`, `git diff --check`, and the complete source diff against the approved requirements.
 
-- [ ] **Step 8: Obtain independent review**
+- [x] **Step 8: Obtain independent review**
 
 Use the repository review runbook and available reviewer lens or fresh reviewer subagent for the full branch diff. Require review of ownership boundaries, uncommitted-file protection, stop-versus-delete semantics, test quality, divergence documentation, marketplace output, and scope. Fix actionable findings and re-review the corrected diff.
 
-- [ ] **Step 9: Mark this plan complete and commit through the tracked hook**
+- [x] **Step 9: Mark this plan complete and commit through the tracked hook**
 
 Update checkboxes and status from witnessed evidence. Stage the intended source, tests, divergence record, generated output, plan, and predecessor-artifact retirements. Commit without bypassing the hook.
 

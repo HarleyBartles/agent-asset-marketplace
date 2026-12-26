@@ -201,7 +201,7 @@ If a plan executor's final message listed deferred minors or parked findings, co
 
 Before opening a PR or changing its draft state, follow repository-declared PR workflow guidance when it exists, including any local draft-to-ready transition. If no such guidance exists, follow this skill's portable publication guidance.
 
-Keep the worktree — your human partner iterates on PR feedback there. Keeping the worktree does not require keeping idle runtime resources running. Close out session resources (Step 6) before reporting the PR URL and completing the PR handoff.
+Keep the worktree — your human partner iterates on PR feedback there. Keeping the worktree does not require keeping idle runtime resources running. Close out session resources (Step 6), then report the PR URL to your human partner and complete the PR handoff.
 
 ### Option 3: Keep As-Is
 
@@ -237,7 +237,7 @@ git branch -D <feature-branch>
 
 **Runs for post-merge re-entry, every integration choice, confirmed discards, and any finish or pause of a development slice.** This includes PR handoff, after integration, keep-as-is pauses, and work in a main checkout or linked worktree. For Option 2, complete the closeout before reporting the PR URL and final handoff. Runtime-resource closeout is separate from worktree deletion.
 
-Follow [references/resource-closeout.md](references/resource-closeout.md). In summary: identify only significant runtime resources the session created or explicitly owns through repository or platform ownership mechanisms; check active requests, processes, tests, and other dependencies before stopping anything; stop unused session-owned services promptly; preserve data and verify exported evidence before source deletion; and use identity-verified repository hooks or procedures for disposal. Never prescribe Docker for projects that do not use it, use broad pruning, or clean another session's resources without explicit assignment and authorization.
+Follow [references/resource-closeout.md](references/resource-closeout.md). In summary: identify only significant runtime resources the session created or explicitly owns through repository or platform ownership mechanisms; check active requests, processes, tests, and other dependencies before stopping anything; stop unused session-owned services promptly; preserve data and verify exported evidence before source deletion; and use identity-verified repository hooks or procedures for disposal. Never prescribe Docker for projects that do not use it; never use broad pruning; and never clean another session's resources without explicit assignment and authorization.
 
 A complete closeout has no unaccounted session-owned significant runtime resources. Report stopped or removed resources with verification, preserved evidence with destination and verification, retained resources with owner, specific purpose, and finite release or recheck trigger, and held uncertain resources with the decision needed. "Might be useful" is not a sufficient retention reason.
 
