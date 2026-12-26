@@ -10,7 +10,9 @@
 
 **Execution Strategy:** `executing-plans` - the user explicitly directed this agent to work the small follow-up PR end to end, and the pause wording, tests, divergence record, and generated outputs are tightly coupled.
 
-**Spec:** reviewer-strong findings in `Z:/_agent-scratch/agent-asset-marketplace/finishing-resource-closeout/review/review-log-strong.md`, interpreted against the original approved resource-closeout requirements reproduced in `.agents/plans/2026-12-26-finishing-resource-closeout.md` at the predecessor head.
+**Status:** completed-awaiting-retirement.
+
+**Spec:** reviewer-strong findings on merged PR #357: (1) the claimed pause closeout was unreachable for an ordinary pause request and conflicted with the incomplete/failing-work gates; (2) periodic-inventory routing was not tested against canonical `cleanup-custody`. Interpreted against the original approved resource-closeout requirements preserved in git history at `daf42578c58aa98840deb57291c775bb3e94cb13:.agents/plans/2026-12-26-finishing-resource-closeout.md`.
 
 ## Global Constraints
 
@@ -56,7 +58,7 @@ The base is current `origin/main` at `daf42578c58aa98840deb57291c775bb3e94cb13`.
 - Consumes: canonical `skills/finishing-a-development-branch/SKILL.md`, `references/resource-closeout.md`, and `skills/cleanup-custody/SKILL.md`.
 - Produces: semantic pytest coverage that fails before the pause control-flow correction and fails if the custody runtime-inventory section is removed.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Add a test named:
 
@@ -74,12 +76,12 @@ def test_cleanup_custody_owns_periodic_runtime_inventory_contract()
 
 Read canonical `skills/cleanup-custody/SKILL.md`, extract the `Runtime-resource inventory` section, and assert verified ownership, current dependency, evidence value, retention trigger, non-gating of unrelated branch work, explicit assignment and authorization for broader reconciliation, the cross-session boundary, and rejection of broad pruning as scoped cleanup.
 
-- [ ] **Step 2: Run tests to verify the pause test fails**
+- [x] **Step 2: Run tests to verify the pause test fails**
 
 Run: `py -3 -m pytest skills/finishing-a-development-branch/tests/behavior/test_resource_closeout_contract.py tests/repository/test_resource_closeout_composition.py -q`
 Expected: the pause-control-flow test fails because no closeout-only pause path exists. The custody composition test may pass because the prior slice already added the inventory language.
 
-- [ ] **Step 3: Demonstrate custody composition red behavior**
+- [x] **Step 3: Demonstrate custody composition red behavior**
 
 Temporarily remove only the `Runtime-resource inventory` section from canonical `skills/cleanup-custody/SKILL.md` in a shell command that restores the file afterward, run the new repository test, and confirm it fails. Do not commit the temporary mutation or its output.
 
@@ -93,13 +95,13 @@ Temporarily remove only the `Runtime-resource inventory` section from canonical 
 - Consumes: Task 1's pause-control-flow assertions.
 - Produces: a portable closeout-only pause route while preserving the existing completed-work integration flow.
 
-- [ ] **Step 4: Implement the pause path**
+- [x] **Step 4: Implement the pause path**
 
 In `SKILL.md`, qualify the existing `do_not_use_when` incomplete/failing gates so they gate integration or finishing rather than an explicit closeout-only pause. Add a distinct `Closeout-only pause` section before `Step 1: Verify Tests` that applies when the human explicitly asks to pause without integrating, publishing, retiring, or discarding. Require honest branch/status/test-state reporting, forbid the integration menu in that path, run Step 6 closeout, and state that the path does not integrate, publish, retire, delete, or discard. Make clear that active requests, processes, and tests remain dependencies under the closeout reference. Keep Option 3 as the completed-work keep-as-is integration choice.
 
 Update the upstream-divergence detailed section only enough to record the explicit closeout-only pause control-flow distinction.
 
-- [ ] **Step 5: Run focused tests to verify they pass**
+- [x] **Step 5: Run focused tests to verify they pass**
 
 Run: `py -3 -m pytest skills/finishing-a-development-branch/tests/behavior/test_resource_closeout_contract.py tests/repository/test_resource_closeout_composition.py -q`
 Expected: PASS.
@@ -113,7 +115,7 @@ Expected: PASS.
 - Consumes: Task 2's canonical skill and divergence updates.
 - Produces: current generated install copies.
 
-- [ ] **Step 6: Regenerate and inspect output**
+- [x] **Step 6: Regenerate and inspect output**
 
 Run: `py -3 tools/run.py marketplace --apply`
 Expected: generated `dist/plugins/superpowers-plus/skills/finishing-a-development-branch/` and `dist/plugins/superpowers-plus/references/upstream-divergence.md` reflect canonical source. Inspect the diff for generator-only or unexpected churn before staging.
@@ -128,15 +130,15 @@ Expected: generated `dist/plugins/superpowers-plus/skills/finishing-a-developmen
 - Consumes: complete canonical and generated diff.
 - Produces: reviewed branch and accurate completion state; PR publication, exact head proof, and hosted checks are handoff evidence.
 
-- [ ] **Step 7: Run validation and inspect the diff**
+- [x] **Step 7: Run validation and inspect the diff**
 
 Run the focused tests and `py -3 tools/run.py ci --check` after regeneration. Inspect `git status`, `git diff --check`, and the complete source diff against the approved requirements.
 
-- [ ] **Step 8: Obtain independent review**
+- [x] **Step 8: Obtain independent review**
 
 Use the repository review runbook and available reviewer lens or fresh reviewer subagent for the full branch diff. Require review of pause control flow, incomplete/failing-work boundaries, uncommitted-file and worktree protections, test quality, package-local versus repository-level custody, divergence documentation, marketplace output, and scope. Fix actionable findings and re-review the corrected diff.
 
-- [ ] **Step 9: Mark this plan complete and commit through the tracked hook**
+- [x] **Step 9: Mark this plan complete and commit through the tracked hook**
 
 Update checkboxes and status from witnessed evidence. Stage the intended source, tests, divergence record, generated output, plan, and predecessor-artifact retirement. Commit without bypassing the hook.
 
