@@ -130,3 +130,27 @@ def test_periodic_inventory_is_routed_without_gating_unrelated_branch_work() -> 
     assert "not a prerequisite" in reference
     assert "unrelated branch work" in reference
     assert "another session's environment" in reference
+
+
+def test_explicit_pause_has_closeout_only_path_independent_of_integration_menu() -> None:
+    skill_text = _read(SKILL)
+    skill = _normalized_text(skill_text)
+    pause = _normalized_text(_markdown_section(skill_text, "Closeout-only pause"))
+
+    assert pause
+    assert skill.index("## closeout-only pause") < skill.index("## step 1: verify tests")
+    assert "explicitly asks to pause" in pause
+    assert "without integrating" in pause
+    assert "do not present the integration menu" in pause
+    assert "does not integrate" in pause
+    assert "publish" in pause
+    assert "retire" in pause
+    assert "delete" in pause
+    assert "discard" in pause
+    assert "failing tests" in pause
+    assert "incomplete work" in pause
+    assert "do not block scoped closeout" in pause
+    assert "active requests" in pause
+    assert "processes" in pause
+    assert "tests remain dependency checks" in pause
+    assert "integration or finishing" in skill
