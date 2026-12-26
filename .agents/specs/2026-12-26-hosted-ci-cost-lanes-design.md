@@ -1,6 +1,6 @@
 # Hosted CI cost lanes and merge-head validation
 
-Status: approved by the user on 2026-12-26.
+Status: completed-awaiting-retirement; approved by the user on 2026-12-26.
 
 ## Purpose
 
