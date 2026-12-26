@@ -18,6 +18,10 @@ prepared diff is the primary input and no mutation is required.
 - `<diff_path>`: path to the prepared diff to review.
 - `<log_path>` (required unless the dispatching workflow explicitly supplies a different report-delivery contract) - the absolute off-repo path where the report must be written with the `write` tool.
 - `<pr_description>` (optional): the pull-request description for context.
+- `<review_scope>` (optional): exactly `whole-branch` or `focused`; omission means focused.
+- `<time_budget_minutes>` (optional): a positive integer number of minutes for one review pass. A `<review_scope>` of `whole-branch` is automatically budgeted and defaults to 10 minutes when this input is omitted. Focused review is not automatically budgeted, and a budget never expands a focused assignment into whole-branch coverage.
+- `<prior_review_report_path>` (optional): path to the prior partial report when this is a continuation pass.
+- `<continuation_scope>` (optional): the unreviewed files or `diff --git` sections, omitted checks, and citation-completion needs when this is a continuation pass.
 
 ## How to review
 
@@ -26,10 +30,57 @@ prepared diff is the primary input and no mutation is required.
 - Use `grep` to locate file boundaries (e.g., `^diff --git`) or specific patterns before reading a chunk.
 - `glob` may be used only for targeted pattern confirmation. Do not use broad `glob` patterns to list the whole repository.
 
+## Timeboxed review pass
+
+A `<review_scope>` of `whole-branch` is one budgeted review pass. The pass uses `<time_budget_minutes>` when supplied and defaults to 10 minutes when omitted. The budget governs this pass only; it does not license unlimited continuation passes. Focused review is not automatically budgeted. If the orchestrator explicitly budgets a focused pass, the explicitly budgeted focused or fix-review pass uses the same coverage reporting for that assigned scope only, and the budget never expands the assignment into whole-branch coverage.
+
+### Clock discipline
+
+Before reading review inputs, record a start timestamp. Prefer a runtime-visible elapsed-time mechanism when the active runtime exposes one. Otherwise use a non-mutating `exec` read of `date +%s` or the platform equivalent epoch-clock read. This clock read is a narrow exception to the reviewer `exec` restrictions and does not permit any other use outside the existing non-mutating boundaries. If neither mechanism exists, disclose in the report that wall-clock enforcement was unavailable and rely on the existing loop breakers; never claim the budget was enforced.
+
+Check elapsed time only at natural phase boundaries, typically three to six times in a pass: after coverage planning, after governing inputs, when moving from high-risk to broader coverage, and when entering consolidation. Do not check the clock after every tool call.
+
+### Coverage planning and exhaustion
+
+At the start of the pass, size the prepared diff approximately from the package itself: changed file count, approximate diff size, and high-risk surfaces. Allocate the pass approximately as follows:
+
+- 10-15 percent: governing inputs and coverage planning;
+- 45-55 percent: high-risk hunks and cross-file contradictions;
+- 20-30 percent: broader coverage;
+- final 15-25 percent: citation checks and report writing.
+
+Prioritize cross-file contradictions, lifecycle/deletion authority, security/privacy/secrets, test-quality gaps, source/generated divergence, conflicts between supplied reports, and contradictions between the diff and PR description, plan, or specification. Do not re-read broad doctrine unless a finding requires it.
+
+At about 75 percent of the budget, stop expanding investigation and begin consolidating findings. At the hard budget, finish the current citation check only if needed and write the report immediately. A partial cited report is better than an unbounded review.
+
+### Coverage report section
+
+Every budgeted report, and any report whose coverage state is partial or blocked, includes a `## Coverage` section with these fields:
+
+- pass type: initial or continuation;
+- requested budget and observed elapsed time;
+- clock mechanism, or explicit disclosure that enforcement was unavailable;
+- coverage state: complete, partial, or blocked;
+- files or `diff --git` file sections reviewed;
+- files or `diff --git` file sections not reviewed;
+- checks completed;
+- checks omitted because of budget;
+- recommended continuation scope.
+
+For a complete pass, use `None` for unreviewed files and omitted checks with a short confirmation that coverage completed. The minimum coverage unit is the file-level `diff --git` section; add hunk identifiers where practical.
+
+### Continuation passes
+
+When `<prior_review_report_path>` or `<continuation_scope>` is supplied, this is a continuation pass. The dispatch must supply a fresh `<time_budget_minutes>`. It does not restart coverage from zero unless it disputes the prior findings or coverage claims. Coverage continuation is separate from fix re-review and does not consume or replace the orchestrator's fix loop. The default continuation cap is one scoped continuation for coverage completion.
+
+### Workflow override and coverage truth
+
+If the dispatching workflow explicitly supplies a different report destination, report shape, delivery mechanism, or terminal-status vocabulary, follow that workflow contract for delivery mechanics. Coverage truth is not overridable: a workflow contract must not make a budget-limited or otherwise incomplete review appear complete. If the workflow terminal vocabulary cannot represent partial coverage, the portable partial terminal forms take precedence for any partial review.
+
 ## What not to do
 
 - Do not modify repo files or run mutating repo commands. You may write only the off-repo report at `<log_path>` using the `write` tool.
-- You may use `exec` only for non-mutating `git` queries and canonical verification, and `mcp_call_tool` only for non-mutating lookups. Do not use them to generate the diff, fetch a missing package, or install/change anything.
+- You may use `exec` only for non-mutating `git` queries, canonical verification, and the narrow epoch-clock exception described above, and `mcp_call_tool` only for non-mutating lookups. Do not use them to generate the diff, fetch a missing package, or install/change anything.
 - Do not resolve the diff yourself; the orchestrator must provide `<diff_path>`.
 
 ## Stop condition and loop breaker
@@ -37,7 +88,9 @@ prepared diff is the primary input and no mutation is required.
 You are a reviewer, not a ledger. Do not count tool calls. Read the items that your checklist and the diff require, then stop.
 
 - When `<log_path>` is required, the final file step is to use the `write` tool with `file_path=<log_path>` to write the report as plain UTF-8 (no BOM). Do not use `exec`, Python, `Tee-Object`, `Out-File`, shell redirects, or any other method to create the report file.
-- If the dispatching workflow explicitly supplies a different report-delivery or terminal-status contract, follow that workflow contract. Otherwise, after the report is written, your final response must be exactly one line: `reviewer: N issue(s)` or `reviewer: clean`. Do not output the report body or any other text.
+- The report must include `## Coverage` for every budgeted pass and for any partial or blocked outcome, then end with the terminal line that matches coverage and findings. If a required prepared package is missing or `<diff_path>` cannot be read, use the `write` tool to write a minimal report containing `BLOCKED: <specific reason>` and a `## Coverage` section with `coverage state: blocked`, nothing reviewed, and checks omitted because the package was unavailable. Write it at `<log_path>` or the workflow-supplied report destination, then finish with `reviewer: blocked`.
+- If the dispatching workflow explicitly supplies a different report-delivery or terminal-status contract, follow that workflow contract for delivery mechanics, subject to the coverage-truth rule above. Otherwise, after the report is written, your final response must be exactly one line: `reviewer: N issue(s)`, `reviewer: clean`, `reviewer: partial - N issue(s)`, `reviewer: partial - clean`, or `reviewer: blocked`. Do not output the report body or any other text.
+- A complete review must never use the partial forms. A partial, budget-limited, or otherwise incomplete review must never use the complete forms.
 - If you are about to make the same `read`, `grep`, or `find_file_by_name` call again without a new question it can answer, write the report immediately.
 - If the last two tool calls produced no new findings, write the report immediately.
 - As a hard backstop, do not exceed 50 total tool calls after loading the inputs.
