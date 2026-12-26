@@ -57,6 +57,10 @@ When governed trash is involved, require a repo-local `GovernedTrash/README.md` 
 
 Do not treat the sentinel as deletion authority. It is custody inventory and publication proof for trash handling.
 
+## Runtime-resource inventory
+
+Periodic inventory of runtime resources, such as containers, services, temporary databases, volumes, tunnels, and platform sandboxes, is custody hygiene when it is explicitly in scope. Classify each candidate by verified ownership, current dependency, evidence value, and retention trigger. It is not a prerequisite for starting work or finishing unrelated branch work, and it does not authorize cleaning another session's resources. Broader reconciliation requires explicit assignment and authorization; broad pruning is not scoped cleanup.
+
 ## Trigger examples
 
 Use this posture for:

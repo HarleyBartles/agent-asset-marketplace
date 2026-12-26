@@ -163,7 +163,7 @@ Rebase posture: plus-only. Update the tests when intentional behavior changes; d
 | `receiving-code-review` | `adapted` | Retains most upstream behavior and adds verification of the review basis and reviewer capability limits. |
 | `conducting-code-review` | `plus-only` | Adds the reviewer-side workflow for resource discovery, scoped proof, lens routing, verdict support, and review-basis reporting. |
 | `publishing-source` | `plus-only` | Adds publication decision-making and exact publication proof. |
-| `finishing-a-development-branch` | `adapted` | Retains upstream branch-completion and never-committed-file protections while adding state-bound validation, exact-head post-merge proof, and canonical worktree retirement. |
+| `finishing-a-development-branch` | `adapted` | Retains upstream branch-completion and never-committed-file protections while adding state-bound validation, exact-head post-merge proof, canonical worktree retirement, and scoped session runtime-resource closeout. |
 | `using-git-worktrees` | `adapted` | Retains upstream environment detection and base protections while making canonical sibling worktree custody supersede native-tool convenience. |
 | `inspecting-the-environment` | `plus-only` | Adds bounded pre-action environment, shell, path, connector, capability, and mutation-authority discovery. |
 | `systematic-debugging` | `aligned` | Retains the upstream four-phase method closely, with small authority, Windows, and test-collateral additions. |
@@ -326,9 +326,13 @@ Intentional differences:
 - requires exact recorded branch-head equality before retirement;
 - distinguishes squash-merge non-ancestry from unretired additional work;
 - uses `remove_worktree.py` and repository cleanup capabilities instead of path-heuristic removal;
+- separates scoped session runtime-resource closeout from worktree deletion, so a retained worktree or protected uncommitted files do not require idle services to keep running;
+- applies that closeout at PR handoff, after integration, when finishing or pausing a slice, and in both main checkouts and linked worktrees;
+- requires ownership verification, dependency checks, data preservation or verified evidence export, scoped cleanup procedures, and finite retention triggers;
+- forbids broad pruning and unauthorized cross-session cleanup, and routes broader periodic runtime-resource inventory to custody or maintenance workflows rather than branch completion;
 - copies deferred minors or parked findings into PR descriptions.
 
-Watch: upstream never-committed-file and menu safety improvements remain aligned. Preserve exact-head and custody proof.
+Watch: upstream never-committed-file and menu safety improvements remain aligned. Preserve exact-head, custody proof, uncommitted-file protection, and the separation between runtime-resource closeout and worktree deletion.
 
 ### `using-git-worktrees`
 
