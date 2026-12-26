@@ -6,7 +6,7 @@
 
 | # | Title | Status | Plan File | Commit | PR | Notes |
 | - | ----- | ------ | --------- | ------ | -- | ----- |
-| 1 | Contract foundation and whole-branch timeboxing | pending |  |  |  | Add contract tests, whole-branch time budgets, partial coverage reports, and one-continuation orchestration. |
+| 1 | Contract foundation and whole-branch timeboxing | planned | `.agents/plans/portable-profile-sanity/01-contract-foundation-whole-branch-timeboxing.md` |  |  | Add contract tests, whole-branch time budgets, partial coverage reports, and one-continuation orchestration. |
 | 2 | Full portable profile contract normalization | pending |  |  |  | Normalize reviewer/implementer inputs, report contracts, workflow overrides, terminal wording, loop breakers, packaging, and repo-local alignment. Keep model pins unchanged unless independently justified. |
 | 3 | Measurement and rollout hardening | pending |  |  |  | Measure latency/partial rates, extend pressure coverage, decide whether focused lenses need role-scaled timeboxes, and decide whether profile generation is justified. |
 
