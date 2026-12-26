@@ -8,7 +8,7 @@
 
 **Tech Stack:** Markdown profile and workflow instructions, Python pytest instruction-contract tests, marketplace generation tooling.
 
-**Execution Strategy:** `pending human selection` - recommended lane is `executing-plans` because the contract wording is tightly coupled across profiles, templates, tests, divergence documentation, and generated output; fresh task contexts would pay a high reconstruction cost for little isolation benefit. A whole-branch independent review remains required before publication.
+**Execution Strategy:** `executing-plans` - selected by the human after plan review. The contract wording is tightly coupled across profiles, templates, tests, divergence documentation, and generated output; fresh task contexts would pay a high reconstruction cost for little isolation benefit. A whole-branch independent review remains required before publication.
 
 **Status:** active
 
