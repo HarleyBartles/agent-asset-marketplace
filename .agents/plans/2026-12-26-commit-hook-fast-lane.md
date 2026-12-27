@@ -403,7 +403,7 @@ Update `tools/check_agent_standards.py` to enforce the same schema and exact tar
 Run: `py -3.12 -m pytest tests/repository/test_agent_standards.py tests/repository/test_tracked_hook_candidate.py tests/repository/test_hosted_validation_workflow.py -q`
 Expected: PASS. Temporarily change the local contract target back to `ci`, confirm the lane-selection and checker tests fail, restore `commit-gate`, and rerun.
 
-- [ ] **Step 20: Commit the functional lane migration and predecessor retirement**
+- [x] **Step 20: Commit the functional lane migration and predecessor retirement**
 
 Before this commit, verify the complete diff for Tasks 1-4 and delete `.agents/plans/2026-12-26-resource-closeout-review-fixes.md` after confirming its full scope is complete in current source and merged history. Stage the runtime, lane, marker, hook, contract, checker, tests, and predecessor deletion together. This intentionally avoids paying the old full hook for several intermediate commits; because the hook is candidate-owned, this migration commit itself should already exercise the new fast lane.
 
@@ -487,7 +487,7 @@ py -3.12 tools/run.py validate-fast --check
 
 Expected: PASS. Fix semantic inconsistencies rather than weakening assertions to match old wording.
 
-- [ ] **Step 25: Regenerate and commit the standard and guidance revision**
+- [x] **Step 25: Regenerate and commit the standard and guidance revision**
 
 Run `py -3.12 tools/run.py marketplace --apply` after the canonical tracked-hook skill edits, inspect the generated diff for unexpected churn, and commit the tracked-hook standard, skill guidance, certification, repository guidance, focused test updates, and generated marketplace output as one marketplace-fresh semantic revision. Record the commit SHA locally for the later pin update. The hook would otherwise correctly reject the commit as stale marketplace output.
 

@@ -136,6 +136,9 @@ def test_checked_in_tracked_hook_pin_resolves_its_definition() -> None:
 
     assert result.returncode == 0, result.stderr
     assert "disposable checkout" in result.stdout
+    assert "local hook depth" in result.stdout
+    assert "public/free-minute" in result.stdout
+    assert "private/paid-minute" in result.stdout
 
 
 @pytest.mark.parametrize("unexpected_id", ["command-bus", "repo-plugin-subscriptions", "marketplace-registry"])

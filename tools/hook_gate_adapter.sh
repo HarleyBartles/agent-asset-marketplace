@@ -8,12 +8,14 @@ hook_python_is_312() {
 HOOK_PYTHON=()
 if command -v py >/dev/null 2>&1 && hook_python_is_312 py -3.12; then
   HOOK_PYTHON=(py -3.12)
+elif command -v python3.12 >/dev/null 2>&1 && hook_python_is_312 python3.12; then
+  HOOK_PYTHON=(python3.12)
 elif command -v python3 >/dev/null 2>&1 && hook_python_is_312 python3; then
   HOOK_PYTHON=(python3)
 elif command -v python >/dev/null 2>&1 && hook_python_is_312 python; then
   HOOK_PYTHON=(python)
 else
-  printf 'hook gate prerequisite missing: Python 3.12 is required; repair with py -3.12 tools/run.py install-deps --apply or install Python 3.12
+  printf 'hook gate prerequisite missing: Python 3.12 is required; install Python 3.12, then run tools/run.py install-deps --apply with that interpreter
 ' >&2
   return 2
 fi

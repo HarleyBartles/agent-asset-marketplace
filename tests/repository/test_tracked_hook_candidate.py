@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -245,6 +246,31 @@ def test_staged_bus_script_is_used_instead_of_unstaged_replacement(tmp_path: Pat
     assert result.returncode == 0, result.stdout + result.stderr
     assert observed.read_text(encoding="utf-8").splitlines() == ["staged"]
     assert _git(repo, "status", "--short") == "M tools/run.py"
+
+
+def test_adapter_selects_python312_when_only_side_by_side_command_is_valid(tmp_path: Path) -> None:
+    repo = _setup_repo(tmp_path)
+    bin_dir = tmp_path / "python-bin"
+    bin_dir.mkdir()
+    actual_python = Path(sys.executable).as_posix()
+
+    def write_command(name: str, text: str) -> None:
+        command = bin_dir / name
+        command.write_text(text, encoding="utf-8", newline="\n")
+        command.chmod(0o755)
+
+    unsupported = "#!/usr/bin/env bash\nexit 1\n"
+    write_command("py", unsupported)
+    write_command("python3", unsupported)
+    write_command("python", unsupported)
+    write_command("python3.12", f'#!/usr/bin/env bash\nexec "{actual_python}" "$@"\n')
+    (repo / "candidate.txt").write_text("side-by-side python candidate\n", encoding="utf-8")
+    _git(repo, "add", "candidate.txt")
+    env = _env(PATH=str(bin_dir) + os.pathsep + os.environ.get("PATH", ""))
+
+    result = _run_hook(repo, env)
+
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_local_hook_selects_commit_gate_and_hosted_hook_selects_ci(tmp_path: Path) -> None:

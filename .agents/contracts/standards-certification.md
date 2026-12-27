@@ -8,7 +8,7 @@ This is the repository-owned assessment of its selected standards. The structura
 
 - **Implementation:** Root and scoped `AGENTS.md` routers; `tools/validate_agents_md.py` owns the repository's eight-file allow-list, 55-line warning, and 100-line error budget.
 - **Must preserve:** Keep routers brief, scoped, and useful; route to owned guidance rather than duplicating it.
-- **Drift controls:** The validator is part of `tools/run.py validate`, which is included in the complete CI target and tracked hook. Semantic router quality is reviewed when guidance changes.
+- **Drift controls:** The validator is part of `tools/run.py validate-fast`, which is included in the fast tracked hook lane and complete CI lane. `tools/run.py validate` remains the manual aggregate that also includes expensive CLI validation. Semantic router quality is reviewed when guidance changes.
 - **Evidence and limits:** The Windows gate reported eight allowed routers with no line-budget warning on commit `5725b79`. Counts and thresholds do not prove useful routes.
 
 ## runbook-composition
@@ -33,7 +33,7 @@ This is the repository-owned assessment of its selected standards. The structura
 
 **Status:** The repository integration implements the candidate-preserving hook contract with a fast-commit local profile and hosted exact-head full validation.
 
-**Definition pin:** `skills/tracked-repo-hooks/references/standard.md` at `a9d9f280316a87ac66cb2653384bc30a683603f0`.
+**Definition pin:** `skills/tracked-repo-hooks/references/standard.md` at `b6627f71a46100e67359756aea07ae0cfb1d6ce8`.
 
 - **Implementation:** `githooks/pre-commit` materializes the original candidate in an isolated checkout and private index. `tools/hook_gate_adapter.sh` selects candidate-owned `commit-gate --check` locally and `ci --check` in hosted mode through the two-lane command declaration. `.github/workflows/marketplace-validation.yml` invokes the same hook against the exact detached hosted commit.
 - **Selected policy:** This repository pairs the public/free-minute hosted lane with a fast-commit local hook profile because hosted validation starts early and runs on proposed code updates. The lane names describe hosted runner-spend timing; local hook depth is this explicit repository policy rather than an inference from visibility.

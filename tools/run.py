@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -107,7 +108,7 @@ def _render_command(argv: list[str]) -> str:
 
 
 def _command_for(target: str, mode: str, ctx: Ctx) -> str:
-    command = (["py", "-3.12"] if os.name == "nt" else [sys.executable]) + ["tools/run.py", target, f"--{mode}"]
+    command = [*_python312_guidance_command(), "tools/run.py", target, f"--{mode}"]
     if ctx.files:
         command.extend(["--files", *(str(path) for path in ctx.files)])
     return _render_command(command)
@@ -144,21 +145,18 @@ def _distribution_version(name: str) -> str | None:
         return None
 
 
-def _version_parts(version: str) -> tuple[int, ...]:
-    parts: list[int] = []
-    for piece in version.strip().split("."):
-        digits = ""
-        for char in piece:
-            if not char.isdigit():
-                break
-            digits += char
-        parts.append(int(digits or "0"))
-    return tuple(parts)
+def _version_parts(version: str) -> tuple[int, ...] | None:
+    stripped = version.strip()
+    if not re.fullmatch(r"\d+(?:\.\d+)*", stripped):
+        return None
+    return tuple(int(piece) for piece in stripped.split("."))
 
 
 def _version_less(installed: str, minimum: str) -> bool:
     left = _version_parts(installed)
     right = _version_parts(minimum)
+    if left is None or right is None:
+        return True
     width = max(len(left), len(right))
     return left + (0,) * (width - len(left)) < right + (0,) * (width - len(right))
 
@@ -199,10 +197,18 @@ def _check_python_runtime(ctx: Ctx) -> None:
         installed = _distribution_version(name)
         if installed is None:
             problems.append(f"{name} is not installed; requirements.txt declares {operator}{required}")
-        elif operator == "==" and _version_parts(installed) != _version_parts(required):
-            problems.append(f"{name} is {installed}; requirements.txt requires =={required}")
-        elif operator == ">=" and _version_less(installed, required):
-            problems.append(f"{name} is {installed}; requirements.txt requires >={required}")
+        else:
+            installed_parts = _version_parts(installed)
+            required_parts = _version_parts(required)
+            if installed_parts is None or required_parts is None:
+                problems.append(
+                    f"{name} is {installed}; runtime validation requires final numeric versions "
+                    f"for {operator}{required}"
+                )
+            elif operator == "==" and installed_parts != required_parts:
+                problems.append(f"{name} is {installed}; requirements.txt requires =={required}")
+            elif operator == ">=" and _version_less(installed, required):
+                problems.append(f"{name} is {installed}; requirements.txt requires >={required}")
     if problems:
         raise ValidationFailure("Python 3.12 runtime prerequisites are not satisfied: " + "; ".join(problems))
     print(f"OK Python {current[0]}.{current[1]} runtime and declared package prerequisites")
@@ -235,6 +241,15 @@ def _python312_command() -> list[str]:
         if shutil.which(candidate[0]) and _python_candidate_is_312(candidate):
             return candidate
     return []
+
+
+def _python312_guidance_command() -> list[str]:
+    resolved = _python312_command()
+    if resolved:
+        return resolved
+    if _running_python_version() == SUPPORTED_PYTHON_VERSION:
+        return [sys.executable]
+    return ["py", "-3.12"] if os.name == "nt" else ["python3.12"]
 
 
 def _install_deps(ctx: Ctx) -> None:
@@ -608,7 +623,8 @@ def _run_steps(
                     repair = _command_for(target, "apply", repair_ctx)
                 else:
                     repair = f"No automatic repair is available for {target}; review the reported failure."
-                recheck = _recheck_command(target, repair_ctx)
+                recheck_target = "python-runtime" if target == "install-deps" else target
+                recheck = _recheck_command(recheck_target, repair_ctx)
                 failed_command = ""
                 if isinstance(failure, subprocess.CalledProcessError):
                     failed_command = (
@@ -1038,10 +1054,8 @@ def main(argv: list[str] | None = None) -> int:
     current_python = _running_python_version()
     if args.targets and any(target not in runtime_bootstrap_targets for target in args.targets):
         if current_python != SUPPORTED_PYTHON_VERSION:
-            install_command = (
-                "py -3.12 tools/run.py install-deps --apply"
-                if os.name == "nt"
-                else "python3.12 tools/run.py install-deps --apply"
+            install_command = _render_command(
+                [*_python312_guidance_command(), "tools/run.py", "install-deps", "--apply"]
             )
             print(
                 "error: repository tooling requires Python "

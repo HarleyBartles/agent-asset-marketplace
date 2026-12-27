@@ -50,7 +50,7 @@ _PRIVATE_IP = re.compile(
 # Stale script path after the move into subagent-workspace.
 _STALE_SCRIPT_PATH = re.compile(r"subagent-driven-development/scripts")
 
-# py -m without the repo's py -3 convention.
+# py -m without the repository's Python 3.12 convention.
 _PY_M = re.compile(r"(?:\bpython(?:3)? -m |\bpy -m )")
 
 # A second imperative clause in discovery metadata is a review candidate, not
@@ -348,7 +348,7 @@ def _scan_py3_convention(path: Path, content: str, findings: list[str]) -> None:
         if in_code_block:
             continue
         if _PY_M.search(line):
-            _warn(findings, path, line_no, "use `py -3 -m ...` instead of `python -m`, `python3 -m`, or `py -m`")
+            _warn(findings, path, line_no, "use `py -3.12 -m ...` instead of `python -m`, `python3 -m`, or `py -m`")
 
 
 def _scan_new_plugin(path: Path, content: str, findings: list[str]) -> None:

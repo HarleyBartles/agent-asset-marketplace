@@ -735,5 +735,6 @@ def test_marketplace_validator_rejects_retired_index_phase() -> None:
 
 def test_windows_repair_commands_use_python_312(monkeypatch) -> None:
     monkeypatch.setattr(os, "name", "nt")
+    monkeypatch.setattr(run, "_python312_command", lambda: ["py", "-3.12"], raising=False)
     rendered = run._command_for("lint", "apply", run.Ctx("apply", None, False))
     assert rendered.startswith("& 'py' '-3.12' 'tools/run.py'")

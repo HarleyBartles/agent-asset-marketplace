@@ -52,7 +52,14 @@ def test_generated_package_assets_run_from_an_isolated_consumer(tmp_path: Path) 
     test_skill = consumer / "skills" / SKILL_NAME
     consumer.mkdir()
 
-    for relative in ("assets/normalization", "assets/hooks", "assets/targets", "assets/workflows", "tests/assets"):
+    for relative in (
+        "assets/normalization",
+        "assets/hooks",
+        "assets/targets",
+        "assets/workflows",
+        "references",
+        "tests/assets",
+    ):
         _copy_asset_tree(installed_skill, test_skill, relative)
 
     deployed = {
