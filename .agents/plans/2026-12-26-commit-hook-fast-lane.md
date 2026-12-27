@@ -10,7 +10,7 @@
 
 **Execution Strategy:** `executing-plans` - chosen by the user because the runtime, lane, marker, and hook-contract tasks are tightly coupled and must land as one self-describing migration before independent whole-branch review.
 
-**Status:** ready for user review.
+**Status:** completed-awaiting-retirement
 
 **Spec:** `.agents/specs/2026-12-26-commit-hook-fast-lane-design.md`
 
@@ -503,12 +503,12 @@ Run `py -3.12 tools/run.py marketplace --apply` after the canonical tracked-hook
 - Consumes: the final semantic standard commit SHA from Task 5, or the latest commit that touches `skills/tracked-repo-hooks/references/standard.md` if review changes it.
 - Produces: generated marketplace output, an updated self-referential tracked-hook pin, verified lane behavior, and a reviewed branch ready for publication handoff.
 
-- [ ] **Step 26: Confirm or refresh marketplace output**
+- [x] **Step 26: Confirm or refresh marketplace output**
 
 Run: `py -3.12 tools/run.py marketplace --check`
 Expected: PASS if Task 5 already generated the final output. If review or correction changed any canonical marketplace source after that commit, run `py -3.12 tools/run.py marketplace --apply` instead, inspect the generated diff for unexpected churn, and include the refreshed output in the correction.
 
-- [ ] **Step 27: Update the immutable standard pin**
+- [x] **Step 27: Update the immutable standard pin**
 
 Identify the newest branch commit whose tree contains the final revised `skills/tracked-repo-hooks/references/standard.md`. Update `.agents/contracts/operating-standards.json`, `HOOK_SOURCE_COMMIT` in `tools/check_agent_standards.py`, and any test fixture expectations to that full commit SHA. Confirm:
 
@@ -518,7 +518,7 @@ git show <pinned-sha>:skills/tracked-repo-hooks/references/standard.md
 
 contains the cost-model-aware lane language. If review later changes the standard, move the pin to the newer final standard commit instead of pinning superseded wording.
 
-- [ ] **Step 28: Run complete verification before the final commit**
+- [x] **Step 28: Run complete verification before the final commit**
 
 Run focused tests, then the explicit complete local gate:
 
@@ -532,7 +532,7 @@ Expected: PASS. The complete gate may take minutes because it includes integrati
 
 Also run one timing-enabled real hook invocation or commit and inspect ordered per-target durations. Confirm integration and shipping targets are absent from the local hook lane. Keep measurements in the session or PR discussion; do not commit timing receipts.
 
-- [ ] **Step 29: Inspect the complete diff and obtain independent review**
+- [x] **Step 29: Inspect the complete diff and obtain independent review**
 
 Inspect `git status`, `git diff --check`, and the full branch diff. Use the repository review runbook and a fresh reviewer for the complete branch. Require review of:
 
@@ -546,7 +546,7 @@ Inspect `git status`, `git diff --check`, and the full branch diff. Use the repo
 
 Fix actionable findings and re-review the corrected diff when required.
 
-- [ ] **Step 30: Mark the plan accurate and commit final implementation**
+- [x] **Step 30: Mark the plan accurate and commit final implementation**
 
 Update checkboxes and status from witnessed evidence. Stage source, tests, certification, generated output, pin updates, and this plan. Commit normally without `--no-verify`. The local hook for this commit must use the fast lane; if it does not, stop and fix the regression before publication handoff.
 
