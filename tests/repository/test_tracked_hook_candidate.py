@@ -93,8 +93,8 @@ def _setup_repo(tmp_path: Path, *, reject: bool = False) -> Path:
         "    raise SystemExit(17 if (root / 'reject-gate.txt').exists() else 0)\n"
         "if (root / 'reject-gate.txt').exists():\n"
         "    print('cheap repository check failed', file=sys.stderr)\n"
-        "    print('Repair: py -3 tools/run.py format --apply --files selected.txt', file=sys.stderr)\n"
-        "    print('Recheck: py -3 tools/run.py format --check --files selected.txt', file=sys.stderr)\n"
+        "    print('Repair: py -3.12 tools/run.py format --apply --files selected.txt', file=sys.stderr)\n"
+        "    print('Recheck: py -3.12 tools/run.py format --check --files selected.txt', file=sys.stderr)\n"
         "    raise SystemExit(17)\n"
         "if (root / 'build-gate.txt').exists():\n"
         "    (root / 'build').mkdir(exist_ok=True)\n"
@@ -158,8 +158,8 @@ def test_local_and_hosted_gates_fail_fast_on_the_same_candidate(tmp_path: Path) 
 
     assert local.returncode == 17, local.stdout + local.stderr
     assert "cheap repository check failed" in local.stderr
-    assert "Repair: py -3 tools/run.py format --apply --files selected.txt" in local.stderr
-    assert "Recheck: py -3 tools/run.py format --check --files selected.txt" in local.stderr
+    assert "Repair: py -3.12 tools/run.py format --apply --files selected.txt" in local.stderr
+    assert "Recheck: py -3.12 tools/run.py format --check --files selected.txt" in local.stderr
     assert _git(repo, "write-tree") == candidate_tree
     assert _git(repo, "show", ":candidate.txt") == "candidate content"
     assert observations.read_text(encoding="utf-8").splitlines() == [candidate_tree]

@@ -7,9 +7,12 @@ import subprocess
 import sys
 
 
-DESCRIPTION = "Run a repository-owned complete candidate-preserving check command."
+DESCRIPTION = "Run a repository-owned candidate-preserving check command."
 SUPPORTED_MODES = ("check",)
-PREREQUISITES = ("Register this target in the repository's command bus and provide a complete check command.",)
+PREREQUISITES = (
+    "Register this target in the repository's command bus and provide the check command "
+    "for its assigned validation lane.",
+)
 SIDE_EFFECTS = "Runs checks that may create disposable outputs but must preserve maintained files."
 
 

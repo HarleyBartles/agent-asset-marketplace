@@ -438,7 +438,7 @@ Expected: the candidate hook selects `commit-gate`, runs no integration-marked o
 - Consumes: the implemented lane contract and the hosted free/paid CI lane handoff preserved in this plan.
 - Produces: a portable standard that separates universal candidate/merge invariants from repository-certified local hook depth.
 
-- [ ] **Step 21: Write failing semantic standard tests**
+- [x] **Step 21: Write failing semantic standard tests**
 
 Create `skills/tracked-repo-hooks/tests/assets/test_lane_policy_standard.py` with tests named:
 
@@ -457,13 +457,13 @@ py -3.12 -m pytest skills/tracked-repo-hooks/tests/assets/test_lane_policy_stand
 
 Expected: FAIL against the old standard wording before editing it.
 
-- [ ] **Step 22: Revise the portable tracked-hook standard and skill guidance**
+- [x] **Step 22: Revise the portable tracked-hook standard and skill guidance**
 
 Rewrite the pledge and required implementation so the universal requirements are exact-candidate validation, non-mutation, clear prerequisites, cheap-first ordering within the selected lane, no hook bypass, explicit repair/recheck, and a complete exact-head hosted merge gate. State that the repository must declare and certify its local hook depth. Include the public/free-minute and private/paid-minute examples as policy pairings, not automatic inference.
 
 Update `SKILL.md`, evaluator-only adoption scenarios, workflow/target wording, and tests consistently. Do not erase the candidate-preserving starter behavior; the starter hook can remain lane-agnostic because it delegates the repository-owned gate command.
 
-- [ ] **Step 23: Update repository certification and local guidance honestly**
+- [x] **Step 23: Update repository certification and local guidance honestly**
 
 In `.agents/contracts/standards-certification.md`, revise `tracked-validation-hook` to state:
 
@@ -475,7 +475,7 @@ In `.agents/contracts/standards-certification.md`, revise `tracked-validation-ho
 
 Update command documentation to use the repository wrappers or `py -3.12` for repository-owned commands. Do not rewrite portable skill documentation that intentionally uses a generic Python 3 runtime. Update test-lane guidance so `tests-fast`, `tests-integration`, and `tests-shipping` are the canonical lane names, while `tests-build` and `tests-repository` remain focused compatibility suites.
 
-- [ ] **Step 24: Run focused standards, documentation, and skill tests**
+- [x] **Step 24: Run focused standards, documentation, and skill tests**
 
 Run at minimum:
 

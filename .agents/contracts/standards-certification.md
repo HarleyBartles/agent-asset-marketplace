@@ -31,14 +31,18 @@ This is the repository-owned assessment of its selected standards. The structura
 
 ## tracked-validation-hook
 
-**Status:** The repository integration implements the candidate-preserving hook contract; each candidate is verified by the local hook and hosted exact-head workflow.
+**Status:** The repository integration implements the candidate-preserving hook contract with a fast-commit local profile and hosted exact-head full validation.
 
 **Definition pin:** `skills/tracked-repo-hooks/references/standard.md` at `a9d9f280316a87ac66cb2653384bc30a683603f0`.
 
-- **Implementation:** `githooks/pre-commit` materializes the original candidate in an isolated checkout and private index. `tools/hook_gate_adapter.sh` runs the candidate-owned `ci --check` declaration. `.github/workflows/marketplace-validation.yml` invokes the same hook against the exact detached hosted commit.
-- **Must preserve:** Keep the complete `tools/run.py ci --check` gate on Windows and Linux, fail fast from cheaper checks to expensive tests, report the exact failed check and repair/recheck lever, allow disposable build/test outputs, preserve maintained files and the candidate index, fail on missing prerequisites, and prohibit agents from bypassing the hook.
-- **Drift controls:** The check-only command declaration is structurally restricted by `tools/check_agent_standards.py`; the hook adapter rejects apply and aggregate-diagnostics commands. Portable and repository behavior tests exercise candidate ownership, mutation rejection, path-limited commits, and hosted/local parity. `.agents/runbooks/pr.md` and `.agents/doctrine/tools.md` prohibit bypassing the hook.
-- **Evidence and limits:** Local behavior tests cover candidate ownership, mutation rejection, path-limited commits, and hosted/local entrypoint parity. GitHub Actions workflow `Marketplace validation` checks the exact detached PR or commit head; its result is the hosted evidence for that candidate. Local tests do not certify future candidates or substitute for that hosted run.
+- **Implementation:** `githooks/pre-commit` materializes the original candidate in an isolated checkout and private index. `tools/hook_gate_adapter.sh` selects candidate-owned `commit-gate --check` locally and `ci --check` in hosted mode through the two-lane command declaration. `.github/workflows/marketplace-validation.yml` invokes the same hook against the exact detached hosted commit.
+- **Selected policy:** This repository pairs the public/free-minute hosted lane with a fast-commit local hook profile because hosted validation starts early and runs on proposed code updates. The lane names describe hosted runner-spend timing; local hook depth is this explicit repository policy rather than an inference from visibility.
+- **Always-local checks:** Python 3.12/tool determinism, line endings and whitespace, changed Python lint/format, cheap structural validation, marketplace freshness, and measured fast tests run in the local commit lane.
+- **Deferred-to-hosted checks:** Expensive CLI/script validation, integration Git/hook tests, and shipping/package tests are deferred to hosted full validation. `tools/run.py ci --check` remains the explicit complete local gate for pre-push confidence and hosted reproduction.
+- **Must preserve:** Validate the exact candidate without using unstaged replacements, fail fast from cheaper checks to expensive checks within the selected lane, report the exact failed check and repair/recheck lever, allow disposable build/test outputs, preserve maintained files and the candidate index, fail on missing prerequisites, and prohibit agents from bypassing the hook.
+- **Merge evidence:** Ordinary merge requires the exact-head hosted full run to be green on the current PR head. A metadata-only skipped workflow is not evidence. Local hook success is early feedback, not merge evidence.
+- **Drift controls:** The two-lane command declaration is structurally restricted by `tools/check_agent_standards.py`; the hook adapter rejects missing or unexpected lane modes, apply commands, and aggregate-diagnostics commands. Portable and repository behavior tests exercise candidate ownership, mutation rejection, path-limited commits, lane selection, and hosted/local entrypoints. `.agents/runbooks/pr.md` and `.agents/doctrine/tools.md` prohibit bypassing the hook.
+- **Evidence and limits:** Local behavior tests cover candidate ownership, mutation rejection, path-limited commits, lane selection, and hosted/local entrypoints. GitHub Actions workflow `Marketplace validation` checks the exact detached PR or commit head; its full result is the hosted evidence for that candidate. Local tests do not certify future candidates or substitute for that hosted run.
 
 ## review-entrypoint
 

@@ -4,27 +4,37 @@
 
 ## Pledge
 
-The repository maintains a tracked pre-commit hook and hosted CI that run one complete validation gate with equivalent checks and failure criteria. Agents do not skip the hook. Windows local execution and Linux hosted execution prove the same repository requirements before paid CI is needed and before changes merge.
+The repository maintains a tracked pre-commit hook and hosted CI that protect the exact candidate and the exact proposed merge head. Agents do not skip the hook. The local hook depth must be an explicit certified repository policy, while exact-head hosted full validation remains the ordinary merge gate. Windows local execution and Linux hosted execution prove the repository requirements assigned to their respective lanes without silently omitting prerequisites.
 
 ## Required implementation
 
-- Run the complete required gate in both the Windows hook and Linux hosted CI, including tests, integration tests, lint, generation checks, and other merge-blocking validation.
+- Validate the exact candidate in a disposable checkout and private index. Load gate configuration and adapters from that candidate, never from unstaged edits. Preserve all author checkout state. Checks may create disposable ignored build and test outputs in the isolated checkout, but must not alter maintained candidate files or its index. Gates must not rely on stale ignored inputs from the author checkout.
+- Run exact-head hosted full validation on the proposed commit before ordinary merge. The hosted lane includes tests, integration tests, lint, generation checks, and other merge-blocking validation required by the repository. A skipped or not-run workflow is not green merge evidence.
+- Declare and certify the local hook depth as repository policy. The local lane may be fast or fuller, but its selected checks must run completely within that lane; do not infer the lane from repository visibility or hosting cost.
 - Provide required infrastructure and prerequisites on both platforms. Missing requirements fail clearly rather than silently omitting checks.
-- Have the hook assess the exact candidate tree that will be committed in a disposable checkout and private index. Load gate configuration and adapters from that candidate, never from unstaged edits. Preserve all author checkout state. Checks may create disposable ignored build and test outputs in the isolated checkout, but must not alter maintained candidate files or its index. Gates must not rely on stale ignored inputs from the author checkout.
-- Have hosted CI assess the committed counterpart. Keep check coverage and failure criteria equivalent while allowing platform-specific adapters where needed. Derive ignored generated/setup inputs from the checked-out commit before using them as evidence.
 - Put normalization, formatting, generation, and other maintained-file repairs in explicit command-bus apply targets when a bus is adopted. The hook rejects a candidate that needs repair; it never repairs or stages it. A passing gate may create disposable ignored build/test outputs, but must leave maintained candidate files and its private index unchanged.
-- Order checks from cheapest to most expensive and stop at the first failing check. Name the failed check and command, preserve its status and output, and print the exact focused repair and recheck commands when available. Expensive test/build setup starts only after preceding checks pass.
-- Prohibit hook skipping by agents. The repository owns its hook, candidate materialization, canonical gate, and drift controls.
+- Order checks from cheapest to most expensive within the selected local lane and stop at the first failing check. Name the failed check and command, preserve its status and output, and print the exact focused repair and recheck commands when available. Expensive test/build setup starts only after preceding checks pass.
+- Prohibit hook skipping by agents. The repository owns its hook, candidate materialization, lane selection, and drift controls.
 - If command bus is adopted, the bus owns its CLI contract. A hook may call a conforming bus target through an agent-integrated implementation.
 - AOM adoption requires root `AGENTS.md` routing to subscription and certification.
 
+## Hosted cost lanes and local depth policy
+
+Hosted free/paid lane names describe runner-spend timing. They do not automatically imply local hook depth. Local depth is a separate explicit policy layered on top of the hosted trigger policy and exact-head merge evidence rule.
+
+A public/free-minute repository may start hosted validation early and on every code update. In that pairing, a fast-commit local profile may pair with guaranteed early hosted validation because the exact-head hosted full run supplies heavyweight merge evidence without consuming scarce paid minutes.
+
+A private/paid-minute repository may deliberately withhold hosted validation until a ready-for-review or equivalent spend point. In that pairing, a fuller local profile may protect scarce paid hosted minutes by catching integration failures before the first deliberate hosted run. Even in this profile, the hook should remain cheap-first and should not become so slow that agents rationally bypass it.
+
+The certification must name the selected hosted cost lane, local hook depth, always-local checks, deferred-to-hosted checks, and the reason they are compatible. It must also state how the exact-head hosted full validation result is proven before merge.
+
 ## Conditional obligations
 
-When CI exists and the repository adopts another standard that requires a checker in CI, include it in the complete gate. A bus implementation is optional and does not alter this standard's parity promise.
+When CI exists and the repository adopts another standard that requires a checker in CI, include it in the exact-head hosted full validation. A bus implementation is optional and does not alter this standard's exact-candidate or merge-evidence promises.
 
 ## Self-certification
 
-Identify the tracked hook and hosted workflow, demonstrate equivalent checks and prerequisites on Windows and Linux, and explain how the staged candidate, unrelated working changes, and ignored generated inputs are handled. Describe how agents learn and follow the no-skip rule and how parity is maintained.
+Identify the tracked hook and hosted workflow, the selected local hook depth, always-local checks, deferred-to-hosted checks, and prerequisites on Windows and Linux. Explain how the staged candidate, unrelated working changes, and ignored generated inputs are handled. Describe how agents learn and follow the no-skip rule, how local depth remains compatible with the hosted runner-spend lane, and how exact-head merge evidence is maintained.
 
 ## Subscription and continuing certification
 
@@ -34,9 +44,9 @@ Record this standard's ID, source repository, immutable commit, definition path,
 
 AOM ships optional, independently selectable examples in the `tracked-repo-hooks` skill package:
 
-- `assets/hooks/pre-commit`: candidate-preserving Bash hook with a fail-closed repository-owned check seam. Copy and adapt it, or implement another tracked hook. Preserve its executable bit when Git launches the tracked file directly.
+- `assets/hooks/pre-commit`: candidate-preserving Bash hook with a fail-closed repository-owned check seam. Copy and adapt it, or implement another tracked hook. Preserve its executable bit when Git launches the tracked file directly. The starter is lane-agnostic because it delegates the repository-owned gate command.
 - `assets/normalization/normalize_text.py`: standard-library Python normalizer for explicitly selected UTF-8 paths, with `--check` and `--apply`. Repositories choose scope and policy. `gitattributes.example` is optional.
 - `assets/workflows/github-actions-hosted-gate.yml`: one GitHub Actions example that checks out the proposed commit and calls the tracked hook in hosted mode. Its prerequisite step fails until adapted. It does not require an AOM runtime checkout.
-- `assets/targets/repository_gate.py`: optional check-only command-bus target sample. Manually copy and register/adapt it only if command-bus is also adopted. It forwards a repository-owned complete candidate-preserving check command and defines no shared module ABI, configuration contract, or installation behavior.
+- `assets/targets/repository_gate.py`: optional check-only command-bus target sample. Manually copy and register/adapt it only if command-bus is also adopted. It forwards a repository-owned candidate-preserving check command for the lane the repository assigns to it and defines no shared module ABI, configuration contract, or installation behavior.
 
 None is required by the pledge. A repository can implement the invariants in its existing tools or adopt any subset of these examples. Copied material is adapted, maintained, and certified by the repository. Presence of any starter is not evidence of compliance. Do not add a fixed command JSON, source submodule, or the retired shared-checkout mutation-intent flag as an obligation.

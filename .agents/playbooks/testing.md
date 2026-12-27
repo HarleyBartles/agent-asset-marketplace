@@ -31,7 +31,7 @@ Resolve the stated capabilities against skills available at runtime, under the b
 
 ## Local commands and paths
 
-Run focused tests from the changed skill's `skills/<skill-id>/tests/` directory. Pressure cases are evaluated with the relevant skill; their run results remain transient. The commit and PR gate runs `tests/build/`, `tests/repository/`, and `tests/shipping/` as separate suites. The pressure-runner unit suite is `tests/evaluation-harness/` and runs when its tooling changes. Marketplace generation correctness requires `py -3 tools/build_marketplace.py --check`; normal commits rely on the tracked hook for the complete repository gate. Default pytest discovery covers only the three commit-gated suites.
+Run focused tests from the changed skill's `skills/<skill-id>/tests/` directory. Pressure cases are evaluated with the relevant skill; their run results remain transient. Canonical test lanes are `tests-fast` for measured fast build/repository behavior, `tests-integration` for Git, hook, nested-pytest, and slower end-to-end behavior, and `tests-shipping` for packaged output. `tests-build` and `tests-repository` remain focused compatibility suites. The commit hook runs `tests-fast`; hosted exact-head CI runs all three canonical lanes. The pressure-runner unit suite is `tests/evaluation-harness/` and runs when its tooling changes. Marketplace generation correctness requires `py -3.12 tools/run.py marketplace --check`; normal commits rely on the tracked hook for the fast candidate lane. Default pytest discovery covers the build, repository, and shipping directories.
 
 ## Evidence contract
 

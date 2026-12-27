@@ -7,8 +7,8 @@ schema, stale cross-skill script paths, malformed markdown tables, and repo
 convention drift.
 
 Usage:
-    py -3 tools/review_preflight.py --check
-    py -3 tools/review_preflight.py --check --base-ref origin/main
+    py -3.12 tools/review_preflight.py --check
+    py -3.12 tools/review_preflight.py --check --base-ref origin/main
 """
 
 from __future__ import annotations

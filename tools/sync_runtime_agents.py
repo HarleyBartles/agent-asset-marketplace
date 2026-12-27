@@ -176,7 +176,7 @@ def _sync_profiles(apply: bool) -> int:
             print(_format_diff(p, target_dir / p.name), file=sys.stderr)
         print(
             f"Run `py -3 {Path(__file__).relative_to(ROOT).as_posix()} --apply` or "
-            "`py -3 tools/run.py runtime-agents --apply` to sync. "
+            "`py -3.12 tools/run.py runtime-agents --apply` to sync. "
             "Then restart the IDE so the runtime picks up the new profiles.",
             file=sys.stderr,
         )
