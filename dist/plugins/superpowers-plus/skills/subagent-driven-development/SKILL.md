@@ -174,7 +174,9 @@ Invoke `selecting-a-subagent` before every implementer, reviewer, and re-reviewe
 
 **Architecture and design tasks**: use the most capable available model.
 The final whole-branch review is one of these — dispatch it on the most
-capable available model, not the session default.
+capable available model, not the session default. The final review dispatch
+states `review_scope=whole-branch` and its explicit `time_budget_minutes`,
+using 10 minutes when there is no deliberate reason to choose otherwise.
 
 **Review tasks**: choose the model with the same judgment, scaled to the
 diff's size, complexity, and risk. A small mechanical diff does not need the

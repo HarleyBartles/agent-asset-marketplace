@@ -296,17 +296,36 @@ package path, the plan and spec paths, the plan's Review Focus section
 verbatim if it has one (the input classes and failure modes the plan's
 tests do not exercise — the reviewer checks each deliberately), and a
 pointer to the ledger's `Ruling:` lines so it can weigh the calls you
-made. Specify the model
+made. State `review_scope=whole-branch` and the chosen
+`time_budget_minutes` explicitly; use 10 minutes when there is no deliberate
+reason to choose a different one-pass budget. Specify the model
 explicitly; an omitted model inherits the session's, which may not be the
 most capable. This is the one fresh context the whole run buys. Do not
 skip it, and do not replace it with your own read of the diff.
 
 **Without a subagent tool:** read code-reviewer.md and perform that review
-yourself against the package, as a separate pass after the last task's
-ledger line. Write `Final review: self-review (no subagent tool)` to the
-ledger, and say so in your final message: a self-review by the author is
+yourself against the package, as a separate timeboxed whole-branch pass after the last task's
+ledger line. Use the same 10-minute default budget unless you deliberately
+choose another one-pass budget. Write `Final review: self-review (no subagent tool)` to the
+ledger, and say so in your final message: author self-review is
 weaker than a fresh reviewer, and your human partner decides whether that
-is enough before merge.
+is enough before merge. If that pass has partial coverage, you may perform
+one in-session continuation for the missing scope, but write both the
+self-review and the in-session continuation disclosure to the ledger and
+final message. Do not claim fresh-context independence: both passes were
+author self-review.
+
+Interpret coverage before sorting findings. Partial coverage is not
+mergeable merely because the covered scope has no findings. With a subagent,
+dispatch at most one coverage continuation using a fresh budget, the prior
+report path, and a continuation scope limited to the unreviewed files or diff
+sections, omitted checks, and citation-completion needs. Coverage continuation
+does not consume or replace the re-grade/fix-pass rules below, but complete
+the continuation before the fix pass so late continuation findings can be
+triaged and fixed in the same single fix pass. After the continuation, either
+establish complete combined coverage from the reports or document residual
+coverage risk and surface it rather than claiming the branch was fully
+reviewed.
 
 Sort the findings before you act on any of them. The reviewer's severity
 labels are advice; the gate is yours. Its "Declined to judge" list is
@@ -348,7 +367,7 @@ line under "Deferred minors". Both lists are exhaustive. Your final
 message is the only place the decisions you took on your human partner's
 behalf — and the findings you chose not to act on — reach them.
 
-When the final review is clean and its fixes are committed, delete this
+When the final review is clean — meaning complete coverage with no unresolved findings, not merely a partial clean report — and its fixes are committed, delete this
 plan's workspace directory after verifying it is the exact directory
 printed by `sdd-workspace` for this plan — the git history is the record
 now. Sibling directories belong to other plans; leave them alone.
