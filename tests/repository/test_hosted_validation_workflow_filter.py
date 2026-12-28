@@ -63,6 +63,7 @@ def test_title_and_body_only_edits_skip_before_runner_allocation() -> None:
     )
     for changes in metadata_changes:
         assert _runs(_event("edited", changes=changes)) is False, changes
+        assert _runs(_event("edited", draft=True, changes=changes)) is False, changes
 
 
 def test_base_retargets_run_including_draft_retargets() -> None:
@@ -74,6 +75,13 @@ def test_base_retargets_run_including_draft_retargets() -> None:
 def test_push_and_workflow_dispatch_run_validation() -> None:
     for event_name in ("push", "workflow_dispatch"):
         assert _runs(_event("", event_name=event_name)) is True, event_name
+
+
+def test_non_pull_request_concurrency_uses_ref_fallback() -> None:
+    for event_name in ("push", "workflow_dispatch"):
+        assert (
+            _concurrency_key(_event("", event_name=event_name)) == "marketplace-validation-refs/heads/main-validation"
+        ), event_name
 
 
 def test_metadata_edit_concurrency_cannot_cancel_validation() -> None:

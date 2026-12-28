@@ -44,7 +44,9 @@ A pathological ready-to-draft-to-ready roundtrip can restart validation because 
 
 ### Exact-head evidence and exceptions
 
-A skipped metadata-only workflow is not validation evidence. Before ordinary merge, identify a full hosted validation run that completed successfully on the exact current pull-request head after the current base ref was established. Missing, pending, failed, stale-head, stale-base, and metadata-only skipped checks are not green. A code change invalidates prior validation; a base-changing edit invalidates earlier validation even when the head SHA is unchanged; a title/body-only edit does not.
+The lane rules decide when hosted validation starts and which evidence is fresh; they do not by themselves make validation target-base-aware. If validation commands depend on the target branch, the adoption must fetch and pass the actual pull-request base, or certify a fixed ordinary integration target and treat retargets away from that target as outside the ordinary merge path.
+
+A skipped metadata-only workflow is not validation evidence. Before ordinary merge, identify a full hosted validation run that completed successfully on the exact current pull-request head after the current base ref was established. Here the base ref means the selected target branch; this rule does not by itself impose strict up-to-date validation every time that branch advances. Missing, pending, failed, stale-head, stale-base, and metadata-only skipped checks are not green. A code change invalidates prior validation; a base-changing edit invalidates earlier validation even when the head SHA is unchanged; a title/body-only edit does not.
 
 Branch protection, rulesets, required checks, and merge queues are adopter-owned hardening choices. This standard requires truthful exact-head evidence and lane-aware trigger behavior, not one GitHub protection configuration.
 

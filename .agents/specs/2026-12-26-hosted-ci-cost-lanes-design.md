@@ -4,7 +4,7 @@ Status: completed-awaiting-retirement; approved by the user on 2026-12-26.
 
 ## Purpose
 
-Hosted validation should start early where GitHub-hosted runner minutes are free, while private repositories retain deliberate cost control. For this public Marketplace repository, pull requests run hosted CI when opened, reopened, synchronized, or retargeted onto a different base. Draft status does not suppress that validation. Draft/ready transitions do not trigger or cancel duplicate validation, and title/body-only edits neither allocate a runner nor cancel active validation. Ordinary merge still requires a full hosted validation run green on the exact current PR head after the current base ref was established.
+Hosted validation should start early where GitHub-hosted runner minutes are free, while private repositories retain deliberate cost control. For this public Marketplace repository, pull requests run hosted CI when opened, reopened, synchronized, or retargeted onto a different base. Draft status does not suppress that validation. Draft/ready transitions do not trigger or cancel duplicate validation, and title/body-only edits neither allocate a runner nor cancel active validation. Ordinary merge still requires a full hosted validation run green on the exact current PR head after the current base ref was established. This repository's diff-dependent validation remains oriented to `main`; retargeting away from `main` is outside the ordinary merge path rather than something the lane claims to validate as a fully base-aware integration.
 
 The same slice fixes the demonstrated tracked-hook defect for hosted validation of merge commits: the hook must select the first parent rather than treating every parent token as one ref. It also updates the shipped tracked-hook standard and examples so adopters explicitly choose a public/free-minute lane or private/paid-minute lane instead of copying an implicit cost policy.
 
@@ -84,7 +84,7 @@ Update the skill guidance, adoption scenarios, repository certification, PR runb
 
 ## Planning-home README
 
-Add `.agents/plans/README.md` as a small point-of-use pointer because the repository has adopted `.agents/plans/` but previously lacked local orientation there. It states that active in-flight plans live flat in that directory, directs authors to the planning runbook and writing-plans guidance, and points artifact custody questions to the existing doctrine. It does not duplicate detailed custody policy, create a second status system, or copy Survival Simulator's repository-specific roadmap text.
+Add `.agents/plans/README.md` as a small point-of-use pointer because the repository has adopted `.agents/plans/` but previously lacked local orientation there. It states that active in-flight plans live in that directory, normally as flat files with clearly named grouping permitted for larger slices, directs authors to the planning runbook and writing-plans guidance, and points artifact custody questions to the existing doctrine. It does not duplicate detailed custody policy, create a second status system, or copy Survival Simulator's repository-specific roadmap text.
 
 ## Verification design
 

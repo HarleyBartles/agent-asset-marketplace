@@ -31,6 +31,8 @@ Choose only the starter assets that help, or use none:
 - [Private/paid-minute GitHub Actions hosted-gate example](assets/workflows/github-actions-hosted-gate-private-paid.yml) uses the same candidate-preserving invocation while skipping draft pull-request events and treating ready-for-review as the deliberate spend point. Each prerequisite step intentionally fails until adapted. Other CI providers may implement the same pledge directly.
 - [Optional bus target](assets/targets/repository_gate.py) can be copied and manually registered only when the repository separately adopts command-bus. It forwards one repository-owned candidate-preserving check command for the lane assigned by the repository; it is not an installer, bus ABI, or command registry.
 
+The two hosted-gate examples replace the retired generic `github-actions-hosted-gate.yml` asset.
+
 Assets become repository-owned when copied. Presence does not prove conformance. The hook, normalizer, workflow, and bus target can each be replaced independently if the repo's own approach meets its pinned requirements. V1 consumers continue to follow their pinned definition until an explicit upgrade.
 
 The gate runs in a disposable checkout so author-side ignored files are neither imported nor removed. Checks may leave disposable ignored outputs inside that checkout; maintained candidate changes and private-index changes reject the gate. Hosted CI checks the exact proposed head with the complete merge-blocking lane and its own explicit prerequisite setup.

@@ -8,7 +8,7 @@ The hosted workflow `.github/workflows/marketplace-validation.yml` checks out an
 REPO_STANDARDS_HOSTED_COMMIT=<exact-proposed-commit-sha> githooks/pre-commit
 ```
 
-The hook reads `.agents/contracts/repo-standards-commands.json`. Its `local-check` vector runs candidate-owned `tools/run.py commit-gate --check`; its `hosted-check` vector runs candidate-owned `tools/run.py ci --check`. The hook never runs an apply target. The complete `ci` lane currently expands through `python-runtime`, `normalize`, `lint`, `format`, `validate-fast`, `repo-standards-fast`, `inventory`, `marketplace`, `tests-fast`, `validate-skill-scripts`, `validate-tool-cli`, `tests-integration`, and `tests-shipping`.
+The hook reads `.agents/contracts/repo-standards-commands.json`. Its `local-check` vector runs candidate-owned `tools/run.py commit-gate --check`; its `hosted-check` vector runs candidate-owned `tools/run.py ci --check`. The hook never runs an apply target. The complete `ci` lane expansion is owned by the candidate's `tools/run.py` target registry rather than duplicated here.
 
 ## Local and hosted sequences
 

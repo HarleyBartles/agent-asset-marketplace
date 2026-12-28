@@ -99,6 +99,18 @@ def test_lane_push_trigger_is_scoped_to_a_protected_integration_branch(lane: str
     assert push.get("branches") == ["main"]
 
 
+def test_expression_evaluator_preserves_operator_like_text_as_data() -> None:
+    context = pull_request_context(
+        "edited",
+        changes={"base": {"ref": {"from": "a||b  true"}}},
+    )
+
+    assert evaluate("github.event.changes.base.ref.from == 'a||b  true'", context) is True
+    assert evaluate("'a||b  true' == github.event.changes.base.ref.from", context) is True
+    assert evaluate("github.event.changes.base.ref.from != ''", context) is True
+    assert interpolate("${{ github.event.changes.base.ref.from }}", context) == "a||b  true"
+
+
 @pytest.mark.parametrize(("lane", "filename"), LANES)
 def test_lane_filtering_matches_its_cost_policy(lane: str, filename: str) -> None:
     workflow = _workflow(filename)
@@ -118,10 +130,10 @@ def test_lane_filtering_matches_its_cost_policy(lane: str, filename: str) -> Non
     base_changes = {"base": {"ref": {"from": "release"}}}
     assert _runs(workflow, pull_request_context("edited", changes=base_changes)) is True
     assert _runs(workflow, pull_request_context("edited", draft=True, changes=base_changes)) is (lane == "public")
+    assert _runs(workflow, pull_request_context("edited", draft=True, changes={"title": {"from": "old"}})) is False
 
     ready = pull_request_context("ready_for_review", draft=False)
-    if lane == "private":
-        assert _runs(workflow, ready) is True
+    assert _runs(workflow, ready) is True
 
 
 @pytest.mark.parametrize(("lane", "filename"), LANES)

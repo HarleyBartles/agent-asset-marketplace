@@ -43,20 +43,60 @@ def _loose_equal(left: Any, right: Any) -> bool:
     return not (math.isnan(left_number) or math.isnan(right_number)) and left_number == right_number
 
 
+GITHUB_REFERENCE = re.compile(r"github(?:\.[A-Za-z_][\w-]*)+")
+
+
 def evaluate(expression: str, context: dict[str, Any]) -> Any:
     """Evaluate the small GitHub expression subset used by these workflows."""
     expression = expression.strip()
     if expression.startswith("${{") and expression.endswith("}}"):
         expression = expression[3:-2].strip()
 
-    def substitute(match: re.Match[str]) -> str:
-        return repr(_lookup(context, match.group(0).removeprefix("github.")))
+    replacements: dict[str, str] = {}
 
-    python_expression = re.sub(r"github(?:\.[A-Za-z_][\w-]*)+", substitute, expression)
+    def replacement_token(value: Any) -> str:
+        token = f"__workflow_value_{len(replacements)}__"
+        replacements[token] = repr(value)
+        return token
+
+    skeleton: list[str] = []
+    index = 0
+    while index < len(expression):
+        if expression[index] == "'":
+            index += 1
+            characters: list[str] = []
+            while index < len(expression):
+                if expression[index] == "'":
+                    if index + 1 < len(expression) and expression[index + 1] == "'":
+                        characters.append("'")
+                        index += 2
+                        continue
+                    break
+                characters.append(expression[index])
+                index += 1
+            if index >= len(expression):
+                raise AssertionError("Unterminated string literal in workflow expression")
+            index += 1
+            skeleton.append(replacement_token("".join(characters)))
+            continue
+
+        github_match = GITHUB_REFERENCE.match(expression, index)
+        if github_match:
+            lookup_path = github_match.group(0).removeprefix("github.")
+            skeleton.append(replacement_token(_lookup(context, lookup_path)))
+            index = github_match.end()
+            continue
+
+        skeleton.append(expression[index])
+        index += 1
+
+    python_expression = "".join(skeleton)
     python_expression = python_expression.replace("||", " or ").replace("&&", " and ")
     python_expression = re.sub(r"\bfalse\b", "False", python_expression, flags=re.IGNORECASE)
     python_expression = re.sub(r"\btrue\b", "True", python_expression, flags=re.IGNORECASE)
     python_expression = re.sub(r"\s+", " ", python_expression)
+    for token, literal in replacements.items():
+        python_expression = python_expression.replace(token, literal)
     tree = ast.parse(python_expression, mode="eval")
 
     def visit(node: ast.AST) -> Any:

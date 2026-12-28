@@ -41,7 +41,7 @@ jobs:
           fetch-depth: 0
 
       - name: Fetch origin/main
-        run: git fetch origin main
+        run: git fetch origin '+refs/heads/main:refs/remotes/origin/main'
 
       - name: Verify checked out commit for hosted parity
         id: verify-hosted-commit

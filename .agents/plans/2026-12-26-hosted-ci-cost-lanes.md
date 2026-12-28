@@ -120,6 +120,10 @@ Expected: the tracked hook runs the complete candidate gate and the commit succe
 - Modify: `skills/tracked-repo-hooks/SKILL.md`
 - Modify: `skills/tracked-repo-hooks/references/standard.md`
 - Modify: `skills/tracked-repo-hooks/tests/evaluator-only/adoption-scenarios.md`
+- Modify: `skills/tracked-repo-hooks/tests/assets/test_lane_policy_standard.py`
+- Modify: `skills/repo-worker-base/references/repository-validation-contract.md`
+- Modify: `skills/using-superpowers-plus/tests/pressure/ci-parity.md`
+- Modify: `skills/using-superpowers-plus/tests/pressure/workflow-inventory.md`
 - Modify: `.agents/contracts/standards-certification.md`
 - Modify: `.agents/runbooks/pr.md`
 - Create: `.agents/plans/README.md`
@@ -199,7 +203,7 @@ Make these documentation changes together:
 - `skills/tracked-repo-hooks/tests/evaluator-only/adoption-scenarios.md`: update expected adoption decisions so evaluators must choose and justify a cost lane rather than copy a generic workflow.
 - `.agents/contracts/standards-certification.md`: state that this public repository uses the public/free-minute lane, describe the exact-head full-run evidence rule, and keep the existing definition-pin language truthful without inventing a future pin.
 - `.agents/runbooks/pr.md`: replace any implication that draft means no CI with the public-lane rule; state that ordinary merge requires a full hosted validation run green on the exact current head, metadata-only skipped runs are not green, and exceptions require explicit human authorization plus recorded evidence.
-- `.agents/plans/README.md`: add a short pointer saying active in-flight plans live flat in this directory, directing authors to the planning runbook/writing-plans guidance, and routing custody decisions to existing doctrine without duplicating it.
+- `.agents/plans/README.md`: add a short pointer saying active in-flight plans live in this directory, normally as flat files with clearly named grouping permitted for larger slices, directing authors to the planning runbook/writing-plans guidance, and routing custody decisions to existing doctrine without duplicating it.
 
 - [x] **Step 7: Run focused workflow, asset, hook, and shipping tests before regeneration**
 
