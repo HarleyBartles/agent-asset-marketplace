@@ -32,7 +32,7 @@ Review the actual diff against the plan, applicable playbooks, doctrine, and con
 
 ## Local commands and paths
 
-Use `py -3 tools/run.py ci --check` only for uncommitted verification or diagnosis; the normal commit hook proves the staged tree.
+Use `py -3.12 tools/run.py ci --check` only for uncommitted full-gate verification or diagnosis; the normal commit hook proves the staged tree through the fast candidate lane, and hosted exact-head `ci` is merge evidence.
 
 ## Evidence contract
 

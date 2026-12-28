@@ -17,7 +17,7 @@ This document defines source custody, product composition, and generated package
 
 One skill may appear in multiple plugin definitions. Distinct source IDs may share an installed skill name when their authored behavior differs. A shared resource is copied into each declared skill at its package-relative destination; installed plugins resolve no path outside their own package.
 
-Run `py -3 tools/run.py marketplace --apply` to build packages and regenerate the marketplace catalog. Run `py -3 tools/run.py marketplace --check` to detect missing, stale, or unexpected package output without writing. The build is deterministic and preserves independent sources under `src/packages/`.
+Run `py -3.12 tools/run.py marketplace --apply` to build packages and regenerate the marketplace catalog. Run `py -3.12 tools/run.py marketplace --check` to detect missing, stale, or unexpected package output without writing. The build is deterministic and preserves independent sources under `src/packages/`.
 
 `dist/` is the committed generated output root for assets distributed by this repository. It is not an editable source tree.
 
@@ -30,8 +30,8 @@ First-party describes current source custody and responsibility. It does not era
 1. Create or update canonical source under `skills/<skill-id>/` and shared materials under `shared/`.
 2. Declare product membership and resource destinations in the relevant `src/plugin-definitions/<plugin>/contents.json` files.
 3. Run the focused skill tests, build tests, or package tests owned by the changed behavior.
-4. Run `py -3 tools/run.py marketplace --apply` to build and regenerate marketplace metadata.
-5. Run focused checks. The tracked hook runs the three repository-owned suites once on the final commit.
+4. Run `py -3.12 tools/run.py marketplace --apply` to build and regenerate marketplace metadata.
+5. Run focused checks. The tracked hook runs the fast candidate lane on the final commit; hosted exact-head CI runs the complete test lanes.
 
 ## Product metadata
 

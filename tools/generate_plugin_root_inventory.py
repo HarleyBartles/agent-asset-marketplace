@@ -122,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
     if current != expected:
         raise ValueError(
             f"{PLUGIN_ROOT_INVENTORY_PATH.relative_to(ROOT)} is stale; "
-            "run py -3 tools/generate_plugin_root_inventory.py --apply"
+            "run py -3.12 tools/generate_plugin_root_inventory.py --apply"
         )
     print(f"OK {PLUGIN_ROOT_INVENTORY_PATH.relative_to(ROOT)}")
     print("OK plugin root inventory: current")

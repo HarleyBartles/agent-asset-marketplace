@@ -10,7 +10,7 @@ Every plugin is a self-contained installable package. Build copies selected skil
 
 Skill-to-plugin membership lives in `src/plugin-definitions/<plugin>/contents.json`; one skill may be selected by several plugins. Resource names resolve through the root resource catalog and each destination is relative to its packaged skill. Provenance and license notices follow the source into every package that includes it.
 
-Run `py -3 tools/run.py marketplace --apply` to build and regenerate the marketplace. Run `py -3 tools/run.py marketplace --check` for a non-mutating freshness check. `py -3 tools/run.py ci --check` is the full repository gate; normal commits use the tracked hook.
+Run `py -3.12 tools/run.py marketplace --apply` to build and regenerate the marketplace. Run `py -3.12 tools/run.py marketplace --check` for a non-mutating freshness check. `py -3.12 tools/run.py ci --check` is the complete repository gate; normal commits use the tracked hook's fast `commit-gate` lane.
 
 `dist/plugins/*/references/bundle-manifest.json`, product summaries, marketplace manifests, inventories, and indexes are generated or compatibility surfaces. They do not define source custody or membership.
 

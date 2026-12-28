@@ -1,5 +1,18 @@
 {
-  "check": [
-    ["@python", "tools/run.py", "ci", "--check"]
+  "local-check": [
+    [
+      "@python",
+      "tools/run.py",
+      "commit-gate",
+      "--check"
+    ]
+  ],
+  "hosted-check": [
+    [
+      "@python",
+      "tools/run.py",
+      "ci",
+      "--check"
+    ]
   ]
 }

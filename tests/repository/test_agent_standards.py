@@ -51,7 +51,12 @@ def adopting_repo(tmp_path: Path) -> Path:
     }
     (contract_dir / "operating-standards.json").write_text(json.dumps(subscriptions), encoding="utf-8")
     (contract_dir / "repo-standards-commands.json").write_text(
-        json.dumps({"check": [["@python", "tools/run.py", "ci", "--check"]]}),
+        json.dumps(
+            {
+                "local-check": [["@python", "tools/run.py", "commit-gate", "--check"]],
+                "hosted-check": [["@python", "tools/run.py", "ci", "--check"]],
+            }
+        ),
         encoding="utf-8",
     )
     certifications = ["# Standards certification", "", "Status: not yet certified.", ""]
@@ -131,6 +136,9 @@ def test_checked_in_tracked_hook_pin_resolves_its_definition() -> None:
 
     assert result.returncode == 0, result.stderr
     assert "disposable checkout" in result.stdout
+    assert "local hook depth" in result.stdout
+    assert "public/free-minute" in result.stdout
+    assert "private/paid-minute" in result.stdout
 
 
 @pytest.mark.parametrize("unexpected_id", ["command-bus", "repo-plugin-subscriptions", "marketplace-registry"])
@@ -196,7 +204,7 @@ def test_checker_rejects_unreadable_subscription_json(adopting_repo: Path) -> No
     assert "is not readable JSON" in result.stderr
 
 
-def test_checker_accepts_the_check_only_hook_command_contract(adopting_repo: Path) -> None:
+def test_checker_accepts_the_local_and_hosted_hook_command_contract(adopting_repo: Path) -> None:
     result = run_checker(adopting_repo)
     assert result.returncode == 0, result.stderr
 
@@ -204,12 +212,55 @@ def test_checker_accepts_the_check_only_hook_command_contract(adopting_repo: Pat
 @pytest.mark.parametrize(
     ("mutation", "diagnostic"),
     [
-        ({"apply": [["@python", "tools/run.py", "ci", "--apply"]]}, "unknown field(s): apply"),
-        ({"generated_paths": []}, "unknown field(s): generated_paths"),
-        ({"check": []}, "check must be a non-empty array"),
-        ({"check": [["python", "tools/run.py", "ci", "--check"]]}, "must be exactly"),
-        ({"check": [["@python", "tools/run.py", "ci", "--check", "--diagnostics"]]}, "must be exactly"),
-        ({"check": [["@python", "tools/run.py", "ci", "--apply"]]}, "must be exactly"),
+        ({"check": [["@python", "tools/run.py", "ci", "--check"]]}, "unknown field(s): check"),
+        (
+            {
+                "local-check": [["@python", "tools/run.py", "commit-gate", "--check"]],
+                "hosted-check": [["@python", "tools/run.py", "ci", "--check"]],
+                "apply": [["@python", "tools/run.py", "commit-gate", "--apply"]],
+            },
+            "unknown field(s): apply",
+        ),
+        (
+            {
+                "hosted-check": [["@python", "tools/run.py", "ci", "--check"]],
+            },
+            "local-check",
+        ),
+        (
+            {
+                "local-check": [["@python", "tools/run.py", "commit-gate", "--check"]],
+            },
+            "hosted-check",
+        ),
+        (
+            {
+                "local-check": [["python", "tools/run.py", "commit-gate", "--check"]],
+                "hosted-check": [["@python", "tools/run.py", "ci", "--check"]],
+            },
+            "must be exactly",
+        ),
+        (
+            {
+                "local-check": [["@python", "tools/run.py", "commit-gate", "--check", "--diagnostics"]],
+                "hosted-check": [["@python", "tools/run.py", "ci", "--check"]],
+            },
+            "must be exactly",
+        ),
+        (
+            {
+                "local-check": [["@python", "tools/run.py", "commit-gate", "--apply"]],
+                "hosted-check": [["@python", "tools/run.py", "ci", "--check"]],
+            },
+            "must be exactly",
+        ),
+        (
+            {
+                "local-check": [["@python", "tools/run.py", "commit-gate", "--check"]],
+                "hosted-check": [["@python", "tools/run.py", "ci", "--apply"]],
+            },
+            "must be exactly",
+        ),
     ],
 )
 def test_checker_rejects_mutative_or_malformed_hook_command_contract(

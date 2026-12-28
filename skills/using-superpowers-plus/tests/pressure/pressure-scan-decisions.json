@@ -118,27 +118,27 @@
   },
   {
     "path": ".agents/runbooks/code-review.md",
-    "line": 23,
+    "line": 35,
     "pattern": "portable-repo-command",
-    "context": "Use `py -3 tools/run.py ci --check` only for uncommitted verification or diagnosis; the normal commit hook proves the staged tree.",
+    "context": "Use `py -3.12 tools/run.py ci --check` only for uncommitted full-gate verification or diagnosis; the normal commit hook proves the staged tree through the fast candidate lane, and hosted exact-head `ci` is merge evidence.",
     "classification": "repo-local",
     "owner": "runbook-playbook contract",
     "reason": "Repository-local composition guidance required by the approved runbook and playbook contract."
   },
   {
     "path": ".agents/runbooks/implementing.md",
-    "line": 24,
+    "line": 37,
     "pattern": "portable-repo-command",
-    "context": "Canonical plugin source lives under `skills/` and plugin definitions. Use `py -3 tools/run.py marketplace --apply` after source changes; Codex fetches consumer plugin payloads from their Git sources.",
+    "context": "Canonical skill source lives under `skills/`, reusable resources under `shared/`, and product membership under `src/plugin-definitions/`. Use `py -3.12 tools/run.py marketplace --apply` after source changes, then refresh installed projections when needed.",
     "classification": "repo-local",
     "owner": "runbook-playbook contract",
     "reason": "Repository-local composition guidance required by the approved runbook and playbook contract."
   },
   {
     "path": ".agents/runbooks/implementing.md",
-    "line": 26,
+    "line": 39,
     "pattern": "portable-repo-command",
-    "context": "When repo-local runtime subagent profiles under `.agents/agents/` change, run `py -3 tools/run.py runtime-agents --apply` from the worktree and restart the IDE before dispatching a changed profile.",
+    "context": "When repo-local runtime subagent profiles under `.agents/agents/` change, run `py -3.12 tools/run.py runtime-agents --apply` from the worktree and restart the IDE before dispatching a changed profile.",
     "classification": "repo-local",
     "owner": "runbook-playbook contract",
     "reason": "Repository-local composition guidance required by the approved runbook and playbook contract."
@@ -154,45 +154,45 @@
   },
   {
     "path": ".agents/playbooks/marketplace-generation.md",
-    "line": 23,
+    "line": 34,
     "pattern": "portable-repo-command",
-    "context": "Run `py -3 tools/run.py marketplace --apply` after changes to canonical plugin skills, per-pack provenance, bundle manifests, or plugin manifests. Consumer plugins are updated through Codex Marketplace Upgrade; there is no consumer skill projection step.",
+    "context": "Run `py -3.12 tools/run.py marketplace --apply` after changes to `skills/`, `shared/`, or `src/plugin-definitions/`.",
     "classification": "repo-local",
     "owner": "runbook-playbook contract",
     "reason": "Repository-local composition guidance required by the approved runbook and playbook contract."
   },
   {
     "path": ".agents/playbooks/marketplace-generation.md",
-    "line": 25,
+    "line": 36,
     "pattern": "portable-repo-command",
-    "context": "Editable inputs are canonical trees under `dist/plugins/<plugin>/skills/`, per-pack `SOURCE.md`, and plugin metadata. Derived manifests, indexes, bundle manifests, and `.agents/skills/` stay generator-owned. `py -3 tools/run.py ci --apply` is the full reconciliation route used by the commit hook; focused apply targets remain explicit rather than being attributed to `marketplace --apply` alone.",
+    "context": "Editable inputs are canonical skills under `skills/`, reusable resources under `shared/`, and plugin definitions under `src/plugin-definitions/`. `py -3.12 tools/build_marketplace.py --apply` assembles complete plugin packages under `dist/plugins/`; the marketplace target also updates catalog and inventory surfaces. Manifests, bundle manifests, and built plugin trees stay generator-owned. Consumer plugin payloads are fetched and cached by the harness, not copied into `.agents/skills/`. `py -3.12 tools/run.py ci --apply` is the explicit full local reconciliation route; the commit hook uses check-only validation lanes and never repairs or stages output.",
     "classification": "repo-local",
     "owner": "runbook-playbook contract",
     "reason": "Repository-local composition guidance required by the approved runbook and playbook contract."
   },
   {
     "path": ".agents/playbooks/repo-doctrine.md",
-    "line": 26,
+    "line": 37,
     "pattern": "portable-repo-command",
-    "context": "Canonical validation is `py -3 tools/run.py ci --check`; marketplace reconciliation is `py -3 tools/run.py marketplace --apply`. Review entry is `REVIEW.md`, contribution entry is `CONTRIBUTING.md`, and publication proof is an open PR or explicitly authorized direct-main commit.",
+    "context": "Canonical complete validation is `py -3.12 tools/run.py ci --check`; the normal commit hook runs the fast `commit-gate` lane. Marketplace reconciliation is `py -3.12 tools/run.py marketplace --apply`. Review entry is `REVIEW.md`, contribution entry is `CONTRIBUTING.md`, and publication proof is an open PR or explicitly authorized direct-main commit.",
     "classification": "repo-local",
     "owner": "runbook-playbook contract",
     "reason": "Repository-local composition guidance required by the approved runbook and playbook contract."
   },
   {
     "path": ".agents/playbooks/skill-authoring.md",
-    "line": 24,
+    "line": 36,
     "pattern": "portable-repo-command",
-    "context": "Scaffold through `writing-skills/scripts/new_skill.py`, regenerate marketplace-wide changes with `py -3 tools/run.py marketplace --apply`, and refresh installed skills through the canonical marketplace target. MCP wrapper skills use the `using-<x>-mcp` name, a reference router, `agents/openai.yaml`, an icon, and a tool-surface reference.",
+    "context": "Scaffold through `writing-skills/scripts/new_skill.py`, regenerate marketplace-wide changes with `py -3.12 tools/run.py marketplace --apply`, and refresh installed skills through the canonical marketplace target. MCP wrapper skills use the `using-<x>-mcp` name, a reference router, `agents/openai.yaml`, an icon, and a tool-surface reference.",
     "classification": "repo-local",
     "owner": "runbook-playbook contract",
     "reason": "Repository-local composition guidance required by the approved runbook and playbook contract."
   },
   {
     "path": ".agents/playbooks/testing.md",
-    "line": 22,
+    "line": 34,
     "pattern": "portable-repo-command",
-    "context": "Run focused tests with `py -3 -m pytest tests/<file>.py -v`. Contract tests live under `tests/`. Marketplace generation correctness requires `py -3 tools/run.py marketplace --apply`; the complete local gate is `py -3 tools/run.py ci --check`, while normal commits rely on the tracked hook. Source-custody, plugin-shape, manifest, provenance, or generated-zip changes require the full marketplace rebuild.",
+    "context": "Run focused tests from the changed skill's `skills/<skill-id>/tests/` directory. Pressure cases are evaluated with the relevant skill; their run results remain transient. Canonical test lanes are `tests-fast` for measured fast build/repository behavior, `tests-integration` for Git, hook, nested-pytest, and slower end-to-end behavior, and `tests-shipping` for packaged output. `tests-build` and `tests-repository` remain focused compatibility suites. The commit hook runs `tests-fast`; hosted exact-head CI runs all three canonical lanes. The pressure-runner unit suite is `tests/evaluation-harness/` and runs when its tooling changes. Marketplace generation correctness requires `py -3.12 tools/run.py marketplace --check`; normal commits rely on the tracked hook for the fast candidate lane. Default pytest discovery covers the build, repository, and shipping directories.",
     "classification": "repo-local",
     "owner": "runbook-playbook contract",
     "reason": "Repository-local composition guidance required by the approved runbook and playbook contract."
