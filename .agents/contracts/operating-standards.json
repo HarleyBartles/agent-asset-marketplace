@@ -32,7 +32,7 @@
       "id": "tracked-validation-hook",
       "source": {
         "repository": "https://github.com/HarleyBartles/agent-asset-marketplace.git",
-        "commit": "b6627f71a46100e67359756aea07ae0cfb1d6ce8",
+        "commit": "d3bcfff295747cc4187fa145f70e0b1ac7c79b26",
         "definition": "skills/tracked-repo-hooks/references/standard.md"
       },
       "certification": ".agents/contracts/standards-certification.md#tracked-validation-hook"
