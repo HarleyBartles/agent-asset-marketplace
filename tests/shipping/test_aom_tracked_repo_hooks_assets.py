@@ -38,10 +38,14 @@ def test_tracked_hook_skill_is_packaged_byte_identically_with_optional_assets() 
         "assets/normalization/normalize_text.py",
         "assets/normalization/gitattributes.example",
         "assets/targets/repository_gate.py",
-        "assets/workflows/github-actions-hosted-gate.yml",
+        "assets/workflows/github-actions-hosted-gate-public-free.yml",
+        "assets/workflows/github-actions-hosted-gate-private-paid.yml",
     ):
         assert (generated / relative).is_file(), relative
     assert not (generated / "tests/evaluator-only").exists()
+    retired = "assets/workflows/github-actions-hosted-gate.yml"
+    assert not (canonical / retired).exists()
+    assert not (generated / retired).exists()
 
 
 def test_generated_package_assets_run_from_an_isolated_consumer(tmp_path: Path) -> None:
@@ -66,7 +70,7 @@ def test_generated_package_assets_run_from_an_isolated_consumer(tmp_path: Path) 
         "tools/normalize_text.py": "assets/normalization/normalize_text.py",
         "githooks/pre-commit": "assets/hooks/pre-commit",
         "tools/targets/repository_gate.py": "assets/targets/repository_gate.py",
-        ".github/workflows/hosted-gate.yml": "assets/workflows/github-actions-hosted-gate.yml",
+        ".github/workflows/hosted-gate.yml": "assets/workflows/github-actions-hosted-gate-public-free.yml",
     }
     for destination, source in deployed.items():
         target = consumer / destination

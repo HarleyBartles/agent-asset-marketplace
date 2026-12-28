@@ -37,3 +37,5 @@ def test_standard_describes_free_and_paid_ci_pairings_without_inferring_hook_dep
     assert "fuller local profile may protect scarce paid hosted minutes" in text
     assert "runner-spend timing" in text
     assert "do not automatically imply local hook depth" in text
+    assert "base-changing edit invalidates earlier validation" in text
+    assert "unfiltered all-branch push trigger" in text

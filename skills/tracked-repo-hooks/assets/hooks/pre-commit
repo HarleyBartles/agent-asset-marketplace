@@ -26,8 +26,7 @@ if [[ "$MODE" == hosted ]]; then
   HEAD_COMMIT=$(git rev-parse HEAD) || fail 'hosted gate cannot resolve HEAD'
   [[ "$HEAD_COMMIT" == "$REQUESTED_COMMIT" ]] || fail "hosted commit $REQUESTED_COMMIT does not match checkout HEAD $HEAD_COMMIT"
   CANDIDATE_TREE=$(git rev-parse "$REQUESTED_COMMIT^{tree}") || fail 'hosted commit has no tree'
-  parent_line=$(git rev-list --parents -n 1 "$REQUESTED_COMMIT" 2>/dev/null || true)
-  read -r _ VALIDATION_PARENT <<< "$parent_line"
+  VALIDATION_PARENT=$(git rev-parse --verify "$REQUESTED_COMMIT^1" 2>/dev/null || true)
 else
   CANDIDATE_TREE=$(git write-tree 2>/dev/null) || fail 'cannot snapshot the candidate index tree'
   VALIDATION_PARENT=$(git rev-parse --verify HEAD 2>/dev/null || true)

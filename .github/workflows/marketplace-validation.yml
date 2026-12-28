@@ -4,9 +4,9 @@ on:
   pull_request:
     types:
       - opened
-      - synchronize
       - reopened
-      - ready_for_review
+      - synchronize
+      - edited
   push:
     branches:
       - main
@@ -16,13 +16,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: marketplace-validation-${{ github.ref }}
+  # A metadata-only edit must not cancel active validation for the same PR.
+  group: marketplace-validation-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name == 'pull_request' && github.event.action == 'edited' && github.event.changes.base.ref.from == '' && github.run_id || 'validation' }}
   cancel-in-progress: true
 
 jobs:
   marketplace-validation:
+    # Keep the check context static while skipping metadata-only edits before runner allocation.
     name: marketplace-validation
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
+    if: >-
+      ${{ github.event_name != 'pull_request' ||
+          (github.event.action != 'edited' ||
+           github.event.changes.base.ref.from != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -36,7 +41,7 @@ jobs:
           fetch-depth: 0
 
       - name: Fetch origin/main
-        run: git fetch origin main
+        run: git fetch origin '+refs/heads/main:refs/remotes/origin/main'
 
       - name: Verify checked out commit for hosted parity
         id: verify-hosted-commit
