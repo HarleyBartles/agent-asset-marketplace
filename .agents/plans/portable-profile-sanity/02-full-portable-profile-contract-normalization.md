@@ -8,7 +8,7 @@
 
 **Tech Stack:** Markdown subagent profiles, Python installer scripts, pytest semantic instruction tests, repository validation, and deterministic Marketplace generation.
 
-**Execution Strategy:** pending human selection - recommendation: `executing-plans`, because the contract wording is tightly coupled across profiles, orchestration guidance, tests, packaging docs, and generated output; fresh task contexts would pay a high reconstruction cost for little isolation benefit. A whole-branch independent review remains required before publication. Do not execute before the selected lane is recorded here.
+**Execution Strategy:** `executing-plans` - human-selected native lane because the contract wording is tightly coupled across profiles, orchestration guidance, tests, packaging docs, and generated output; fresh task contexts would pay a high reconstruction cost for little isolation benefit. A whole-branch independent review remains required before publication.
 
 **Status:** in-flight
 
