@@ -4,7 +4,7 @@ Status: completed-awaiting-retirement; approved by the user on 2026-12-26.
 
 ## Purpose
 
-Hosted validation should start early where GitHub-hosted runner minutes are free, while private repositories retain deliberate cost control. For this public Marketplace repository, pull requests run hosted CI when opened, reopened, synchronized, or retargeted onto a different base. Draft status does not suppress that validation. Draft/ready transitions do not trigger or cancel duplicate validation, and title/body-only edits neither allocate a runner nor cancel active validation. Ordinary merge still requires a full hosted validation run green on the exact current PR head.
+Hosted validation should start early where GitHub-hosted runner minutes are free, while private repositories retain deliberate cost control. For this public Marketplace repository, pull requests run hosted CI when opened, reopened, synchronized, or retargeted onto a different base. Draft status does not suppress that validation. Draft/ready transitions do not trigger or cancel duplicate validation, and title/body-only edits neither allocate a runner nor cancel active validation. Ordinary merge still requires a full hosted validation run green on the exact current PR head after the current base ref was established.
 
 The same slice fixes the demonstrated tracked-hook defect for hosted validation of merge commits: the hook must select the first parent rather than treating every parent token as one ref. It also updates the shipped tracked-hook standard and examples so adopters explicitly choose a public/free-minute lane or private/paid-minute lane instead of copying an implicit cost policy.
 
@@ -48,7 +48,7 @@ A pathological open-ready, convert-to-draft, convert-back-to-ready sequence can 
 
 ### Exact-head green rule
 
-A metadata-only skipped workflow is not validation evidence. Before ordinary merge, an agent must identify a full hosted validation run that completed successfully on the exact current PR head. Missing, pending, failed, stale-head, or metadata-only skipped checks are not green. A code change invalidates the prior result; a title/body-only edit does not.
+A metadata-only skipped workflow is not validation evidence. Before ordinary merge, an agent must identify a full hosted validation run that completed successfully on the exact current PR head after the current base ref was established. Missing, pending, failed, stale-head, stale-base, or metadata-only skipped checks are not green. A code change invalidates the prior result; a base-changing edit invalidates earlier validation even when the head SHA is unchanged; a title/body-only edit does not.
 
 Branch protection or rulesets remain an adopter-owned hardening choice. They are not required by the standard and are not enabled for this repository in this slice.
 
@@ -68,7 +68,7 @@ The same fix applies to the repository hook and the shipped starter asset. Focus
 
 ## Standards and asset design
 
-The `tracked-repo-hooks` standard continues to require one complete candidate-preserving gate with Windows local and Linux hosted parity. It adds cost-lane guidance without weakening that parity pledge:
+The `tracked-repo-hooks` standard requires exact-candidate protection and exact-head hosted full validation. After integration with the upstream fast-commit hook slice, local hook depth is an explicit certified repository policy rather than a universal complete-gate parity requirement. This slice adds cost-lane guidance without making free/paid hosted lane names imply local hook depth:
 
 - adopters explicitly choose public/free-minute or private/paid-minute pull-request trigger behavior;
 - draft suppression belongs only to the private/paid-minute lane;
@@ -102,7 +102,7 @@ The shipped public and private workflow examples receive behavior-focused asset 
 
 Hook tests create real Git histories. They prove a merge commit no longer fails validation-parent setup and selects its first parent, an ordinary commit still selects its only parent, and a root commit follows the unborn path. Both the repository hook integration tests and portable starter-asset tests cover the fixed behavior where practical.
 
-Before implementation, write or update failing tests that expose the current workflow and hook defects. After source edits, run the focused tests, regenerate generated marketplace output through the canonical apply path, and let the tracked hook execute the complete candidate gate. Hosted CI then proves the Linux counterpart on the exact PR head.
+Before implementation, write or update failing tests that expose the current workflow and hook defects. After source edits, run the focused tests, regenerate generated marketplace output through the canonical apply path, and let the tracked hook execute its certified candidate lane. Run the complete `ci --check` lane when full local evidence is needed; hosted CI remains the exact-head full validation gate on the PR head.
 
 ## Source and implementation scope
 
@@ -124,6 +124,6 @@ Implementation should use two substantive commits after the approved specificati
 
 ## Exclusions and handoff
 
-This change does not enable branch protection or a merge queue, migrate consumer repositories, alter installed user plugin copies, weaken complete-gate coverage, make validation optional, or add automatic hook repair. It does not attempt dynamic repository-visibility detection or API-based suppression of duplicate ready events.
+This change does not enable branch protection or a merge queue, migrate consumer repositories, alter installed user plugin copies, weaken exact-head hosted full-gate merge evidence, make validation optional, or add automatic hook repair. It does not attempt dynamic repository-visibility detection or API-based suppression of duplicate ready events.
 
 After human approval of this specification, the implementation plan resolves exact file-by-file tasks, test ownership, expression-test structure, asset naming, and publication sequence against live source. The completing slice promotes durable rules into the canonical standard and repository guidance and follows repository planning-artifact custody.

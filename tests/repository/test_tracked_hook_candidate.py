@@ -1,17 +1,20 @@
 from __future__ import annotations
 
-import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 
+pytestmark = pytest.mark.integration
+
 ROOT = Path(__file__).resolve().parents[2]
 HOOK = ROOT / "githooks" / "pre-commit"
 ADAPTER = ROOT / "tools" / "hook_gate_adapter.sh"
+CONTRACT = ROOT / ".agents" / "contracts" / "repo-standards-commands.json"
 
 
 def _env(**overrides: str) -> dict[str, str]:
@@ -71,8 +74,14 @@ def _setup_repo(tmp_path: Path, *, reject: bool = False) -> Path:
     (tools / "run.py").write_text(
         "import os, subprocess, sys\n"
         "from pathlib import Path\n"
-        "if sys.argv[1:] != ['ci', '--check']:\n"
+        "mode = os.environ.get('REPO_STANDARDS_GATE_MODE')\n"
+        "expected = {'local': ['commit-gate', '--check'], 'hosted': ['ci', '--check']}.get(mode)\n"
+        "if sys.argv[1:] != expected:\n"
         "    raise SystemExit(2)\n"
+        "targets = os.environ.get('HOOK_GATE_TARGETS')\n"
+        "if targets:\n"
+        "    invocation = mode + ':' + ' '.join(sys.argv[1:]) + '\\n'\n"
+        "    with open(targets, 'a', encoding='utf-8') as stream: stream.write(invocation)\n"
         "root = Path.cwd()\n"
         "trace = os.environ.get('HOOK_GATE_TRACE')\n"
         "if trace:\n"
@@ -90,8 +99,8 @@ def _setup_repo(tmp_path: Path, *, reject: bool = False) -> Path:
         "    raise SystemExit(17 if (root / 'reject-gate.txt').exists() else 0)\n"
         "if (root / 'reject-gate.txt').exists():\n"
         "    print('cheap repository check failed', file=sys.stderr)\n"
-        "    print('Repair: py -3 tools/run.py format --apply --files selected.txt', file=sys.stderr)\n"
-        "    print('Recheck: py -3 tools/run.py format --check --files selected.txt', file=sys.stderr)\n"
+        "    print('Repair: py -3.12 tools/run.py format --apply --files selected.txt', file=sys.stderr)\n"
+        "    print('Recheck: py -3.12 tools/run.py format --check --files selected.txt', file=sys.stderr)\n"
         "    raise SystemExit(17)\n"
         "if (root / 'build-gate.txt').exists():\n"
         "    (root / 'build').mkdir(exist_ok=True)\n"
@@ -103,10 +112,7 @@ def _setup_repo(tmp_path: Path, *, reject: bool = False) -> Path:
     )
     contracts = repo / ".agents" / "contracts"
     contracts.mkdir(parents=True)
-    (contracts / "repo-standards-commands.json").write_text(
-        json.dumps({"check": [["@python", "tools/run.py", "ci", "--check"]]}),
-        encoding="utf-8",
-    )
+    shutil.copyfile(CONTRACT, contracts / "repo-standards-commands.json")
     hooks = repo / "githooks"
     hooks.mkdir()
     shutil.copyfile(HOOK, hooks / "pre-commit")
@@ -208,8 +214,8 @@ def test_local_and_hosted_gates_fail_fast_on_the_same_candidate(tmp_path: Path) 
 
     assert local.returncode == 17, local.stdout + local.stderr
     assert "cheap repository check failed" in local.stderr
-    assert "Repair: py -3 tools/run.py format --apply --files selected.txt" in local.stderr
-    assert "Recheck: py -3 tools/run.py format --check --files selected.txt" in local.stderr
+    assert "Repair: py -3.12 tools/run.py format --apply --files selected.txt" in local.stderr
+    assert "Recheck: py -3.12 tools/run.py format --check --files selected.txt" in local.stderr
     assert _git(repo, "write-tree") == candidate_tree
     assert _git(repo, "show", ":candidate.txt") == "candidate content"
     assert observations.read_text(encoding="utf-8").splitlines() == [candidate_tree]
@@ -297,6 +303,86 @@ def test_staged_bus_script_is_used_instead_of_unstaged_replacement(tmp_path: Pat
     assert _git(repo, "status", "--short") == "M tools/run.py"
 
 
+def test_adapter_selects_python312_when_only_side_by_side_command_is_valid(tmp_path: Path) -> None:
+    repo = _setup_repo(tmp_path)
+    bin_dir = tmp_path / "python-bin"
+    bin_dir.mkdir()
+    actual_python = Path(sys.executable).as_posix()
+
+    def write_command(name: str, text: str) -> None:
+        command = bin_dir / name
+        command.write_text(text, encoding="utf-8", newline="\n")
+        command.chmod(0o755)
+
+    unsupported = "#!/usr/bin/env bash\nexit 1\n"
+    write_command("py", unsupported)
+    write_command("python3", unsupported)
+    write_command("python", unsupported)
+    write_command("python3.12", f'#!/usr/bin/env bash\nexec "{actual_python}" "$@"\n')
+    (repo / "candidate.txt").write_text("side-by-side python candidate\n", encoding="utf-8")
+    _git(repo, "add", "candidate.txt")
+    env = _env(PATH=str(bin_dir) + os.pathsep + os.environ.get("PATH", ""))
+
+    result = _run_hook(repo, env)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_local_hook_selects_commit_gate_and_hosted_hook_selects_ci(tmp_path: Path) -> None:
+    repo = _setup_repo(tmp_path)
+    targets = tmp_path / "targets.txt"
+    (repo / "candidate.txt").write_text("lane candidate\n", encoding="utf-8")
+    _git(repo, "add", "candidate.txt")
+    env = _env(HOOK_GATE_TARGETS=str(targets))
+
+    local = _run_hook(repo, env)
+
+    assert local.returncode == 0, local.stdout + local.stderr
+    assert targets.read_text(encoding="utf-8").splitlines() == ["local:commit-gate --check"]
+
+    _git(repo, "-c", "core.hooksPath=/dev/null", "commit", "--quiet", "-m", "record lane candidate", env=env)
+    head = _git(repo, "rev-parse", "HEAD", env=env)
+    _git(repo, "checkout", "--quiet", "--detach", head, env=env)
+    hosted_env = _env(**{**env, "REPO_STANDARDS_HOSTED_COMMIT": head})
+
+    hosted = _run_hook(repo, hosted_env)
+
+    assert hosted.returncode == 0, hosted.stdout + hosted.stderr
+    assert targets.read_text(encoding="utf-8").splitlines() == [
+        "local:commit-gate --check",
+        "hosted:ci --check",
+    ]
+
+
+def test_hook_timing_output_distinguishes_candidate_setup_and_gate_execution(tmp_path: Path) -> None:
+    repo = _setup_repo(tmp_path)
+    (repo / "candidate.txt").write_text("timing candidate\n", encoding="utf-8")
+    _git(repo, "add", "candidate.txt")
+
+    timed = _run_hook(repo, _env(REPO_HOOK_TIMING="1"))
+
+    assert timed.returncode == 0, timed.stdout + timed.stderr
+    output = timed.stdout + timed.stderr
+    stages = [
+        "candidate-tree",
+        "candidate-materialized",
+        "gate-started",
+        "gate-finished",
+        "mutation-check-finished",
+    ]
+    positions = []
+    for stage in stages:
+        position = output.find(f"[pre-commit timing] {stage}")
+        assert position >= 0, output
+        positions.append(position)
+    assert positions == sorted(positions)
+
+    untimed = _run_hook(repo, _env())
+
+    assert untimed.returncode == 0, untimed.stdout + untimed.stderr
+    assert "[pre-commit timing]" not in untimed.stdout + untimed.stderr
+
+
 @pytest.mark.parametrize("candidate_change", ["adapter-deletion", "invalid-contract"])
 def test_staged_adapter_and_contract_changes_fail_closed_without_using_worktree_replacements(
     tmp_path: Path, candidate_change: str
@@ -311,9 +397,17 @@ def test_staged_adapter_and_contract_changes_fail_closed_without_using_worktree_
         _git(repo, "add", "tools/hook_gate_adapter.sh")
         adapter.write_text("run_repository_check_gate() { return 0; }\n", encoding="utf-8")
     else:
-        declaration.write_text('{"check":[["@python","tools/run.py","ci","--apply"]]}\n', encoding="utf-8")
+        declaration.write_text(
+            '{"local-check":[["@python","tools/run.py","commit-gate","--apply"]],'
+            '"hosted-check":[["@python","tools/run.py","ci","--check"]]}\n',
+            encoding="utf-8",
+        )
         _git(repo, "add", ".agents/contracts/repo-standards-commands.json")
-        declaration.write_text('{"check":[["@python","tools/run.py","ci","--check"]]}\n', encoding="utf-8")
+        declaration.write_text(
+            '{"local-check":[["@python","tools/run.py","commit-gate","--check"]],'
+            '"hosted-check":[["@python","tools/run.py","ci","--check"]]}\n',
+            encoding="utf-8",
+        )
     candidate_tree = _git(repo, "write-tree")
 
     result = _run_hook(repo, _env(HOOK_GATE_TRACE=str(trace)))

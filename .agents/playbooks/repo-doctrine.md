@@ -34,7 +34,7 @@ Resolve the stated capabilities against skills available at runtime, under the b
 
 Edit the owning canonical marketplace source when consumers should inherit the change. Regenerate the marketplace after source edits. Root `AGENTS.md` and scoped doctrine remain law surfaces; this playbook contains procedures and pointers, not operative law.
 
-Canonical validation is `py -3 tools/run.py ci --check`; marketplace reconciliation is `py -3 tools/run.py marketplace --apply`. Review entry is `REVIEW.md`, contribution entry is `CONTRIBUTING.md`, and publication proof is an open PR or explicitly authorized direct-main commit.
+Canonical complete validation is `py -3.12 tools/run.py ci --check`; the normal commit hook runs the fast `commit-gate` lane. Marketplace reconciliation is `py -3.12 tools/run.py marketplace --apply`. Review entry is `REVIEW.md`, contribution entry is `CONTRIBUTING.md`, and publication proof is an open PR or explicitly authorized direct-main commit.
 
 ## Evidence contract
 

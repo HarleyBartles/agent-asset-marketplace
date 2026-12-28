@@ -16,7 +16,7 @@ RECORD_PATH = ".agents/contracts/operating-standards.json"
 CERTIFICATION_PATH = ".agents/contracts/standards-certification.md"
 SOURCE_REPOSITORY = "https://github.com/HarleyBartles/agent-asset-marketplace.git"
 SOURCE_COMMIT = "3d59506dbd7a02266dedc9251b396dd60e5cc37d"
-HOOK_SOURCE_COMMIT = "a9d9f280316a87ac66cb2653384bc30a683603f0"
+HOOK_SOURCE_COMMIT = "b6627f71a46100e67359756aea07ae0cfb1d6ce8"
 COMMIT_PATTERN = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
 STANDARD_DEFINITIONS = {
     "root-agent-router": "skills/agents-routing/references/standard.md",
@@ -164,15 +164,15 @@ def _check_hook_command_contract(repo_root: Path) -> list[str]:
     if not isinstance(declaration, dict):
         return [f"tracked-validation-hook: {relative} must be a JSON object"]
 
-    findings = _unknown_fields(declaration, {"check"}, relative)
-    commands = declaration.get("check")
-    expected = [["@python", "tools/run.py", "ci", "--check"]]
-    if not isinstance(commands, list) or not commands:
-        findings.append("tracked-validation-hook: command contract check must be a non-empty array")
-    elif commands != expected:
-        findings.append(
-            "tracked-validation-hook: command contract check must be exactly @python tools/run.py ci --check"
-        )
+    expected = {
+        "local-check": [["@python", "tools/run.py", "commit-gate", "--check"]],
+        "hosted-check": [["@python", "tools/run.py", "ci", "--check"]],
+    }
+    findings = _unknown_fields(declaration, set(expected), relative)
+    for key, commands in expected.items():
+        vector = " ".join(commands[0])
+        if declaration.get(key) != commands:
+            findings.append(f"tracked-validation-hook: command contract {key} must be exactly {vector}")
     return findings
 
 

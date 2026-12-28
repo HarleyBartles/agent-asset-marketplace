@@ -1,6 +1,9 @@
 [tool.pytest.ini_options]
 testpaths = ["tests/build", "tests/repository", "tests/shipping"]
 norecursedirs = [".*", "dist", "node_modules", "venv", "CVS", "_darcs", "{arch}", "*.egg"]
+markers = [
+    "integration: Git, hook, nested-pytest, multi-step filesystem, or slower end-to-end repository behavior",
+]
 
 [tool.ruff]
 line-length = 120

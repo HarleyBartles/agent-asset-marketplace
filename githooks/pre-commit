@@ -20,6 +20,11 @@ elif [[ $# -ne 0 ]]; then usage >&2; exit 2
 fi
 
 fail() { printf 'pre-commit: %s\n' "$*" >&2; exit 2; }
+hook_timing() {
+  if [[ "${REPO_HOOK_TIMING:-}" == "1" ]]; then
+    printf '[pre-commit timing] %s %s\n' "$1" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  fi
+}
 SOURCE_ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'not inside a Git checkout'
 SOURCE_ROOT=$(cd "$SOURCE_ROOT" && pwd -P)
 cd "$SOURCE_ROOT"
@@ -35,6 +40,7 @@ else
   CANDIDATE_TREE=$(git write-tree 2>/dev/null) || fail 'cannot snapshot the candidate index tree'
   VALIDATION_PARENT=$(git rev-parse --verify HEAD 2>/dev/null || true)
 fi
+hook_timing candidate-tree
 
 ORIGIN_REFS=$(git for-each-ref --format='%(refname) %(objectname)' refs/remotes/origin)
 COMMON_DIR=$(git rev-parse --git-common-dir)
@@ -61,6 +67,7 @@ GATE_STATUS=0
 GATE_MUTATED=0
 cleanup() {
   local prior=$?
+  hook_timing cleanup-entered
   trap - EXIT
   case "$GATE_ROOT/" in
     "$TEMP_PARENT/tracked-hook-candidate."*)
@@ -101,10 +108,12 @@ fi
 git -C "$GATE_ROOT" read-tree "$CANDIDATE_TREE" || fail 'cannot load candidate index tree'
 git -C "$GATE_ROOT" checkout-index --all --force || fail 'cannot materialize candidate files'
 GATE_INITIAL_TREE=$(git -C "$GATE_ROOT" write-tree) || fail 'cannot snapshot disposable candidate index'
+hook_timing candidate-materialized
 
 REPO_ROOT=$GATE_ROOT
 REPO_STANDARDS_STAGED_SNAPSHOT=1
-export REPO_ROOT REPO_STANDARDS_STAGED_SNAPSHOT
+REPO_STANDARDS_GATE_MODE=$MODE
+export REPO_ROOT REPO_STANDARDS_STAGED_SNAPSHOT REPO_STANDARDS_GATE_MODE
 cd "$GATE_ROOT"
 ADAPTER="$GATE_ROOT/tools/hook_gate_adapter.sh"
 [[ -f "$ADAPTER" ]] || fail 'candidate hook gate adapter is not configured'
@@ -112,8 +121,10 @@ source "$ADAPTER" || fail 'candidate hook gate adapter could not be loaded'
 declare -F run_repository_check_gate >/dev/null || fail 'candidate adapter must define run_repository_check_gate()'
 
 set +e
+hook_timing gate-started
 run_repository_check_gate
 GATE_STATUS=$?
+hook_timing gate-finished
 set -e
 
 if ! git -C "$GATE_ROOT" diff --quiet || [[ -n "$(git -C "$GATE_ROOT" ls-files --others --exclude-standard)" ]]; then
@@ -124,6 +135,7 @@ if [[ "$(git -C "$GATE_ROOT" write-tree 2>/dev/null || true)" != "$GATE_INITIAL_
   printf 'pre-commit: check gate changed the candidate index\n' >&2
   GATE_MUTATED=1
 fi
+hook_timing mutation-check-finished
 if [[ $GATE_STATUS -ne 0 ]]; then exit "$GATE_STATUS"; fi
 if [[ $GATE_MUTATED -eq 1 ]]; then exit 1; fi
 exit 0

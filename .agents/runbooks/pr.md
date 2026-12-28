@@ -36,7 +36,7 @@ Draft is a commercial/review handoff posture, not a hosted-CI suppression mechan
 
 ## Local commands and paths
 
-The base branch is `main`. Hosted proof comes from a full `Marketplace validation` run that completed successfully on the exact pushed PR head SHA. Pending, missing, failed, stale-head, and metadata-only skipped runs are not green even if GitHub aggregation presents the skipped jobs as successful. A code change invalidates prior validation; a title/body-only edit does not. Ordinary merge requires exact-head full-run green evidence. A hosted-check exception requires explicit human authorization, exact PR/base/head/run evidence, fresh independent same-head review, local complete-gate evidence where technically possible, a residual-risk statement, and post-merge verification.
+The base branch is `main`. Hosted proof comes from a full `Marketplace validation` run that completed successfully on the exact pushed PR head SHA after the current base ref was established. Pending, missing, failed, stale-head, stale-base, and metadata-only skipped runs are not green even if GitHub aggregation presents the skipped jobs as successful. A code change invalidates prior validation; a base-changing edit invalidates earlier validation even when the head SHA is unchanged; a title/body-only edit does not. Ordinary merge requires exact-head and current-base full-run green evidence. A hosted-check exception requires explicit human authorization, exact PR/base/head/run evidence, fresh independent same-head review, local complete-gate evidence where technically possible, a residual-risk statement, and post-merge verification.
 
 ## Evidence contract
 

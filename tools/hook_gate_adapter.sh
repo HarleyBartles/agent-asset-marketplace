@@ -1,20 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if command -v py >/dev/null 2>&1; then
-  HOOK_PYTHON=(py -3)
-elif command -v python3 >/dev/null 2>&1; then
+hook_python_is_312() {
+  "$@" -c 'import sys; raise SystemExit(sys.version_info[:2] != (3, 12))' >/dev/null 2>&1
+}
+
+HOOK_PYTHON=()
+if command -v py >/dev/null 2>&1 && hook_python_is_312 py -3.12; then
+  HOOK_PYTHON=(py -3.12)
+elif command -v python3.12 >/dev/null 2>&1 && hook_python_is_312 python3.12; then
+  HOOK_PYTHON=(python3.12)
+elif command -v python3 >/dev/null 2>&1 && hook_python_is_312 python3; then
   HOOK_PYTHON=(python3)
-elif command -v python >/dev/null 2>&1; then
+elif command -v python >/dev/null 2>&1 && hook_python_is_312 python; then
   HOOK_PYTHON=(python)
 else
-  printf 'hook gate prerequisite missing: py, python3, or python is required\n' >&2
+  printf 'hook gate prerequisite missing: Python 3.12 is required; install Python 3.12, then run tools/run.py install-deps --apply with that interpreter
+' >&2
   return 2
 fi
 
 run_repository_check_gate() {
   "${HOOK_PYTHON[@]}" - "$REPO_ROOT" <<'PY'
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -27,14 +36,28 @@ except (OSError, UnicodeError, json.JSONDecodeError) as error:
     print(f"hook gate configuration failed: {declaration_path}: {error}", file=sys.stderr)
     raise SystemExit(2)
 
-if not isinstance(declaration, dict) or set(declaration) != {"check"}:
-    print("hook gate configuration must contain only the check command", file=sys.stderr)
+expected = {
+    "local-check": [["@python", "tools/run.py", "commit-gate", "--check"]],
+    "hosted-check": [["@python", "tools/run.py", "ci", "--check"]],
+}
+if not isinstance(declaration, dict):
+    print("hook gate configuration must be a JSON object", file=sys.stderr)
     raise SystemExit(2)
-commands = declaration.get("check")
-expected = ["@python", "tools/run.py", "ci", "--check"]
-if not isinstance(commands, list) or commands != [expected]:
-    print("hook gate check must be exactly @python tools/run.py ci --check", file=sys.stderr)
+unknown = sorted(set(declaration) - set(expected))
+if unknown:
+    print(f"hook gate configuration contains unknown field(s): {', '.join(unknown)}", file=sys.stderr)
     raise SystemExit(2)
+for key, commands in expected.items():
+    if declaration.get(key) != commands:
+        vector = " ".join(commands[0])
+        print(f"hook gate {key} must be exactly {vector}", file=sys.stderr)
+        raise SystemExit(2)
+
+mode = os.environ.get("REPO_STANDARDS_GATE_MODE", "")
+if mode not in {"local", "hosted"}:
+    print("hook gate requires REPO_STANDARDS_GATE_MODE to be local or hosted", file=sys.stderr)
+    raise SystemExit(2)
+commands = declaration[f"{mode}-check"]
 
 for declared in commands:
     if not isinstance(declared, list) or not all(isinstance(part, str) and part for part in declared):

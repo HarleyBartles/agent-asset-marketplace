@@ -23,9 +23,9 @@ You are welcome to browse or use anything here, but these skills were built for 
 
 ## How to use
 
-Plugins are the installable units. Their packages contain complete copies of selected skills and shared resources; they do not own canonical skill source. Adapted open-source work remains first-party maintained source with honest attribution and license notices. Use `py -3 tools/run.py marketplace --apply` to build packages and `py -3 tools/run.py marketplace --check` to verify the generated output.
+Plugins are the installable units. Their packages contain complete copies of selected skills and shared resources; they do not own canonical skill source. Adapted open-source work remains first-party maintained source with honest attribution and license notices. Use `py -3.12 tools/run.py marketplace --apply` to build packages and `py -3.12 tools/run.py marketplace --check` to verify the generated output.
 
-Skill tests live under each canonical `skills/<skill-id>/tests/` tree. The build copies ship-ready tests into every plugin that carries that skill. Run a changed skill's tests directly; the commit and PR gate runs the named `tests/build/`, `tests/repository/`, and `tests/shipping/` suites. See [test suite ownership](tests/README.md).
+Skill tests live under each canonical `skills/<skill-id>/tests/` tree. The build copies ship-ready tests into every plugin that carries that skill. Run a changed skill's tests directly. Repository validation is tiered: the commit hook runs the fast `tests-fast` lane, while hosted exact-head CI also runs `tests-integration` and `tests-shipping`. See [test suite ownership](tests/README.md).
 
 ## License
 

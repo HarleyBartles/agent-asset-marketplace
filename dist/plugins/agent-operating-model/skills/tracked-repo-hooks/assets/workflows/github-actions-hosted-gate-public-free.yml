@@ -10,6 +10,9 @@ on:
       - synchronize
       - edited
   push:
+    # Adapt this to the repository's protected integration branch; do not use an unfiltered all-branch push trigger.
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:

@@ -8,20 +8,21 @@ Defer to the repository root `AGENTS.md` for global doctrine, publication rules,
 
 The canonical task runner is `tools/run`. It composes the individual generator and validator scripts into a dependency-aware task graph.
 
-- `./tools/run ci --check` (or `.\tools\run.ps1 ci --check` on Windows PowerShell) is the fail-fast CI gate. Use `ci --check --diagnostics` for a complete multi-failure report.
+- `./tools/run commit-gate --check` (or `.\tools\run.ps1 commit-gate --check` on Windows PowerShell) is the fast local commit lane used by the tracked hook.
+- `./tools/run ci --check` (or `.\tools\run.ps1 ci --check` on Windows PowerShell) is the complete fail-fast CI gate and explicit local hosted-reproduction lane. Use `ci --check --diagnostics` for a complete multi-failure report.
 - `./tools/run marketplace --apply` (or `.\tools\run.ps1 marketplace --apply` on Windows PowerShell) is the canonical local full regeneration and validation entrypoint.
 - `tools/run <target> --apply` / `tools/run.ps1 <target> --apply` regenerates only the named target and its prerequisites.
 - `tools/run <target> --check` / `tools/run.ps1 <target> --check` validates only the named target and its prerequisites without writing.
 - `tools/run --help` / `tools/run.ps1 --help` lists all targets and flags.
-- `py -3 tools/run.py` or `python tools/run.py` works on any platform as a fallback.
+- Direct `tools/run.py` invocation must use a validated Python 3.12 interpreter, such as `py -3.12` on Windows or `python3.12` where that name is correct.
 
-Targets are: `normalize`, `lint`, `format`, `validate`, `repo-standards`, `tests-build`, `tests-repository`, `tests-shipping`, `inventory`, `marketplace`, `review-preflight`, `runtime-agents`, `ci`, and `all`.
+Targets are: `python-runtime`, `install-deps`, `normalize`, `lint`, `format`, `validate-fast`, `validate-tool-cli`, `validate`, `repo-standards-fast`, `validate-skill-scripts`, `repo-standards`, `tests-fast`, `tests-integration`, `tests-build`, `tests-repository`, `tests-shipping`, `inventory`, `marketplace`, `review-preflight`, `runtime-agents`, `commit-gate`, `ci`, and `all`.
 
 Codex plugin first.
 
-Use `--check` to validate without changing maintained files; builds and tests may create disposable ignored outputs. Use explicit `--apply` targets for formatting, normalization, generation, and other maintained-file repairs, then inspect and stage the result. The tracked hook checks the staged candidate in isolation and either rejects it with a focused repair/recheck command or passes it. It never repairs or stages repository content.
+Use `--check` to validate without changing maintained files; builds and tests may create disposable ignored outputs. Use explicit `--apply` targets for formatting, normalization, generation, and other maintained-file repairs, then inspect and stage the result. The tracked hook checks the staged candidate in isolation with the fast `commit-gate` lane and either rejects it with a focused repair/recheck command or passes it. It never repairs or stages repository content.
 
-`py -3 tools/validate_marketplace.py` verifies the plugin manifest, bundle manifest, and referenced surfaces for each plugin.
+`py -3.12 tools/validate_marketplace.py` verifies the plugin manifest, bundle manifest, and referenced surfaces for each plugin.
 
 ## Policy for agent work
 
@@ -29,10 +30,10 @@ Use `--check` to validate without changing maintained files; builds and tests ma
 - The canonical completion path is the full Marketplace regeneration stack.
 - Partial regeneration paths are fallback-only repair tools and should not be advertised as a normal completion route.
 - The expected source-publication preparation is `tools/run.py marketplace --apply` followed by inspection and staging of the intended tree.
-- The expected CI green-path proof is `tools/run ci --check`.
+- The expected hosted merge proof is a green exact-head `ci --check` run; explicit local `tools/run ci --check` is for pre-push confidence or hosted reproduction.
 - After editing source, run the appropriate explicit `tools/run <target> --apply` command to repair or regenerate derived surfaces. Stage the intended tree and commit normally; the pre-commit hook checks that staged snapshot in a disposable checkout and does not mutate it. Do not use `--no-verify` to bypass the hook.
-- Do not run `tools/run ci --check` immediately before a normal commit or immediately after a successful hooked commit. Run `ci --check` only for an uncommitted verification, pipeline diagnosis, or explicit CI-parity work.
-- Apply mode performs maintained-file changes; check mode validates the staged candidate and may create disposable build/test outputs. Keep both interfaces aligned so hosted CI and the local hook run the same complete checks.
+- Do not run `tools/run ci --check` immediately before a normal commit or immediately after a successful hooked commit. Run `ci --check` only for pre-push confidence, uncommitted verification, pipeline diagnosis, or explicit CI-lane work.
+- Apply mode performs maintained-file changes; check mode validates without repairing and may create disposable build/test outputs. Keep the lane contract aligned: local commits run `commit-gate`, while hosted exact-head validation and explicit full local reproduction run the complete `ci` lane.
 - If a worker cannot run the full stack, it must say so explicitly instead of assuming CI will catch the missing regeneration.
 
 Deterministic pack rule: if a plugin pack lacks a manifest-driven generator/validator path, add one to `tools/` and wire it into the standard `tools/run` update/check entrypoints. Do not paper over missing pipeline support with a pack-specific one-off script or a hand-edited output surface. The editable source custody for Marketplace generation is the canonical plugin skill trees, adapter overlays, provenance records, and bundle manifests. Treat generated Marketplace manifests and bundle manifests as derived outputs. Consumer plugin payloads are fetched and cached by the harness, not copied into `.agents/skills/`.

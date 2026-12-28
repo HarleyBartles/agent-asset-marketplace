@@ -91,6 +91,15 @@ def test_lane_pull_request_types_are_explicit(lane: str, filename: str) -> None:
 
 
 @pytest.mark.parametrize(("lane", "filename"), LANES)
+def test_lane_push_trigger_is_scoped_to_a_protected_integration_branch(lane: str, filename: str) -> None:
+    workflow = _workflow(filename)
+    push = workflow["on"]["push"]
+
+    assert isinstance(push, dict)
+    assert push.get("branches") == ["main"]
+
+
+@pytest.mark.parametrize(("lane", "filename"), LANES)
 def test_lane_filtering_matches_its_cost_policy(lane: str, filename: str) -> None:
     workflow = _workflow(filename)
 

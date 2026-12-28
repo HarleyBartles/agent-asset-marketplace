@@ -1,18 +1,21 @@
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 
+import pytest
 import yaml
 
+
+pytestmark = pytest.mark.integration
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "marketplace-validation.yml"
 HOOK = ROOT / "githooks" / "pre-commit"
 ADAPTER = ROOT / "tools" / "hook_gate_adapter.sh"
+CONTRACT = ROOT / ".agents" / "contracts" / "repo-standards-commands.json"
 PROPOSED_COMMIT = "${{ github.event.pull_request.head.sha || github.sha }}"
 
 
@@ -62,7 +65,7 @@ def _detached_repo(tmp_path: Path) -> tuple[Path, str]:
     (tools / "run.py").write_text(
         "import os, sys\n"
         "from pathlib import Path\n"
-        "if sys.argv[1:] != ['ci', '--check']:\n"
+        "if os.environ.get('REPO_STANDARDS_GATE_MODE') != 'hosted' or sys.argv[1:] != ['ci', '--check']:\n"
         "    raise SystemExit(2)\n"
         "if (Path.cwd() / 'missing-prerequisite').exists():\n"
         "    print('required check prerequisite missing: pytest', file=sys.stderr)\n"
@@ -74,10 +77,7 @@ def _detached_repo(tmp_path: Path) -> tuple[Path, str]:
     )
     contract = repo / ".agents" / "contracts"
     contract.mkdir(parents=True)
-    (contract / "repo-standards-commands.json").write_text(
-        json.dumps({"check": [["@python", "tools/run.py", "ci", "--check"]]}),
-        encoding="utf-8",
-    )
+    shutil.copyfile(CONTRACT, contract / "repo-standards-commands.json")
     hook_dir = repo / "githooks"
     hook_dir.mkdir()
     shutil.copyfile(HOOK, hook_dir / "pre-commit")

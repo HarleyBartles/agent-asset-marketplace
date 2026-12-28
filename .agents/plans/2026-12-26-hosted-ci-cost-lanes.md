@@ -14,6 +14,8 @@
 
 **Spec:** `.agents/specs/2026-12-26-hosted-ci-cost-lanes-design.md`
 
+**Integration reconciliation:** After implementation, upstream PR #361 landed the fast-commit local-hook redesign. The merged end state preserves this plan's hosted cost-lane trigger and merge-evidence decisions while adopting the upstream explicit local-depth policy: the normal hook runs `commit-gate --check` locally and exact-head hosted validation runs `ci --check`. Earlier task text that expected one complete local hook lane is superseded by that integrated design; it does not reopen the completed cost-lane scope.
+
 ## Global Constraints
 
 - Do not enable branch protection or a merge queue in this slice.

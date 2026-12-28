@@ -43,6 +43,9 @@ def test_tracked_hook_skill_is_packaged_byte_identically_with_optional_assets() 
     ):
         assert (generated / relative).is_file(), relative
     assert not (generated / "tests/evaluator-only").exists()
+    retired = "assets/workflows/github-actions-hosted-gate.yml"
+    assert not (canonical / retired).exists()
+    assert not (generated / retired).exists()
 
 
 def test_generated_package_assets_run_from_an_isolated_consumer(tmp_path: Path) -> None:
@@ -53,7 +56,14 @@ def test_generated_package_assets_run_from_an_isolated_consumer(tmp_path: Path) 
     test_skill = consumer / "skills" / SKILL_NAME
     consumer.mkdir()
 
-    for relative in ("assets/normalization", "assets/hooks", "assets/targets", "assets/workflows", "tests/assets"):
+    for relative in (
+        "assets/normalization",
+        "assets/hooks",
+        "assets/targets",
+        "assets/workflows",
+        "references",
+        "tests/assets",
+    ):
         _copy_asset_tree(installed_skill, test_skill, relative)
 
     deployed = {

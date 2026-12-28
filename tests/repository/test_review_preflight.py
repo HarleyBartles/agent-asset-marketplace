@@ -81,7 +81,7 @@ def test_py_m_without_3_is_flagged():
     path, content = _fixture("README.md", "Run `py -m pytest`.\n")
     findings = []
     review_preflight._scan_py3_convention(path, content, findings)
-    assert any("py -3 -m" in f for f in findings)
+    assert any("py -3.12 -m" in f for f in findings)
 
 
 def test_new_plugin_default_enabled_true_is_flagged():
