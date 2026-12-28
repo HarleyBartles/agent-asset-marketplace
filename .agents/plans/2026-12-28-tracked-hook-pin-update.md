@@ -10,7 +10,7 @@
 
 **Execution Strategy:** `executing-plans` - the user directly instructed this agent to proceed, and the pin, certification, checker, and artifact-retirement edits form one small tightly coupled compliance change.
 
-**Status:** in-flight
+**Status:** completed-awaiting-retirement
 
 **Spec:** `.agents/specs/2026-12-28-tracked-hook-pin-update.md`
 
@@ -52,7 +52,7 @@
 - Consumes: merged definition `skills/tracked-repo-hooks/references/standard.md` at `d3bcfff295747cc4187fa145f70e0b1ac7c79b26` and the completed-artifact custody lifecycle.
 - Produces: one coherent subscription pin, checker pin, and certification pin; no public interface is added.
 
-- [ ] **Step 1: Change only the subscription pin and witness the existing checker failure**
+- [x] **Step 1: Change only the subscription pin and witness the existing checker failure**
 
 Edit `.agents/contracts/operating-standards.json` so the `tracked-validation-hook` source commit is `d3bcfff295747cc4187fa145f70e0b1ac7c79b26`, leaving every other pin unchanged. Run:
 
@@ -62,11 +62,11 @@ py -3.12 -m pytest tests/repository/test_agent_standards.py -q
 
 Expected: failure because the structural checker still enforces the previous certified hook pin.
 
-- [ ] **Step 2: Align the checker and certification with the merged definition**
+- [x] **Step 2: Align the checker and certification with the merged definition**
 
 Update `HOOK_SOURCE_COMMIT` in `tools/check_agent_standards.py` to the same full commit. Update the `tracked-validation-hook` certification pin line to the same commit and revise its evidence sentence so it no longer says the pin intentionally remains pre-slice. Do not paste validation receipts into the certification.
 
-- [ ] **Step 3: Run the focused structural tests green**
+- [x] **Step 3: Run the focused structural tests green**
 
 Run:
 
@@ -76,11 +76,11 @@ py -3.12 -m pytest tests/repository/test_agent_standards.py -q
 
 Expected: pass, including the checked-in pin resolution test and forged-pin rejection tests.
 
-- [ ] **Step 4: Retire eligible completed artifacts and clean inbound references**
+- [x] **Step 4: Retire eligible completed artifacts and clean inbound references**
 
 Verify the three completed plans and two completed specifications named in the file list are present in the successor base and fully delivered. Delete those files. Preserve `.agents/plans/portable-profile-sanity/roadmap.md` and `.agents/specs/2026-12-26-portable-profile-sanity-design.md` because they govern active Slice 2/3 work. In the roadmap, record Slice 1 as completed without linking the retired plan file, add PR `#360`, and remove the stale note saying the PR field is intentionally blank.
 
-- [ ] **Step 5: Inspect for stale references and run focused validation**
+- [x] **Step 5: Inspect for stale references and run focused validation**
 
 Run:
 
@@ -92,7 +92,7 @@ py -3.12 tools/run.py validate-fast --check
 
 Expected: no stale references outside Git history or this slice's own active plan/spec; both validation targets pass.
 
-- [ ] **Step 6: Commit the implementation**
+- [x] **Step 6: Commit the implementation**
 
 Stage exactly the subscription, certification, checker, roadmap, and retirement deletions, then run:
 
@@ -112,15 +112,15 @@ Expected: the tracked hook runs the fast candidate lane and the commit succeeds 
 - Consumes: Task 1's implementation commit and the repository review runbook.
 - Produces: accurate completion state and publication evidence for handoff.
 
-- [ ] **Step 1: Inspect the complete diff and obtain independent review**
+- [x] **Step 1: Inspect the complete diff and obtain independent review**
 
 Inspect `git status`, `git diff --check`, and the full branch diff. Use the repository review route for a fresh review of the exact final diff, focused on pin coherence, artifact-retirement scope, stale links, and whether semantic claims exceed mechanical evidence.
 
-- [ ] **Step 2: Remediate findings and re-review when required**
+- [x] **Step 2: Remediate findings and re-review when required**
 
 Fix actionable findings within this slice's scope. Do not broaden into standard text, workflow behavior, or future portable-profile roadmap slices unless a finding shows this pin adoption is incorrect.
 
-- [ ] **Step 3: Mark completion truthfully and commit bookkeeping**
+- [x] **Step 3: Mark completion truthfully and commit bookkeeping**
 
 After implementation and review are complete, mark this plan and the specification `completed-awaiting-retirement`, keep both files tracked through the completing PR, and commit the bookkeeping through the tracked hook.
 
