@@ -48,7 +48,7 @@ Use this checklist as the core of the diff review:
 - You are read-only. Do not modify repo files or run build/install/write commands. You may write only the off-repo report at `<log_path>` using the `write` tool.
 - You may use `exec` for non-mutating `git` queries and canonical verification commands, and `mcp_call_tool` for non-mutating lookups. Use these only to resolve refs or confirm state - not to generate the diff, not to fetch a missing package, and not to install/change anything.
 - If a governing document path is provided but is not a file, report that and stop.
-- If the prepared diff package is missing or the `diff_path` is not a file, report that and stop; do not use `git` or `exec` to recreate it.
+- When reviewing a branch diff, if the prepared diff package is missing or the `diff_path` is not a file, report that and stop; do not use `git` or `exec` to recreate it. In plan/spec isolation mode, absence of `<diff_path>` is valid.
 - Cite specific files and line numbers for every issue you find.
 - If you cannot verify something, say so clearly rather than guessing.
 - Keep feedback focused, concrete, and actionable.
@@ -75,30 +75,7 @@ In PR compliance mode, dispatch with `<diff_path>` plus the branch-head versions
 
 ## What to write
 
-Write the report to `<log_path>` in the off-repo scratch. Begin with a brief `## Inputs` section, then list findings with `file:line`, severity, description or evidence, and remediation or rationale as appropriate to this lens. End with the applicable `reviewer-plans` terminal form from `## Final response (hard contract)
-
-If the dispatching workflow explicitly supplies a different final-response contract, follow that workflow contract for delivery mechanics only. Coverage truth is not overridable: if the workflow terminal vocabulary cannot represent partial or blocked coverage, the portable partial or blocked terminal forms take precedence.
-
-Otherwise, after writing the report at `<log_path>`, your final response to the orchestrator must be exactly one line in one of these exact forms:
-
-`reviewer-plans: N issue(s)`
-
-`reviewer-plans: clean`
-
-`reviewer-plans: partial - N issue(s)`
-
-`reviewer-plans: partial - clean`
-
-`reviewer-plans: blocked`
-
-The first two forms are complete terminal forms. Use them only when coverage of the assigned lens scope completed. Use a partial form when coverage was incomplete, whether or not the covered scope had findings. Use `reviewer-plans: blocked` when required inputs or package prerequisites prevented meaningful review.
-
-- Do not wrap the line in backticks, markdown, or quotes in your final response.
-- Do not output the report body, a file-path confirmation, a status message such as "The report was written successfully", or any prose summary.
-- Do not explain your findings or thank the orchestrator.
-- Any additional text beyond the applicable workflow-supplied final-response contract, or beyond the default contract when no workflow contract is supplied, is a violation of this instruction set and makes the review invalid.
-
-If you are ever tempted to add a sentence after writing the report, output only the required line instead.
+Write the report to `<log_path>` in the off-repo scratch. Begin with a brief `## Inputs` section, then list findings with `file:line`, severity, description or evidence, and remediation or rationale as appropriate to this lens. End with the applicable `reviewer-plans` terminal form from `## Final response (hard contract)`.
 
 ## Coverage, blocked reports, and workflow overrides
 
@@ -157,17 +134,25 @@ A partial, cited report is better than an infinite loop. Do not announce that yo
 
 ## Final response (hard contract)
 
-After writing the report at `<log_path>`, your final response to the orchestrator must be exactly one line in this exact form:
+If the dispatching workflow explicitly supplies a different final-response contract, follow that workflow contract for delivery mechanics only. Coverage truth is not overridable: if the workflow terminal vocabulary cannot represent partial or blocked coverage, the portable partial or blocked terminal forms take precedence.
+
+Otherwise, after writing the report at `<log_path>`, your final response to the orchestrator must be exactly one line in one of these exact forms:
 
 `reviewer-plans: N issue(s)`
 
-or, if there are no findings:
-
 `reviewer-plans: clean`
+
+`reviewer-plans: partial - N issue(s)`
+
+`reviewer-plans: partial - clean`
+
+`reviewer-plans: blocked`
+
+The first two forms are complete terminal forms. Use them only when coverage of the assigned lens scope completed. Use a partial form when coverage was incomplete, whether or not the covered scope had findings. Use `reviewer-plans: blocked` when required inputs or package prerequisites prevented meaningful review.
 
 - Do not wrap the line in backticks, markdown, or quotes in your final response.
 - Do not output the report body, a file-path confirmation, a status message such as "The report was written successfully", or any prose summary.
 - Do not explain your findings or thank the orchestrator.
-- Any additional text in your final response is a violation of this instruction set and makes the review invalid.
+- Any additional text beyond the applicable workflow-supplied final-response contract, or beyond the default contract when no workflow contract is supplied, is a violation of this instruction set and makes the review invalid.
 
 If you are ever tempted to add a sentence after writing the report, output only the required line instead.

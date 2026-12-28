@@ -7,11 +7,22 @@ PORTABLE_ASSETS = ROOT / "skills" / "selecting-a-subagent" / "assets"
 INSTALLER = ROOT / "skills" / "selecting-a-subagent" / "scripts" / "install_profiles.py"
 
 
+def _norm_text(text: str) -> str:
+    return " ".join(text.lower().replace("`", "").split())
+
+
 def _norm(path: Path) -> str:
     if not path.is_file():
         return ""
-    text = path.read_text(encoding="utf-8").lower().replace("`", "")
-    return " ".join(text.split())
+    return _norm_text(path.read_text(encoding="utf-8"))
+
+
+def _section(path: Path, heading: str) -> str:
+    text = path.read_text(encoding="utf-8")
+    marker = chr(10) + heading
+    start = text.index(marker) + 1
+    end = text.find(chr(10) + "## ", start + len(heading))
+    return text[start:] if end == -1 else text[start:end]
 
 
 def _require(text: str, *fragments: str) -> None:
@@ -44,6 +55,27 @@ def test_marketplace_lens_uses_normalized_terminal_grammar() -> None:
         "complete review must never use the partial forms",
         "incomplete review must never use the complete forms",
     )
+
+
+def test_marketplace_terminal_grammar_is_authoritative_in_hard_contract_section() -> None:
+    section = _norm_text(_section(PROFILE, "## Final response (hard contract)"))
+    _require(
+        section,
+        "reviewer-marketplace: clean",
+        "reviewer-marketplace: n issue(s)",
+        "reviewer-marketplace: partial - clean",
+        "reviewer-marketplace: partial - n issue(s)",
+        "reviewer-marketplace: blocked",
+    )
+    assert "or, if there are no findings:" not in section
+
+
+def test_marketplace_what_to_write_is_a_single_pointer_to_the_hard_contract() -> None:
+    raw = PROFILE.read_text(encoding="utf-8")
+    assert raw.count(chr(10) + "## What to write" + chr(10)) == 1
+    section = _norm_text(_section(PROFILE, "## What to write"))
+    _require(section, ". end with the applicable", "terminal form from ## final response (hard contract).")
+    assert "if the dispatching workflow explicitly supplies" not in section
 
 
 def test_marketplace_lens_labels_inputs_and_workflow_override_boundary() -> None:

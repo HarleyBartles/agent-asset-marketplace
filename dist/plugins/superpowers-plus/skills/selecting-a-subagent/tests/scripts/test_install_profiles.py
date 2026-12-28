@@ -37,6 +37,7 @@ def test_check_reports_missing_profiles_without_creating_target(tmp_path):
 
     assert result.returncode == 1
     assert "would be added or updated" in result.stdout
+    assert "restart" not in (result.stdout + result.stderr).lower()
     assert not target.exists()
 
 
@@ -48,6 +49,7 @@ def test_preview_is_the_default_and_does_not_create_target(tmp_path):
 
     assert result.returncode == 1
     assert "would be added or updated" in result.stdout
+    assert "restart" not in (result.stdout + result.stderr).lower()
     assert not target.exists()
 
 
@@ -92,6 +94,28 @@ def test_second_check_is_clean_after_apply(tmp_path):
     assert first.returncode == 0
     assert second.returncode == 0
     assert "already installed" in second.stdout
+    assert "restart" not in (second.stdout + second.stderr).lower()
+
+
+def test_help_scopes_diff_output_to_preview_mode():
+    result = run_installer("--help")
+
+    assert result.returncode == 0
+    help_text = " ".join(result.stdout.lower().split())
+    assert "--diff" in help_text
+    assert "would change in preview mode" in help_text
+
+
+def test_apply_with_empty_source_does_not_create_target(tmp_path):
+    source = tmp_path / "empty-source"
+    source.mkdir()
+    target = tmp_path / "target"
+
+    result = run_installer("--apply", "--source", source, "--target", target)
+
+    assert result.returncode == 0
+    assert "No shipped .md profile assets found" in result.stdout
+    assert not target.exists()
 
 
 def test_check_apply_conflict_fails_before_mutation(tmp_path):

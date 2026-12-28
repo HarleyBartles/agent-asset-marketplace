@@ -33,7 +33,7 @@ Use when the review must consider the entire branch or a large, multi-file diff.
 
 ## Inputs
 
-- `<diff_path>`: path to the prepared branch diff.
+- `<diff_path>` (required): path to the prepared branch diff.
 - `<pr_description>` (optional): the pull-request description for context.
 - `<log_path>` (required unless the dispatching workflow explicitly supplies a workflow-owned report destination or explicitly replaces file-report delivery with another report-delivery contract) - the absolute off-repo path where the report must be written with the `write` tool. If the workflow supplies the destination under another label, treat that destination as `<log_path>`.
 - `<review-log-*.md>` (optional for whole-branch review or scoped fix re-review): the lens review reports produced in the current round. These are the primary finding set for their scopes.

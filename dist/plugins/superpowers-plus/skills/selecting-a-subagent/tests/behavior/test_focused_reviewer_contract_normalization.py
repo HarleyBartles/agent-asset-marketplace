@@ -24,11 +24,22 @@ GENERAL_LENS_ROLES = (
 )
 
 
+def _norm_text(text: str) -> str:
+    return " ".join(text.lower().replace("`", "").split())
+
+
 def _norm(path: Path) -> str:
     if not path.is_file():
         return ""
-    text = path.read_text(encoding="utf-8").lower().replace("`", "")
-    return " ".join(text.split())
+    return _norm_text(path.read_text(encoding="utf-8"))
+
+
+def _section(path: Path, heading: str) -> str:
+    text = path.read_text(encoding="utf-8")
+    marker = chr(10) + heading
+    start = text.index(marker) + 1
+    end = text.find(chr(10) + "## ", start + len(heading))
+    return text[start:] if end == -1 else text[start:end]
 
 
 def _require(text: str, *fragments: str) -> None:
@@ -49,6 +60,30 @@ def test_focused_reviewers_share_terminal_grammar() -> None:
             "complete review must never use the partial forms",
             "incomplete review must never use the complete forms",
         )
+
+
+def test_terminal_grammar_is_authoritative_in_hard_contract_section() -> None:
+    for name in FOCUSED:
+        section = _norm_text(_section(ASSETS / f"{name}.md", "## Final response (hard contract)"))
+        _require(
+            section,
+            f"{name}: clean",
+            f"{name}: n issue(s)",
+            f"{name}: partial - clean",
+            f"{name}: partial - n issue(s)",
+            f"{name}: blocked",
+        )
+        assert "or, if there are no findings:" not in section
+
+
+def test_what_to_write_is_a_single_pointer_to_the_hard_contract() -> None:
+    for name in FOCUSED:
+        path = ASSETS / f"{name}.md"
+        raw = path.read_text(encoding="utf-8")
+        assert raw.count(chr(10) + "## What to write" + chr(10)) == 1
+        section = _norm_text(_section(path, "## What to write"))
+        _require(section, ". end with the applicable", "terminal form from ## final response (hard contract).")
+        assert "if the dispatching workflow explicitly supplies" not in section
 
 
 def test_focused_reviewers_have_no_automatic_wall_clock_budget_or_continuation_inputs() -> None:
@@ -108,6 +143,8 @@ def test_reviewer_plans_preserves_isolation_mode_and_branch_diff_boundary() -> N
         "plan/spec isolation mode",
         "when reviewing a branch diff",
         "required",
+        "when reviewing a branch diff, if the prepared diff package is missing",
+        "in plan/spec isolation mode, absence of <diff_path> is valid",
     )
 
 
@@ -172,7 +209,14 @@ def test_clean_is_scoped_to_the_assigned_lens() -> None:
             "interrupted coverage uses a partial terminal form",
         )
     fast = _norm(ASSETS / "reviewer-fast.md")
-    _require(fast, "cheap mechanical preflight", "not whole-branch evidence")
+    _require(
+        fast,
+        "cheap mechanical preflight",
+        "not whole-branch evidence",
+        "report clean only when the cheap mechanical scan covered the prepared diff",
+        "the task must include <diff_path> and <log_path>",
+        "<pr_description> is optional",
+    )
 
 
 def test_contract_reference_records_focused_reviewer_rules() -> None:

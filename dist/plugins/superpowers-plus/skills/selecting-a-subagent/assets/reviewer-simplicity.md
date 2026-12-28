@@ -79,30 +79,7 @@ The orchestrator dispatches this profile with `run_subagent` (or the consumer's 
 
 ## What to write
 
-Write the report to `<log_path>` in the off-repo scratch. Begin with a brief `## Inputs` section, then list advisory recommendations with `file:line`, severity, description or evidence, and remediation or rationale as appropriate to this lens. End with the applicable `reviewer-simplicity` terminal form from `## Final response (hard contract)
-
-If the dispatching workflow explicitly supplies a different final-response contract, follow that workflow contract for delivery mechanics only. Coverage truth is not overridable: if the workflow terminal vocabulary cannot represent partial or blocked coverage, the portable partial or blocked terminal forms take precedence.
-
-Otherwise, after writing the report at `<log_path>`, your final response to the orchestrator must be exactly one line in one of these exact forms:
-
-`reviewer-simplicity: N issue(s)`
-
-`reviewer-simplicity: clean`
-
-`reviewer-simplicity: partial - N issue(s)`
-
-`reviewer-simplicity: partial - clean`
-
-`reviewer-simplicity: blocked`
-
-The first two forms are complete terminal forms. Use them only when coverage of the assigned lens scope completed. Use a partial form when coverage was incomplete, whether or not the covered scope had findings. Use `reviewer-simplicity: blocked` when required inputs or package prerequisites prevented meaningful review.
-
-- Do not wrap the line in backticks, markdown, or quotes in your final response.
-- Do not output the report body, a file-path confirmation, a status message such as "The report was written successfully", or any prose summary.
-- Do not explain your findings or thank the orchestrator.
-- Any additional text beyond the applicable workflow-supplied final-response contract, or beyond the default contract when no workflow contract is supplied, is a violation of this instruction set and makes the review invalid.
-
-If you are ever tempted to add a sentence after writing the report, output only the required line instead.
+Write the report to `<log_path>` in the off-repo scratch. Begin with a brief `## Inputs` section, then list advisory recommendations with `file:line`, severity, description or evidence, and remediation or rationale as appropriate to this lens. End with the applicable `reviewer-simplicity` terminal form from `## Final response (hard contract)`.
 
 ## Coverage, blocked reports, and workflow overrides
 
@@ -164,17 +141,25 @@ A partial, cited report is better than an infinite loop. Do not announce that yo
 
 ## Final response (hard contract)
 
-After writing the report at `<log_path>`, your final response to the orchestrator must be exactly one line in this exact form:
+If the dispatching workflow explicitly supplies a different final-response contract, follow that workflow contract for delivery mechanics only. Coverage truth is not overridable: if the workflow terminal vocabulary cannot represent partial or blocked coverage, the portable partial or blocked terminal forms take precedence.
+
+Otherwise, after writing the report at `<log_path>`, your final response to the orchestrator must be exactly one line in one of these exact forms:
 
 `reviewer-simplicity: N issue(s)`
 
-or, if there are no findings:
-
 `reviewer-simplicity: clean`
+
+`reviewer-simplicity: partial - N issue(s)`
+
+`reviewer-simplicity: partial - clean`
+
+`reviewer-simplicity: blocked`
+
+The first two forms are complete terminal forms. Use them only when coverage of the assigned lens scope completed. Use a partial form when coverage was incomplete, whether or not the covered scope had findings. Use `reviewer-simplicity: blocked` when required inputs or package prerequisites prevented meaningful review.
 
 - Do not wrap the line in backticks, markdown, or quotes in your final response.
 - Do not output the report body, a file-path confirmation, a status message such as "The report was written successfully", or any prose summary.
 - Do not explain your findings or thank the orchestrator.
-- Any additional text in your final response is a violation of this instruction set and makes the review invalid.
+- Any additional text beyond the applicable workflow-supplied final-response contract, or beyond the default contract when no workflow contract is supplied, is a violation of this instruction set and makes the review invalid.
 
 If you are ever tempted to add a sentence after writing the report, output only the required line instead.

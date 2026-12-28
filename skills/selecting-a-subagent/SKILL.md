@@ -64,7 +64,8 @@ The `.md` profile assets in `assets/` are Devin Desktop custom profiles. They ar
 If you want to use the Devin Desktop custom profiles, run the helper to install the shipped `.md` assets into the user-global Devin Desktop agents directory:
 
 ```
-py -3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply
+python3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply  # macOS/Linux
+py -3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply      # Windows
 ```
 
 The helper overwrites shipped profiles only when they have changed and leaves any other files in the target directory untouched. The default target is:
@@ -125,7 +126,7 @@ When the owning review workflow authorizes lens dispatch, discover applicable re
 
 ## Vendor and third-party profiles
 
-This skill source-custodies first-party portable subagent `.md` profiles under `assets/`; generated plugin output mirrors them. Run `py -3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply` to copy the runtime copies to the Devin Desktop user-global agents directory (`~/.config/devin/agents/` or `%APPDATA%\devin\agents\` on Windows). Use `--target <dir>` to install elsewhere; the default target is the canonical surface for shared, portable profiles.
+This skill source-custodies first-party portable subagent `.md` profiles under `assets/`; generated plugin output mirrors them. Run `python3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply` on macOS/Linux or `py -3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply` on Windows to copy the runtime copies to the Devin Desktop user-global agents directory (`~/.config/devin/agents/` or `%APPDATA%\devin\agents\` on Windows). Use `--target <dir>` to install elsewhere; the default target is the canonical surface for shared, portable profiles.
 
 When choosing a profile, inspect the Devin Desktop agents locations:
 

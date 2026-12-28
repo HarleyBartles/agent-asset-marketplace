@@ -30,6 +30,12 @@ def test_general_reviewer_uses_literal_reviewer_terminal_names() -> None:
     assert "reviewer-reviewer" not in text
 
 
+def test_core_reviewers_explicitly_label_required_diff_input() -> None:
+    for filename in ("reviewer.md", "reviewer-strong.md"):
+        text = _norm(ASSETS / filename)
+        _require(text, "<diff_path> (required)")
+
+
 def test_core_reviewers_accept_workflow_report_destinations_without_losing_coverage_truth() -> None:
     for filename in ("reviewer.md", "reviewer-strong.md"):
         text = _norm(ASSETS / filename)

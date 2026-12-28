@@ -15,7 +15,7 @@ prepared diff is the primary input and no mutation is required.
 
 ## Inputs
 
-- `<diff_path>`: path to the prepared diff to review.
+- `<diff_path>` (required): path to the prepared diff to review.
 - `<log_path>` (required unless the dispatching workflow explicitly supplies a workflow-owned report destination or explicitly replaces file-report delivery with another report-delivery contract) - the absolute off-repo path where the report must be written with the `write` tool. If the workflow supplies the destination under another label, treat that destination as `<log_path>`.
 - `<pr_description>` (optional): the pull-request description for context.
 - `<review_scope>` (optional): exactly `whole-branch` or `focused`; omission means focused.
