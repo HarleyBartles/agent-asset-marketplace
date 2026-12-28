@@ -7,7 +7,7 @@
 | # | Title | Status | Plan File | Commit | PR | Notes |
 | - | ----- | ------ | --------- | ------ | -- | ----- |
 | 1 | Contract foundation and whole-branch timeboxing | completed | retired after completion | `0c8c7136a` | #360 | Add contract tests, whole-branch time budgets, partial coverage reports, and one-continuation orchestration. Independent review and focused correction re-review are complete. |
-| 2 | Full portable profile contract normalization | pending | [02-full-portable-profile-contract-normalization.md](02-full-portable-profile-contract-normalization.md) |  |  | Normalize reviewer/implementer inputs, report contracts, workflow overrides, terminal wording, loop breakers, packaging, and repo-local alignment. Keep model pins unchanged unless independently justified. |
+| 2 | Full portable profile contract normalization | completed | [02-full-portable-profile-contract-normalization.md](02-full-portable-profile-contract-normalization.md) |  |  | Normalize reviewer/implementer inputs, report contracts, workflow overrides, terminal wording, loop breakers, packaging, and repo-local alignment. Independent whole-branch review and the scoped correction re-review are complete. |
 | 3 | Measurement and rollout hardening | pending |  |  |  | Measure latency/partial rates, extend pressure coverage, decide whether focused lenses need role-scaled timeboxes, and decide whether profile generation is justified. |
 
 ## Handoff Notes

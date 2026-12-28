@@ -10,7 +10,7 @@
 
 **Execution Strategy:** `executing-plans` - human-selected native lane because the contract wording is tightly coupled across profiles, orchestration guidance, tests, packaging docs, and generated output; fresh task contexts would pay a high reconstruction cost for little isolation benefit. A whole-branch independent review remains required before publication.
 
-**Status:** in-flight
+**Status:** completed-awaiting-retirement
 
 **Spec:** `.agents/specs/2026-12-26-portable-profile-sanity-design.md`
 
