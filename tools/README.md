@@ -6,7 +6,7 @@ Agent-facing policy for this directory lives in [.devin/rules/tools.md](../.devi
 
 Canonical task runner:
 
-- `tools/run <target>... [--check | --apply] [--base-ref <ref>] [--verbose]` — dependency-aware runner that composes the marketplace generators and validators. On Linux/macOS/WSL/Git Bash use `./tools/run`; on Windows PowerShell use `.\tools\run.ps1`. `py -3.12 tools/run.py` works as a cross-platform fallback. The individual `.py` files below are implementation details.
+- `tools/run <target>... [--check | --apply] [--base-ref <ref>] [--verbose]` — dependency-aware runner that composes the marketplace generators and validators. On Linux/macOS/WSL/Git Bash use `./tools/run`; on Windows PowerShell use `.\tools\run.ps1`. Direct invocation requires a validated Python 3.12 interpreter: `py -3.12 tools/run.py` on Windows, or `python3.12 tools/run.py` where that executable name selects the correct interpreter. The individual `.py` files below are implementation details.
 
 Useful targets:
 

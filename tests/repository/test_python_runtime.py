@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -9,6 +10,21 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import run  # noqa: E402
+
+
+def test_python312_command_matches_wrapper_candidate_order_on_posix(monkeypatch) -> None:
+    monkeypatch.setattr(run, "os", SimpleNamespace(name="posix"))
+    monkeypatch.setattr(run.shutil, "which", lambda executable: executable in {"py", "python3.12"})
+    calls = []
+
+    def valid_only_python312(command: list[str]) -> bool:
+        calls.append(command)
+        return command == ["python3.12"]
+
+    monkeypatch.setattr(run, "_python_candidate_is_312", valid_only_python312, raising=False)
+
+    assert run._python312_command() == ["python3.12"]
+    assert calls == [["py", "-3.12"], ["python3.12"]]
 
 
 def test_non_312_python_fails_before_expensive_target_work(monkeypatch, capsys) -> None:

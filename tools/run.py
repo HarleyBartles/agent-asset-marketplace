@@ -233,10 +233,7 @@ def _python_candidate_is_312(command: list[str]) -> bool:
 
 
 def _python312_command() -> list[str]:
-    candidates: list[list[str]] = []
-    if os.name == "nt":
-        candidates.append(["py", "-3.12"])
-    candidates.extend([["python3.12"], ["python3"], ["python"]])
+    candidates: list[list[str]] = [["py", "-3.12"], ["python3.12"], ["python3"], ["python"]]
     for candidate in candidates:
         if shutil.which(candidate[0]) and _python_candidate_is_312(candidate):
             return candidate
