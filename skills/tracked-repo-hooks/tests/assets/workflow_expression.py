@@ -95,8 +95,11 @@ def evaluate(expression: str, context: dict[str, Any]) -> Any:
     python_expression = re.sub(r"\bfalse\b", "False", python_expression, flags=re.IGNORECASE)
     python_expression = re.sub(r"\btrue\b", "True", python_expression, flags=re.IGNORECASE)
     python_expression = re.sub(r"\s+", " ", python_expression)
-    for token, literal in replacements.items():
-        python_expression = python_expression.replace(token, literal)
+    python_expression = re.sub(
+        r"__workflow_value_\d+__",
+        lambda match: replacements[match.group(0)],
+        python_expression,
+    )
     tree = ast.parse(python_expression, mode="eval")
 
     def visit(node: ast.AST) -> Any:

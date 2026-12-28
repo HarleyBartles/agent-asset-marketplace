@@ -72,6 +72,12 @@ def test_base_retargets_run_including_draft_retargets() -> None:
         assert _runs(_event("edited", draft=draft, changes=changes)) is True, draft
 
 
+def test_token_like_branch_names_remain_expression_data() -> None:
+    changes = {"base": {"ref": {"from": "__workflow_value_5__"}}}
+
+    assert _runs(_event("edited", changes=changes)) is True
+
+
 def test_push_and_workflow_dispatch_run_validation() -> None:
     for event_name in ("push", "workflow_dispatch"):
         assert _runs(_event("", event_name=event_name)) is True, event_name
