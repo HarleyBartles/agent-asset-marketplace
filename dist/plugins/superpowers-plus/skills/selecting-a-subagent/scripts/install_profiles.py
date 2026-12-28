@@ -105,6 +105,7 @@ def _install(source_dir: Path, target_dir: Path, apply: bool, show_diff: bool) -
     for p in changes:
         status = "added" if statuses[p.name] else "updated"
         print(f"{status}: {target_dir / p.name}")
+    print("Note: restart the IDE before relying on changed installed profiles; profile resolution may be cached.")
     return 0
 
 

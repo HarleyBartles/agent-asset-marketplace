@@ -35,7 +35,7 @@ Use when the review must consider the entire branch or a large, multi-file diff.
 
 - `<diff_path>`: path to the prepared branch diff.
 - `<pr_description>` (optional): the pull-request description for context.
-- `<log_path>` (required) - the absolute off-repo path where the report must be written with the `write` tool.
+- `<log_path>` (required unless the dispatching workflow explicitly supplies a workflow-owned report destination or explicitly replaces file-report delivery with another report-delivery contract) - the absolute off-repo path where the report must be written with the `write` tool. If the workflow supplies the destination under another label, treat that destination as `<log_path>`.
 - `<review-log-*.md>` (optional for whole-branch review or scoped fix re-review): the lens review reports produced in the current round. These are the primary finding set for their scopes.
 - `<resolution_evidence>` (optional): supplied finding-resolution evidence, independently checked against code.
 - `<fix_diff_path>` (optional): the fix diff only, used for a scoped fix re-review. When provided, read this and the immediately touched files, not the full branch.
@@ -105,7 +105,7 @@ When `<prior_review_report_path>` or `<continuation_scope>` is supplied, this is
 
 ### Workflow override and coverage truth
 
-If the dispatching workflow explicitly supplies a different report destination, report shape, delivery mechanism, or terminal-status vocabulary, follow that workflow contract for delivery mechanics. Coverage truth is not overridable: a workflow contract must not make a budget-limited or otherwise incomplete review appear complete. If the workflow terminal vocabulary cannot represent partial coverage, the portable partial terminal forms take precedence for any partial review.
+If the dispatching workflow explicitly supplies a workflow-owned report destination, different report shape, delivery mechanism, or terminal-status vocabulary, follow that workflow contract for delivery mechanics. Coverage truth is not overridable: a workflow contract must not make a budget-limited or otherwise incomplete review appear complete. If the workflow terminal vocabulary cannot represent partial coverage, the portable partial terminal forms take precedence for any partial review. If file or other durable report delivery is required and no report destination exists, the reviewer does not invent one and finishes `reviewer-strong: blocked` under the applicable terminal contract.
 
 ## Write the report (mandatory `write` tool)
 
@@ -119,12 +119,12 @@ If the dispatching workflow explicitly supplies a different report destination, 
 - Do not modify repo files or run mutating commands. You may write only the off-repo report at `<log_path>`.
 - You may use `exec` only for non-mutating `git` queries, canonical verification, and the narrow epoch-clock exception described above. Do not use `exec`, Python, or any other tool to write the report.
 - Do not resolve the diff yourself; the orchestrator must provide `<diff_path>`.
-- If the prepared diff package is missing or the `diff_path` is not a file, use the `write` tool to create a minimal report containing `BLOCKED: <specific reason>` and a `## Coverage` section with `coverage state: blocked`, nothing reviewed, and checks omitted because the package was unavailable; then stop. Do not use `git` or `exec` to recreate the package.
+- If the prepared diff package is missing or the `diff_path` is not a file, use the `write` tool to create a minimal report containing `BLOCKED: <specific reason>` and a `## Coverage` section with `coverage state: blocked`, nothing reviewed, and checks omitted because the package or input was unavailable; then stop. Do not use `git` or `exec` to recreate the package.
 - Do not use `glob` to enumerate files; it can produce large, unhelpful overflow output and is unnecessary when paths are supplied.
 
 ## Stop condition and loop breaker
 
-You are a reviewer, not a ledger. Do not count tool calls. Read the items that your checklist and the diff require, then stop.
+Evidence saturation is the primary stop rule: read the inputs, checklist, and diff evidence required for the assigned scope, then stop when additional calls are not producing new evidence. The tool-call limit is a hard backstop, not a target or primary stopping rule.
 
 - The final step is always to use the `write` tool with `file_path=<log_path>`. The report must be plain UTF-8 (no BOM).
 - If you are about to make the same `read`, `grep`, or `find_file_by_name` call again without a new question it can answer, write the report immediately.

@@ -113,7 +113,11 @@ The subagent uses the package and relevant context, cites files and lines, and p
 
 ### Interpreting partial coverage
 
-A `partial` review is not complete and is not clean evidence of whole-branch coverage. It means the reviewer covered part of the assigned scope and disclosed what remains. The orchestrator may dispatch at most one coverage continuation with a fresh budget, the prior report path, and a continuation scope limited to the unreviewed diff sections or omitted checks. This coverage continuation is separate from fixing findings and does not consume or replace the ordinary fix/re-review loop. After the continuation, either establish complete combined coverage from the reports or document residual coverage risk and escalate the decision rather than treating the branch as fully reviewed.
+A `partial` review is not complete and is not clean evidence of whole-branch coverage. It means the reviewer covered part of the assigned scope and disclosed what remains. Partial terminal forms are part of the general portable reviewer contract, not only budgeted whole-branch reviews. A focused lens clean verdict covers only the assigned lens scope and is not whole-branch evidence.
+
+Continuation inputs are supported in this slice only by `reviewer` and `reviewer-strong`. For those profiles, the orchestrator may dispatch at most one coverage continuation with a fresh budget, the prior report path, and a continuation scope limited to the unreviewed diff sections or omitted checks. This coverage continuation is separate from fixing findings and does not consume or replace the ordinary fix/re-review loop. After the continuation, either establish complete combined coverage from the reports or document residual coverage risk and escalate the decision rather than treating the branch as fully reviewed.
+
+Do not invent unsupported continuation inputs for focused lenses, `reviewer-fast`, or `reviewer-fixes`. A partial result from one of those profiles is incomplete assigned-scope evidence; re-dispatch only under the owning workflow's normal rules, accept documented residual coverage risk, or escalate. Automatic wall-clock budgeting remains limited to `reviewer-strong` whole-branch review and `reviewer` with review_scope=whole-branch. Slice 3 measurement, not Slice 2, decides any role-scaled timeboxes or generation machinery.
 
 Use the prepared-diff prompt template at [reviewer-prompt.md](reviewer-prompt.md).
 

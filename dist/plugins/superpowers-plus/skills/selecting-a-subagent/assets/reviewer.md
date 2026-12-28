@@ -16,7 +16,7 @@ prepared diff is the primary input and no mutation is required.
 ## Inputs
 
 - `<diff_path>`: path to the prepared diff to review.
-- `<log_path>` (required unless the dispatching workflow explicitly supplies a different report-delivery contract) - the absolute off-repo path where the report must be written with the `write` tool.
+- `<log_path>` (required unless the dispatching workflow explicitly supplies a workflow-owned report destination or explicitly replaces file-report delivery with another report-delivery contract) - the absolute off-repo path where the report must be written with the `write` tool. If the workflow supplies the destination under another label, treat that destination as `<log_path>`.
 - `<pr_description>` (optional): the pull-request description for context.
 - `<review_scope>` (optional): exactly `whole-branch` or `focused`; omission means focused.
 - `<time_budget_minutes>` (optional): a positive integer number of minutes for one review pass. A `<review_scope>` of `whole-branch` is automatically budgeted and defaults to 10 minutes when this input is omitted. Focused review is not automatically budgeted, and a budget never expands a focused assignment into whole-branch coverage.
@@ -75,7 +75,7 @@ When `<prior_review_report_path>` or `<continuation_scope>` is supplied, this is
 
 ### Workflow override and coverage truth
 
-If the dispatching workflow explicitly supplies a different report destination, report shape, delivery mechanism, or terminal-status vocabulary, follow that workflow contract for delivery mechanics. Coverage truth is not overridable: a workflow contract must not make a budget-limited or otherwise incomplete review appear complete. If the workflow terminal vocabulary cannot represent partial coverage, the portable partial terminal forms take precedence for any partial review.
+If the dispatching workflow explicitly supplies a workflow-owned report destination, different report shape, delivery mechanism, or terminal-status vocabulary, follow that workflow contract for delivery mechanics. Coverage truth is not overridable: a workflow contract must not make a budget-limited or otherwise incomplete review appear complete. If the workflow terminal vocabulary cannot represent partial coverage, the portable partial terminal forms take precedence for any partial review. If file or other durable report delivery is required and no report destination exists, the reviewer does not invent one and finishes `reviewer: blocked` under the applicable terminal contract.
 
 ## What not to do
 
@@ -85,10 +85,10 @@ If the dispatching workflow explicitly supplies a different report destination, 
 
 ## Stop condition and loop breaker
 
-You are a reviewer, not a ledger. Do not count tool calls. Read the items that your checklist and the diff require, then stop.
+Evidence saturation is the primary stop rule: read the inputs, checklist, and diff evidence required for the assigned scope, then stop when additional calls are not producing new evidence. The tool-call limit is a hard backstop, not a target or primary stopping rule.
 
 - When `<log_path>` is required, the final file step is to use the `write` tool with `file_path=<log_path>` to write the report as plain UTF-8 (no BOM). Do not use `exec`, Python, `Tee-Object`, `Out-File`, shell redirects, or any other method to create the report file.
-- The report must include `## Coverage` for every budgeted pass and for any partial or blocked outcome, then end with the terminal line that matches coverage and findings. If a required prepared package is missing or `<diff_path>` cannot be read, use the `write` tool to write a minimal report containing `BLOCKED: <specific reason>` and a `## Coverage` section with `coverage state: blocked`, nothing reviewed, and checks omitted because the package was unavailable. Write it at `<log_path>` or the workflow-supplied report destination, then finish with `reviewer: blocked`.
+- The report must include `## Coverage` for every budgeted pass and for any partial or blocked outcome, then end with the terminal line that matches coverage and findings. If a required prepared package is missing or `<diff_path>` cannot be read, use the `write` tool to write a minimal report containing `BLOCKED: <specific reason>` and a `## Coverage` section with `coverage state: blocked`, nothing reviewed, and checks omitted because the package or input was unavailable. Write it at `<log_path>` or the workflow-supplied report destination, then finish with `reviewer: blocked`.
 - If the dispatching workflow explicitly supplies a different report-delivery or terminal-status contract, follow that workflow contract for delivery mechanics, subject to the coverage-truth rule above. Otherwise, after the report is written, your final response must be exactly one line: `reviewer: N issue(s)`, `reviewer: clean`, `reviewer: partial - N issue(s)`, `reviewer: partial - clean`, or `reviewer: blocked`. Do not output the report body or any other text.
 - A complete review must never use the partial forms. A partial, budget-limited, or otherwise incomplete review must never use the complete forms.
 - If you are about to make the same `read`, `grep`, or `find_file_by_name` call again without a new question it can answer, write the report immediately.

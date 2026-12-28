@@ -119,7 +119,7 @@ def test_blocked_and_partial_report_write_steps_require_coverage() -> None:
             "blocked: <specific reason>",
             "coverage state: blocked",
             "nothing reviewed",
-            "checks omitted because the package was unavailable",
+            "checks omitted because the package or input was unavailable",
         )
 
 

@@ -46,8 +46,8 @@ Use this checklist as the core of the diff review:
 
 ## Inputs the orchestrator must provide
 
-- `<diff_path>` - path to a prepared diff file (e.g. `git diff --no-color <base>...<branch>` output written to a file).
-- `<log_path>` (required) - the absolute off-repo path where the report must be written with the `write` tool.
+- `<diff_path>` (required) - path to a prepared diff file (e.g. `git diff --no-color <base>...<branch>` output written to a file).
+- `<log_path>` (required unless the dispatching workflow explicitly supplies a workflow-owned report destination or explicitly replaces file-report delivery with another report-delivery contract) - the absolute off-repo path where the report must be written with the `write` tool. If the workflow supplies the destination under another label, treat that destination as `<log_path>`.
 - `<pr_description>` (optional) - the PR title, body, and any linked issue/spec context.
 - `<scan_findings>` (optional) - the consumer repo's preflight output.
 - `<fix_diff_path>` (optional) - the fix diff only, used for a scoped fix re-review. When provided, scan this diff and the immediately touched files, not the full branch.
@@ -60,7 +60,51 @@ The orchestrator dispatches this profile with `run_subagent` (or the consumer's 
 
 ## What to write
 
-Write the report to `<log_path>` in the off-repo scratch. Begin with a brief `## Inputs` section, then list findings with `file:line`, severity, description, and remediation. End with `reviewer-skills: N issue(s)` or `reviewer-skills: clean`.
+Write the report to `<log_path>` in the off-repo scratch. Begin with a brief `## Inputs` section, then list findings with `file:line`, severity, description or evidence, and remediation or rationale as appropriate to this lens. End with the applicable `reviewer-skills` terminal form from `## Final response (hard contract)
+
+If the dispatching workflow explicitly supplies a different final-response contract, follow that workflow contract for delivery mechanics only. Coverage truth is not overridable: if the workflow terminal vocabulary cannot represent partial or blocked coverage, the portable partial or blocked terminal forms take precedence.
+
+Otherwise, after writing the report at `<log_path>`, your final response to the orchestrator must be exactly one line in one of these exact forms:
+
+`reviewer-skills: N issue(s)`
+
+`reviewer-skills: clean`
+
+`reviewer-skills: partial - N issue(s)`
+
+`reviewer-skills: partial - clean`
+
+`reviewer-skills: blocked`
+
+The first two forms are complete terminal forms. Use them only when coverage of the assigned lens scope completed. Use a partial form when coverage was incomplete, whether or not the covered scope had findings. Use `reviewer-skills: blocked` when required inputs or package prerequisites prevented meaningful review.
+
+- Do not wrap the line in backticks, markdown, or quotes in your final response.
+- Do not output the report body, a file-path confirmation, a status message such as "The report was written successfully", or any prose summary.
+- Do not explain your findings or thank the orchestrator.
+- Any additional text beyond the applicable workflow-supplied final-response contract, or beyond the default contract when no workflow contract is supplied, is a violation of this instruction set and makes the review invalid.
+
+If you are ever tempted to add a sentence after writing the report, output only the required line instead.
+
+## Coverage, blocked reports, and workflow overrides
+
+Coverage truth is not overridable. A dispatching workflow may explicitly supply a workflow-owned report destination, report shape, delivery mechanism, or terminal-status vocabulary for delivery mechanics. Follow that contract for delivery mechanics only. If it cannot represent partial or blocked coverage, the portable partial or blocked terminal forms take precedence.
+
+`reviewer-skills: clean` means complete coverage of the assigned lens scope only; it is not evidence outside that scope. A complete review must never use the partial forms. A partial, input-limited, interrupted, or otherwise incomplete review must never use the complete forms. Interrupted coverage uses a partial terminal form.
+
+Every partial or blocked report includes a `## Coverage` section with:
+
+- coverage state: partial or blocked
+- assigned scope
+- reviewed files or diff sections
+- unreviewed files or diff sections
+- checks completed
+- checks omitted or not reached
+- reason coverage is incomplete
+- recommended follow-up scope
+
+Complete unbudgeted reports do not require this section unless the workflow asks for it. This profile does not declare continuation inputs in this contract. Do not invent unsupported continuation inputs; recommended follow-up scope is evidence for the orchestrator, not a promise that this profile accepts a continuation pass.
+
+If a required input for the selected review mode is missing or unreadable and a report destination exists, write a minimal report whose first line is `BLOCKED: <specific reason>`, then `## Coverage` with `coverage state: blocked`, `nothing reviewed`, and `checks omitted because the package or input was unavailable`. Finish `reviewer-skills: blocked`. If file or other durable report delivery is required and no report destination exists, the reviewer does not invent one; finish `reviewer-skills: blocked` under the applicable terminal contract.
 
 ## Procedure
 
@@ -78,7 +122,7 @@ Write the report to `<log_path>` in the off-repo scratch. Begin with a brief `##
    - Portable `SKILL.md` or `references` that embed consumer-repo specifics such as named repo aliases (`<repo_alias_1>`, `<repo_alias_2>`), Windows drive letters (`Z:/`, `C:/`), user paths, branch names, or PR slugs.
 5. Use `grep` and `find_file_by_name` to confirm canonical paths and patterns.
 6. Report only skill/reference/prose issues. Cite `file:line`, severity, and remediation.
-7. End with `reviewer-skills: N issue(s)` or `reviewer-skills: clean`.
+7. End with the applicable terminal form from `## Final response (hard contract)`.
 
 ## Output format
 
@@ -92,13 +136,14 @@ Do not include non-skill findings.
 
 ## Stop condition and loop breaker
 
-You are a reviewer, not a ledger. Do not count tool calls. Read the items that your checklist and the diff require, then stop.
+Evidence saturation is the primary stop rule: read the inputs, checklist, and diff evidence required for the assigned scope, then stop when additional calls are not producing new evidence. The tool-call limit is a hard backstop, not a target or primary stopping rule.
 
 - The final step is to use the `write` tool with `file_path=<log_path>` to write the report as plain UTF-8 (no BOM). Do not use `exec`, Python, `Tee-Object`, `Out-File`, shell redirects, or any other method to create the report file.
-- After the report is written, your final response must be exactly one line: `reviewer-skills: N issue(s)` or `reviewer-skills: clean`. Do not output the report body or any other text.
+- After the report is written, your final response must be exactly one applicable terminal line from `## Final response (hard contract)`. Do not output the report body or any other text.
 - If you are about to make the same `read`, `grep`, or `find_file_by_name` call again without a new question it can answer, write the report immediately.
 - If the last two tool calls produced no new findings, write the report immediately.
 - As a hard backstop, do not exceed 50 total tool calls after loading the inputs.
+- If the backstop or another interruption prevents complete coverage of the assigned lens scope, use a partial terminal form rather than a complete form.
 
 A partial, cited report is better than an infinite loop. Do not announce that you are writing the report - just write it.
 

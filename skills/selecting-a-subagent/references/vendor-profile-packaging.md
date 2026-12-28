@@ -30,7 +30,9 @@ First-party portable profiles are installed to the Devin Desktop user-global age
 py -3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply
 ```
 
-The default target is `~/.config/devin/agents/` on macOS/Linux and `%APPDATA%\devin\agents\` on Windows. Use `--target <dir>` to install to a different path. Do not commit the user-global directory to a repo.
+The default target is `~/.config/devin/agents/` on macOS/Linux and `%APPDATA%\devin\agents\` on Windows. Use `--target <dir>` only for isolated scratch installs or another deliberate non-default target. Do not commit the user-global directory to a repo. User-global portable installation is machine-global downstream state rather than branch-scoped state. Installing unmerged candidate profiles for dogfooding is a deliberate human choice because it affects other sessions and requires restart. Restart the IDE before relying on changed installed profiles because profile resolution may be cached.
+
+The four custody lanes are distinct: first-party portable profiles under `skills/selecting-a-subagent/assets/` are copied into generated plugin output and installed user-globally; `.devin/agents/` is user-managed override custody and is not created or modified by the installer; `.agents/agents/reviewer-<lens>.md` is repo-local or plugin-local custody, a consumer-owned lane distinct from user-global portable installation, and the portable installer neither stages nor installs those repo-local profiles (`reviewer-marketplace.md` is not installed by the portable installer); third-party vendor profiles under pack `assets/profiles/` are a separate deployment lane.
 
 ## Consumer search paths
 
