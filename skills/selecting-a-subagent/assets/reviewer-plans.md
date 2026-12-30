@@ -102,10 +102,10 @@ If a required input for the selected review mode is missing or unreadable and a 
 
 ## Procedure
 
-1. Determine the review mode. When `<fix_diff_path>` is provided, this is scoped fix re-review mode: read `<fix_diff_path>` and scan only the fix diff and the immediately touched files or context; do not read `<diff_path>` or scan the full branch in scoped fix re-review mode. Otherwise, use branch-review or isolation mode as applicable and read `<diff_path>` when that mode requires it.
+1. Determine the review mode. When `<fix_diff_path>` is provided, this is scoped fix re-review mode: read `<fix_diff_path>` and scan only the fix diff and the immediately touched files or context; do not read `<diff_path>` or scan the full branch in scoped fix re-review mode. If `<diff_path>` is absent and `<fix_diff_path>` is not provided, this is plan/spec isolation mode; require at least one of `<plan_path>`, `<spec_path>`, or `<roadmap_path>` and finish `reviewer-plans: blocked` as missing required input if none is present. Otherwise, use branch-review mode and read `<diff_path>`.
 2. If `<scan_findings>` is provided, read it first and do not duplicate its findings; verify the preflight caught the pattern in the right place.
 3. If `<pr_description>` is provided, read it for scope.
-4. If any of `<plan_path>`, `<spec_path>`, or `<roadmap_path>` is provided, read them in that order and keep them as the governing scope. In plan/spec isolation mode, if none of them is provided, treat the dispatch as missing required input and finish `reviewer-plans: blocked`. The authoritative plan/spec/roadmap is the version in the branch being reviewed, not the version committed to the upstream base. If the PR changes the governing document, the branch head state wins over `origin/main`.
+4. If any of `<plan_path>`, `<spec_path>`, or `<roadmap_path>` is provided, read them in that order and keep them as the governing scope. The authoritative plan/spec/roadmap is the version in the branch being reviewed, not the version committed to the upstream base. If the PR changes the governing document, the branch head state wins over `origin/main`.
 5. In branch-review mode, read `<diff_path>`. If it truncates, use the overflow file or re-read with `offset` and `limit`.
 6. Apply the `## Checklist`.
 7. Use `grep` and `find_file_by_name` to confirm canonical paths and traceability claims.
