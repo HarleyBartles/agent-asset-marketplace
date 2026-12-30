@@ -1,10 +1,17 @@
 import os
+import subprocess
 
 from conftest import run_ps1
 
 # NOTE: -Arguments is a single raw argument string passed verbatim onto the
 # consumer's command line; the caller owns quoting. This avoids the fragile
 # array-parameter binding of powershell.exe -File invocation.
+
+HEXDUMP_CHILD = (
+    '-NoProfile -Command "$b = [Console]::OpenStandardInput(); '
+    "$ms = New-Object System.IO.MemoryStream; $b.CopyTo($ms); "
+    "[BitConverter]::ToString($ms.ToArray()) -replace '-',''\""
+)
 
 
 def test_env_var_scoped_to_child(store_test_credential, wcm_target):
@@ -23,7 +30,9 @@ def test_env_var_scoped_to_child(store_test_credential, wcm_target):
     assert "present" in r.stdout
 
 
-def test_env_var_not_in_calling_shell(store_test_credential, wcm_target):
+def test_env_var_not_persisted_beyond_child(store_test_credential, wcm_target):
+    # A fresh process spawned after the wrapper exits must not carry the var:
+    # catches user/machine-scope persistence, which process-inheritance cannot.
     store_test_credential(wcm_target, "alice", "wcm-test-envscope")
     run_ps1(
         "Use-Credential.ps1",
@@ -36,10 +45,25 @@ def test_env_var_not_in_calling_shell(store_test_credential, wcm_target):
         "-Arguments",
         "/c exit 0",
     )
+    # Read the user/machine-scoped stores directly: process-inherited env can
+    # never carry a persistence leak because children copy the parent block.
+    probe = subprocess.run(
+        [
+            "powershell.exe",
+            "-NoProfile",
+            "-Command",
+            "$u = [Environment]::GetEnvironmentVariable('PROBE_SCOPE', 'User'); "
+            "$m = [Environment]::GetEnvironmentVariable('PROBE_SCOPE', 'Machine'); "
+            "if ($u -or $m) { 'leak' } else { 'clean' }",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert "clean" in probe.stdout
     assert "PROBE_SCOPE" not in os.environ
 
 
-def test_stdin_delivery(store_test_credential, wcm_target):
+def test_stdin_delivery_byte_exact(store_test_credential, wcm_target):
     secret = "wcm-test-stdinsecret"
     store_test_credential(wcm_target, "alice", secret)
     r = run_ps1(
@@ -50,9 +74,27 @@ def test_stdin_delivery(store_test_credential, wcm_target):
         "-Command",
         "powershell.exe",
         "-Arguments",
-        "-NoProfile -Command \"$line = [Console]::In.ReadLine(); if ($line.Length -gt 0) { 'got-stdin' }\"",
+        HEXDUMP_CHILD,
     )
-    assert "got-stdin" in r.stdout
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.strip().lower() == secret.encode("utf-8").hex()
+
+
+def test_stdin_delivery_unicode_byte_exact(store_test_credential, wcm_target):
+    secret = "wcm-test-\u00fc\u00e9\u4e2d\u6587pipe"
+    store_test_credential(wcm_target, "alice", secret)
+    r = run_ps1(
+        "Use-Credential.ps1",
+        "-Target",
+        wcm_target,
+        "-AsStdin",
+        "-Command",
+        "powershell.exe",
+        "-Arguments",
+        HEXDUMP_CHILD,
+    )
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.strip().lower() == secret.encode("utf-8").hex()
 
 
 def test_child_failure_no_leak(store_test_credential, wcm_target):

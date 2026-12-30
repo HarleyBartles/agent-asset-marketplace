@@ -155,7 +155,10 @@ try {
     }
     if ($AsStdin) {
         $psi.RedirectStandardInput = $true
-        [Console]::InputEncoding = [System.Text.Encoding]::UTF8
+        # BOM-less UTF-8: the child stdin StreamWriter derives its encoding
+        # from Console.InputEncoding and emits the encoding preamble ahead of
+        # the first write; a preamble-free instance keeps delivery byte-exact.
+        [Console]::InputEncoding = New-Object System.Text.UTF8Encoding($false)
     }
 
     $proc = New-Object System.Diagnostics.Process
