@@ -13,4 +13,5 @@
 ## Handoff Notes
 
 - 2026-12-26: Roadmap created after design approval of the contract-first approach. Plans are written just-in-time. Do not write Plan 2 or Plan 3 in detail until the preceding slice has merged and its evidence is available.
-- 2026-12-28: Plan 2 written after Slice 1 merged and portable installed-profile drift was observed and corrected; it is pending human review and execution-lane selection.
+- 2026-12-28: Plan 2 written after Slice 1 merged and portable installed-profile drift was observed and corrected.
+- 2026-12-30: Plan 2 executed in the human-selected native lane; implementation, independent review, correction, and validation are complete, and the plan remains `completed-awaiting-retirement` while PR publication completes.

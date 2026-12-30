@@ -23,7 +23,7 @@ Slice 3 remains target-state measurement and rollout hardening: measure latency 
 
 ## Input conventions
 
-Reviewer input names are literal dispatch placeholders. Role-specific inputs remain role-specific; normalization means consistent semantics and labels, not identical input sets. Every input must be labeled required, optional, or required only for a named mode. Inputs required for the selected review mode and delivery contract produce `blocked` when missing or unreadable, not clean.
+Reviewer input names are literal dispatch placeholders. Role-specific inputs remain role-specific; normalization means consistent semantics and labels, not identical input sets. Every input must be labeled required, optional, or required only for a named mode. Inputs required for the selected review mode and delivery contract produce `blocked` when missing or unreadable, not clean. Mode selection must be explicit for profiles with multiple review modes. Half-supplied or contradictory mode inputs are blocked rather than silently ignored.
 
 Common reviewer inputs include:
 

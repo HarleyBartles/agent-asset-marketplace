@@ -61,7 +61,7 @@ The first commit for this slice also retires `.agents/plans/2026-12-28-tracked-h
 - Consumes: the approved design's terminal grammar, workflow-override boundary, loop-breaker preservation, and no-automatic-timebox constraint.
 - Produces: a shared focused-reviewer contract used by Tasks 2 and 4; no runtime API is added.
 
-- [ ] **Step 1: Write the failing semantic contract tests**
+- [x] **Step 1: Write the failing semantic contract tests**
 
 Create `test_focused_reviewer_contract_normalization.py` using the existing `_norm()` / `_require()` style from `test_timeboxed_review_contract.py`. Cover at least these behaviors:
 
@@ -125,7 +125,7 @@ Add tests that pin these additional clauses:
 - `reviewer-fast` explicitly says its clean verdict is limited to cheap mechanical preflight coverage and is not whole-branch evidence.
 - Focused reviewers do not declare `<prior_review_report_path>` or `<continuation_scope>` in Slice 2; partial focused-lens evidence is truthful incomplete assigned-scope evidence rather than authorization for unsupported continuation inputs.
 
-- [ ] **Step 2: Run the new tests and witness failure**
+- [x] **Step 2: Run the new tests and witness failure**
 
 Run:
 
@@ -135,7 +135,7 @@ py -3.12 -m pytest skills/selecting-a-subagent/tests/behavior/test_focused_revie
 
 Expected: fail because most focused reviewers lack partial terminal forms, workflow-override coverage-truth language, optional `<pr_description>` labeling, and blocked-report coverage behavior.
 
-- [ ] **Step 3: Update the maintainer contract reference**
+- [x] **Step 3: Update the maintainer contract reference**
 
 Update `skills/selecting-a-subagent/references/portable-profile-contract.md` so the Slice status and applicability matrix distinguish implemented Slice 2 behavior from remaining Slice 3 measurement work. Add concise maintainer-facing rules for:
 
@@ -150,7 +150,7 @@ Update `skills/selecting-a-subagent/references/portable-profile-contract.md` so 
 
 Do not generate or include this reference from the profiles; repeat the needed meaning in each self-contained profile. Because no implementation state is committed before Task 6, the matrix may be written end-state-first only if Tasks 2 and 3 make the core reviewer and implementer rows true before that commit; do not treat the reference itself as evidence that those tasks are complete.
 
-- [ ] **Step 4: Normalize the seven focused reviewer profiles**
+- [x] **Step 4: Normalize the seven focused reviewer profiles**
 
 Edit only the contract sections of the seven profile files. Preserve frontmatter, model pins, lens checklists, advisory posture, role-specific inputs, and applicability cues. Normalize these sections consistently:
 
@@ -164,7 +164,7 @@ Edit only the contract sections of the seven profile files. Preserve frontmatter
 
 Keep `reviewer-plans` isolation mode valid without `<diff_path>`. Keep `reviewer-fixes` fix and lens-aware re-review scopes narrow. Where a focused profile says "do not count tool calls" while also imposing a hard tool-call backstop, reconcile that wording so the primary stop rule is evidence saturation while the backstop remains a hard stop. Keep `reviewer-fast` a one-shot cheap preflight and do not turn it into a deep reviewer. Update its status-line consistency wording only as needed so normalized partial terminal forms are recognized without weakening its cheap mechanical scope.
 
-- [ ] **Step 5: Run focused tests green**
+- [x] **Step 5: Run focused tests green**
 
 Run:
 
@@ -174,7 +174,7 @@ py -3.12 -m pytest skills/selecting-a-subagent/tests/behavior/test_focused_revie
 
 Expected: pass. The existing timeboxed tests must remain green because this task does not add automatic budgets.
 
-- [ ] **Step 6: Do not commit yet**
+- [x] **Step 6: Do not commit yet**
 
 Run:
 
@@ -199,7 +199,7 @@ Expected: the focused reviewer source, contract reference, and test changes are 
 - Consumes: Task 1's shared focused-reviewer contract.
 - Produces: one consistent reviewer contract across focused, general, and whole-branch reviewer seats while preserving Slice 1 timeboxing.
 
-- [ ] **Step 1: Write failing core-contract tests**
+- [x] **Step 1: Write failing core-contract tests**
 
 Create `test_core_reviewer_contract_normalization.py` with assertions that:
 
@@ -250,7 +250,7 @@ def test_focused_partial_is_not_treated_as_complete_or_continuable_by_default():
 
 The exact prose may differ, but the test must pin these semantic requirements: partial means incomplete coverage of the assigned scope; the prior-report/continuation-scope mechanism applies only to profiles whose input contract supports it (`reviewer` and `reviewer-strong` in this slice); and the orchestrator must not invent those inputs for focused lenses, `reviewer-fast`, or `reviewer-fixes`. It may re-dispatch only under the owning workflow's normal rules, accept documented residual coverage risk, or escalate.
 
-- [ ] **Step 2: Run the tests and witness failure**
+- [x] **Step 2: Run the tests and witness failure**
 
 Run:
 
@@ -260,7 +260,7 @@ py -3.12 -m pytest skills/selecting-a-subagent/tests/behavior/test_core_reviewer
 
 Expected: fail at least because `reviewer-strong` does not yet state the workflow-owned report-destination input semantics consistently and the branch/PR review guidance does not distinguish supported continuation inputs from focused-lens partial evidence.
 
-- [ ] **Step 3: Reconcile the two core profiles**
+- [x] **Step 3: Reconcile the two core profiles**
 
 Make the minimum contract edits needed in `reviewer.md` and `reviewer-strong.md`:
 
@@ -271,7 +271,7 @@ Make the minimum contract edits needed in `reviewer.md` and `reviewer-strong.md`
 - Reconcile any "do not count tool calls" wording with the preserved hard 50-call backstop so evidence saturation is the primary stop rule and the backstop remains a hard stop.
 - Do not change model pins or expand automatic timeboxing.
 
-- [ ] **Step 4: Update selector and contract-reference status**
+- [x] **Step 4: Update selector and contract-reference status**
 
 Update `skills/selecting-a-subagent/SKILL.md`, `skills/requesting-code-review/SKILL.md`, and `references/portable-profile-contract.md` so orchestration guidance says:
 
@@ -282,7 +282,7 @@ Update `skills/selecting-a-subagent/SKILL.md`, `skills/requesting-code-review/SK
 - Automatic wall-clock budgeting remains limited to `reviewer-strong` whole-branch review and `reviewer` with `review_scope=whole-branch`.
 - Measurement in Slice 3, not Slice 2, decides any role-scaled timeboxes or generation machinery.
 
-- [ ] **Step 5: Run selecting and requesting behavior tests green**
+- [x] **Step 5: Run selecting and requesting behavior tests green**
 
 Run:
 
@@ -292,7 +292,7 @@ py -3.12 -m pytest skills/selecting-a-subagent/tests/behavior skills/requesting-
 
 Expected: pass.
 
-- [ ] **Step 6: Do not commit yet**
+- [x] **Step 6: Do not commit yet**
 
 Run:
 
@@ -314,7 +314,7 @@ Expected: the core reviewer, selector, requesting-code-review, contract-referenc
 - Consumes: Tasks 1-2's workflow-override and report-delivery semantics.
 - Produces: consistent implementer input/report/terminal/stagnation behavior; no reviewer coverage grammar is imposed on implementers.
 
-- [ ] **Step 1: Write failing implementer contract tests**
+- [x] **Step 1: Write failing implementer contract tests**
 
 Create `test_implementer_contract_normalization.py` with assertions that both implementer profiles:
 
@@ -340,7 +340,7 @@ def test_implementers_preserve_validation_truth_under_workflow_override():
 
 Also assert that both profiles make the implementation input classes explicit without inventing rigid placeholders existing workflows do not supply: task scope is required; relevant file paths, validation commands, and plan or review context must be supplied when needed for safe completion; missing inputs that prevent safe completion are a blocked condition. Assert that both profiles define a stagnation stop: repeated equivalent failed validation without a new hypothesis, missing required inputs, or a task requiring out-of-scope mutation stops with `blocked` and a report explaining completed work, remaining work, and validation state.
 
-- [ ] **Step 2: Run the tests and witness failure**
+- [x] **Step 2: Run the tests and witness failure**
 
 Run:
 
@@ -350,7 +350,7 @@ py -3.12 -m pytest skills/selecting-a-subagent/tests/behavior/test_implementer_c
 
 Expected: fail because the implementer profiles do not yet state a normalized stagnation/loop-breaker contract, explicit validation-truth override boundary, or explicit implementation input semantics.
 
-- [ ] **Step 3: Normalize implementer wording**
+- [x] **Step 3: Normalize implementer wording**
 
 Make the minimum edits to both implementer profiles:
 
@@ -363,7 +363,7 @@ Make the minimum edits to both implementer profiles:
 
 Update the contract reference's implementer row and input/report conventions to match.
 
-- [ ] **Step 4: Run implementer and full profile behavior tests green**
+- [x] **Step 4: Run implementer and full profile behavior tests green**
 
 Run:
 
@@ -373,7 +373,7 @@ py -3.12 -m pytest skills/selecting-a-subagent/tests/behavior -q
 
 Expected: pass.
 
-- [ ] **Step 5: Do not commit yet**
+- [x] **Step 5: Do not commit yet**
 
 Run:
 
@@ -393,7 +393,7 @@ Expected: the implementer profile, contract-reference, and test changes are pres
 - Consumes: Tasks 1-2's normalized reviewer contract.
 - Produces: repo-local lens alignment without making the lens portable or shipped by the portable installer.
 
-- [ ] **Step 1: Write the failing repo-local profile test**
+- [x] **Step 1: Write the failing repo-local profile test**
 
 Create `tests/repository/test_reviewer_marketplace_profile.py`. Assert that `.agents/agents/reviewer-marketplace.md`:
 
@@ -405,7 +405,7 @@ Create `tests/repository/test_reviewer_marketplace_profile.py`. Assert that `.ag
 - has no `<time_budget_minutes>` automatic budget and does not declare `<prior_review_report_path>` or `<continuation_scope>`;
 - is not present in `skills/selecting-a-subagent/assets/` and is excluded by the portable installer source inventory.
 
-- [ ] **Step 2: Run the test and witness failure**
+- [x] **Step 2: Run the test and witness failure**
 
 Run:
 
@@ -415,11 +415,11 @@ py -3.12 -m pytest tests/repository/test_reviewer_marketplace_profile.py -q
 
 Expected: fail because the repo-local lens still has only strict complete terminal forms and older report/input wording.
 
-- [ ] **Step 3: Align the marketplace lens**
+- [x] **Step 3: Align the marketplace lens**
 
 Edit `.agents/agents/reviewer-marketplace.md` contract sections only. Preserve the marketplace-specific checklist and scope. Apply the same missing-input, workflow-override, loop-breaker, partial terminal, blocked terminal, report-write, and scoped-clean semantics as the portable focused reviewers. Do not add wall-clock budgeting.
 
-- [ ] **Step 4: Run the repo-local test and fast repository lane green**
+- [x] **Step 4: Run the repo-local test and fast repository lane green**
 
 Run:
 
@@ -430,7 +430,7 @@ py -3.12 tools/run.py tests-fast --check
 
 Expected: the new test passes and the fast lane remains green.
 
-- [ ] **Step 5: Do not commit yet**
+- [x] **Step 5: Do not commit yet**
 
 Run:
 
@@ -454,7 +454,7 @@ Expected: the repo-local marketplace profile and repository test changes are pre
 - Consumes: the existing installer CLI (`--check` default, `--apply`, `--source`, `--target`, `--diff`) and the observed user-global drift failure mode.
 - Produces: tested installer behavior and documentation that distinguishes portable user-global, repo-local, override, and third-party vendor profile lanes.
 
-- [ ] **Step 1: Write failing installer script tests**
+- [x] **Step 1: Write failing installer script tests**
 
 Create `test_install_profiles.py` using `tmp_path` and `subprocess.run` with `sys.executable`. Define `run_installer(*args)` to invoke `Path(__file__).resolve().parents[2] / "scripts" / "install_profiles.py"` with `capture_output=True` and `text=True`, so canonical and generated copies each test their own script, and build each fixture `source` directory explicitly. Include at least one shipped-looking profile such as `implementer.md` and a decoy `reviewer-marketplace.md` in that fixture so the exclusion test is not vacuous. Test at least:
 
@@ -485,7 +485,7 @@ def test_second_check_is_clean_after_apply(tmp_path):
 
 Create the target directory and unrelated file before the preservation test so the test proves pre-existing user files survive. Add a drift case proving `--apply` updates an existing shipped profile, a no-flag case proving preview is the default, and a mode-conflict case proving `--check --apply` fails before mutation.
 
-- [ ] **Step 2: Write failing packaging guidance tests**
+- [x] **Step 2: Write failing packaging guidance tests**
 
 Create `test_profile_packaging_contract.py` asserting that the selector and packaging references collectively state:
 
@@ -498,7 +498,7 @@ Create `test_profile_packaging_contract.py` asserting that the selector and pack
 7. third-party vendor profiles under pack `assets/profiles/` are a separate deployment lane;
 8. user-global portable installation is machine-global downstream state rather than branch-scoped state; `--target` permits isolated scratch installs, and installing unmerged candidate profiles for dogfooding is a deliberate human choice because it affects other sessions and requires restart.
 
-- [ ] **Step 3: Run the tests and witness failure**
+- [x] **Step 3: Run the tests and witness failure**
 
 Run:
 
@@ -508,7 +508,7 @@ py -3.12 -m pytest skills/selecting-a-subagent/tests/scripts/test_install_profil
 
 Expected: fail at least because the installer does not currently print a restart warning; the packaging assertions also expose any remaining custody-lane ambiguity in the documentation.
 
-- [ ] **Step 4: Implement installer and documentation hardening**
+- [x] **Step 4: Implement installer and documentation hardening**
 
 Make the minimum changes:
 
@@ -517,7 +517,7 @@ Make the minimum changes:
 - Do not wire user-global installation into repository CI; it is machine-local state and unsuitable as a hosted gate.
 - Do not change `tools/sync_runtime_agents.py` or `tools/deploy_vendor_profiles.py` unless a test proves their documented behavior wrong.
 
-- [ ] **Step 5: Run packaging tests and all selecting-a-subagent tests green**
+- [x] **Step 5: Run packaging tests and all selecting-a-subagent tests green**
 
 Run:
 
@@ -527,7 +527,7 @@ py -3.12 -m pytest skills/selecting-a-subagent/tests -q
 
 Expected: pass.
 
-- [ ] **Step 6: Do not commit yet**
+- [x] **Step 6: Do not commit yet**
 
 Run:
 
@@ -548,7 +548,7 @@ Expected: all canonical profile, orchestration, installer, packaging documentati
 - Consumes: all canonical source, test, documentation, and repo-local profile changes from Tasks 1-5.
 - Produces: synchronized canonical/generated output and one coupled implementation commit that the tracked hook can validate.
 
-- [ ] **Step 1: Inspect the source diff before regeneration**
+- [x] **Step 1: Inspect the source diff before regeneration**
 
 Run:
 
@@ -560,11 +560,11 @@ git diff --stat
 
 Expected: only intended canonical source, tests, repo-local profile, installer, documentation, and plan/roadmap changes are present; no generated files have been hand-edited.
 
-- [ ] **Step 2: Audit intentional upstream divergence before regeneration**
+- [x] **Step 2: Audit intentional upstream divergence before regeneration**
 
 Compare the final source diff with `src/plugin-definitions/superpowers-plus/files/references/upstream-divergence.md`. The existing record already covers plus-only profile routing and Slice 1 timeboxed partial-coverage behavior. Update it only if Slice 2 introduces a new intentional upstream divergence not already represented; do not turn the living record into a changelog. If it is updated, keep the edit minimal and make it before regeneration.
 
-- [ ] **Step 3: Regenerate Marketplace output**
+- [x] **Step 3: Regenerate Marketplace output**
 
 Run:
 
@@ -574,7 +574,7 @@ py -3.12 tools/run.py marketplace --apply
 
 Expected: generated `dist/plugins/superpowers-plus/skills/selecting-a-subagent/**` and `dist/plugins/superpowers-plus/skills/requesting-code-review/**` output synchronizes with canonical source. Inspect the diff; do not hand-edit generated files.
 
-- [ ] **Step 4: Run focused and generated-output validation**
+- [x] **Step 4: Run focused and generated-output validation**
 
 Run:
 
@@ -589,7 +589,7 @@ git diff --check
 
 Expected: all pass. Do not run `tools/run.py ci --check` immediately before the implementation commit; the tracked hook owns the fast candidate lane and hosted CI owns the full exact-head gate.
 
-- [ ] **Step 5: Commit the coupled implementation through the tracked hook**
+- [x] **Step 5: Commit the coupled implementation through the tracked hook**
 
 After inspecting `git status --short`, stage the intended canonical source, tests, repo-local profile, divergence record if changed, and generated output. A suitable explicit staging shape is:
 
@@ -611,11 +611,11 @@ Expected: the hook's isolated candidate validation passes and the commit exists 
 - Consumes: Task 6's committed implementation diff.
 - Produces: reviewed branch, accurate Slice 2 completion state, and publication handoff evidence.
 
-- [ ] **Step 1: Prepare the complete-branch review package**
+- [x] **Step 1: Prepare the complete-branch review package**
 
 Use the repository review runbook. Prepare one UTF-8 branch diff package in off-repo scratch with `py -3.12 <runtime-skill-path-for-subagent-workspace>/scripts/review_package.py --apply .agents/plans/portable-profile-sanity/02-full-portable-profile-contract-normalization.md <merge-base> <head>`, using the printed path in reviewer dispatches. Supply the design, roadmap, plan, complete branch diff package path, and PR-style description context in each reviewer dispatch. Do not ask reviewers to regenerate the diff.
 
-- [ ] **Step 2: Obtain independent review**
+- [x] **Step 2: Obtain independent review**
 
 Dispatch applicable lenses from actual changed surfaces, expectedly including `reviewer-skills` for skill/profile markdown, `reviewer-scripts` for installer/test changes, `reviewer-marketplace` for generated Marketplace output and pack parity, `reviewer-simplicity` if normalization introduces repeated machinery, and a whole-branch reviewer with an explicit time budget.
 
@@ -633,19 +633,19 @@ Require review of:
 - canonical/generated parity;
 - scope control and unintended expansion into Slice 3 measurement, model-pin changes, or generator machinery.
 
-- [ ] **Step 3: Triage and correct actionable findings**
+- [x] **Step 3: Triage and correct actionable findings**
 
 Fix only current-slice correctness issues. Defer measurement, role-scaled timeboxes, model experiments, and generator machinery to Slice 3 unless a finding shows the Slice 2 contract itself is defective. For genuine behavior gaps, write or update the failing behavior test first. If a correction changes canonical skill source, regenerate Marketplace output again before committing that correction through the tracked hook.
 
-- [ ] **Step 4: Re-review the correction diff**
+- [x] **Step 4: Re-review the correction diff**
 
 Run exactly one scoped fix re-review for the correction wave. Do not loop indefinitely; apply the repository's review-breaker judgment and surface unresolved material risk.
 
-- [ ] **Step 5: Mark Slice 2 completion truthfully**
+- [x] **Step 5: Mark Slice 2 completion truthfully**
 
 After implementation and review are complete, update the roadmap row for Slice 2 to `completed` and mark this plan `completed-awaiting-retirement` while keeping it tracked through the completing PR. Record the implementing PR number only if the Draft PR already exists; otherwise leave that column blank for the publication handoff rather than predicting it. Preserve the active roadmap and Slice 3 row. Do not retire this plan or the design in this PR.
 
-- [ ] **Step 6: Commit accurate bookkeeping**
+- [x] **Step 6: Commit accurate bookkeeping**
 
 Stage only the roadmap and this plan unless correction findings required additional bookkeeping, then commit through the tracked hook. Suggested message:
 

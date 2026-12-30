@@ -81,6 +81,21 @@ def test_installer_guidance_does_not_route_repo_local_staging_through_user_insta
     assert forbidden not in text
 
 
+def test_orchestration_guidance_is_mode_and_delivery_aware() -> None:
+    text = _combined()
+    _require(
+        text,
+        "branch review requires a prepared <diff_path>",
+        "scoped fix re-review uses <fix_diff_path> rather than <diff_path>",
+        "plan/spec isolation may omit <diff_path>",
+        "when file-report delivery is required",
+        "workflow-owned report destination",
+        "explicitly replaces file-report delivery",
+    )
+    assert "reviewer dispatches must pass a prepared <diff_path>" not in text
+    assert "for reviewers this includes the prepared <diff_path> and required <log_path>" not in text
+
+
 def test_portable_docs_do_not_copy_repo_specific_runtime_sync_command() -> None:
     for path in DOC_PATHS:
         text = _norm(path)

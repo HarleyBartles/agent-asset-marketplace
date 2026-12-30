@@ -119,6 +119,7 @@ def test_focused_reviewers_normalize_report_and_workflow_override_contract() -> 
             "no file write is required",
             "follow that delivery contract",
         )
+        assert "after write succeeds" not in text
 
 
 def test_optional_and_mode_specific_inputs_are_explicit() -> None:
@@ -179,6 +180,20 @@ def test_non_plan_lenses_do_not_reference_undefined_isolation_mode() -> None:
         assert "branch-review or isolation mode" not in text
 
 
+def test_reviewer_fast_status_check_respects_workflow_terminal_vocabulary() -> None:
+    text = _norm(ASSETS / "reviewer-fast.md")
+    _require(
+        text,
+        "default portable terminal forms",
+        "<terminal_status_contract> (optional)",
+        "workflow-supplied terminal-status contract",
+        "this mechanical check is limited to default portable dispatches",
+        "do not flag alternate workflow terminal vocabulary merely because it differs",
+        "your report is then consumed",
+    )
+    assert "your report at <log_path>" not in text
+
+
 def test_reviewer_fixes_mode_requiredness_is_operable() -> None:
     text = _norm(ASSETS / "reviewer-fixes.md")
     _require(
@@ -186,6 +201,12 @@ def test_reviewer_fixes_mode_requiredness_is_operable() -> None:
         "in general small review mode, if the prepared diff package is missing",
         "in fix re-review mode, absence of <diff_path> is valid",
         "missing or unreadable <original_finding>, <fix_diff_path>, or <full_diff_slice_path>",
+        "<fix_diff_path> selects fix re-review mode",
+        "if no fix or lens-aware inputs are supplied, this is general small review mode",
+        "<lens> and <lens_checklist> are required as a set",
+        "exactly one lens-aware input is supplied",
+        "any fix re-review input without <fix_diff_path>",
+        "missing required input",
     )
 
 
@@ -199,6 +220,8 @@ def test_reviewer_plans_preserves_isolation_mode_and_branch_diff_boundary() -> N
         "required",
         "when reviewing a branch diff, if the prepared diff package is missing",
         "in plan/spec isolation mode or scoped fix re-review mode, absence of <diff_path> is valid",
+        "in plan/spec isolation mode, at least one of <plan_path>, <spec_path>, or <roadmap_path> is required",
+        "a dispatch with neither <diff_path> nor any governing document is missing required input",
     )
 
 
@@ -288,6 +311,8 @@ def test_contract_reference_records_focused_reviewer_rules() -> None:
         "assigned lens scope only",
         "workflow overrides control delivery mechanics only",
         "<fix_diff_path> is mode-required",
+        "mode selection must be explicit",
+        "half-supplied or contradictory mode inputs are blocked",
         "continuation inputs are supplied as a set",
         "no file write is required",
         "not a runtime dependency",

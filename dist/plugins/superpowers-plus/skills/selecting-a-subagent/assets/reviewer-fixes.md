@@ -42,16 +42,23 @@ You are `reviewer-fixes`, a fast read-only review subagent. Prefer targeted re-r
 - `<pr_description>` (optional) - the PR title, body, and any linked issue/spec context if the review object is a PR.
 - `<base>` and `<branch>` (optional) - the base and head refs, for additional verification.
 
-Mode-specific inputs are required only when their mode is selected.
+Mode-specific inputs are required only when their mode is selected. Mode selection is explicit:
 
-- For a fix re-review, the orchestrator must also provide:
-  - `<original_finding>` - the issue the fix is addressing.
-  - `<fix_diff_path>` - the prepared fix diff (`git diff <pre-fix-sha>...<post-fix-sha>` output written to a file).
-  - `<full_diff_slice_path>` - the relevant slices of the full branch diff that the fix touches.
+- `<fix_diff_path>` selects fix re-review mode. That mode requires `<original_finding>` and `<full_diff_slice_path>` as a set with `<fix_diff_path>`; `<diff_path>` is not used.
+- If no fix or lens-aware inputs are supplied, this is general small review mode and `<diff_path>` is required.
+- Lens-aware re-review is a subtype of fix re-review. `<lens>` and `<lens_checklist>` are required as a set. If exactly one lens-aware input is supplied, treat the dispatch as missing required input and finish `reviewer-fixes: blocked`.
+- Any fix re-review input without `<fix_diff_path>`, or any lens-aware input without the complete fix re-review input set, is a partial or contradictory mode dispatch. Treat it as missing required input and finish `reviewer-fixes: blocked`; do not silently ignore the extra input.
 
-- For a lens-aware re-review, the orchestrator must also provide:
-  - `<lens>` - the originating `reviewer-*.md` lens profile name, e.g. `reviewer-security`.
-  - `<lens_checklist>` - the `## Checklist` section from that lens profile, prepared as a plain UTF-8 file.
+For a fix re-review, the orchestrator must also provide:
+
+- `<original_finding>` - the issue the fix is addressing.
+- `<fix_diff_path>` - the prepared fix diff (`git diff <pre-fix-sha>...<post-fix-sha>` output written to a file).
+- `<full_diff_slice_path>` - the relevant slices of the full branch diff that the fix touches.
+
+For a lens-aware re-review, the orchestrator must also provide:
+
+- `<lens>` - the originating `reviewer-*.md` lens profile name, e.g. `reviewer-security`.
+- `<lens_checklist>` - the `## Checklist` section from that lens profile, prepared as a plain UTF-8 file.
 
 Do not generate the diff yourself. The orchestrator owns diff preparation so you can focus on review.
 
@@ -88,10 +95,10 @@ If a required input for the selected review mode is missing or unreadable and a 
 
 ## Procedure
 
-1. Determine the mode. If this is a fix re-review, read the original finding at `<original_finding>`, then the prepared fix diff at `<fix_diff_path>` and the relevant full-branch slices at `<full_diff_slice_path>`; skip `<diff_path>`. If this is a general small re-review, read the prepared diff at `<diff_path>`.
+1. Determine the mode using the matrix in `## Inputs the orchestrator must provide`. If this is a fix re-review, read the original finding at `<original_finding>`, then the prepared fix diff at `<fix_diff_path>` and the relevant full-branch slices at `<full_diff_slice_path>`; skip `<diff_path>`. If this is a general small re-review, read the prepared diff at `<diff_path>`. Half-supplied or contradictory mode inputs are blocked; do not silently ignore them.
 2. If `<pr_description>` is provided, read it first to understand intent and scope. If it references a design spec, implementation plan, or epic roadmap, read those before the diff. Do not invent expectations that contradict the provided description.
 3. Focus on the changed lines and their immediate context. Check for obvious correctness, style, and consistency issues.
-4. If this is a fix re-review and `<lens_checklist>` is provided, follow `## Lens-aware re-review scope` below. If `<lens_checklist>` is not provided, follow `## Fix re-review scope` below. If this is a general small re-review, do a lighter scan across the rest of the diff for regressions; do not deep-dive unless something looks off.
+4. If this is a fix re-review and both `<lens>` and `<lens_checklist>` are provided, follow `## Lens-aware re-review scope` below. If neither lens-aware input is provided, follow `## Fix re-review scope` below. If this is a general small re-review, do a lighter scan across the rest of the diff for regressions; do not deep-dive unless something looks off.
 5. Cite specific files and line numbers for findings.
 6. If the diff is clean within its stated scope, say so explicitly.
 

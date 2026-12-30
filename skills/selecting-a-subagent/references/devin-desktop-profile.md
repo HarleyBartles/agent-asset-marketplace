@@ -63,7 +63,7 @@ The custody lanes are distinct: `.devin/agents/` is user-managed override custod
 | Bounded implementation / bugfix                                                  | `run_subagent profile: implementer`         |
 | Implementation that needs more reasoning or broader context                      | `run_subagent profile: implementer-strong`  |
 
-Reviewer dispatches must pass a prepared `<diff_path>` and optional `<pr_description>` in the task; the reviewer subagent does not resolve the diff itself.
+Reviewer dispatches must pass the prepared inputs for the selected mode in the task; the reviewer subagent does not resolve diffs itself. Branch review requires a prepared `<diff_path>`; scoped fix re-review uses `<fix_diff_path>` rather than `<diff_path>`; and plan/spec isolation may omit `<diff_path>` where `reviewer-plans` defines that mode. `<pr_description>` remains optional unless a role says otherwise. When file-report delivery is required, include `<log_path>` or the workflow-owned report destination; if the workflow explicitly replaces file-report delivery, follow that delivery contract instead.
 
 | Task                        | Dispatch           |
 | --------------------------- | ------------------ |

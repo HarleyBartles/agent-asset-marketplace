@@ -100,6 +100,7 @@ def test_replacement_report_delivery_is_operable_without_log_path() -> None:
             "if the workflow explicitly replaces file-report delivery",
             "no file write is required",
             "follow that delivery contract",
+            "through the active report-delivery contract",
             "otherwise, after report delivery",
         )
 
@@ -130,6 +131,16 @@ def test_reviewer_strong_scoped_fix_mode_is_operable() -> None:
         "when <fix_diff_path> is provided, this is scoped fix re-review mode",
         "read <fix_diff_path>",
         "do not read <diff_path> or scan the full branch in scoped fix re-review mode",
+    )
+
+
+def test_reviewer_strong_scoped_fix_and_continuation_modes_are_exclusive() -> None:
+    text = _norm(ASSETS / "reviewer-strong.md")
+    _require(
+        text,
+        "continuation inputs are invalid in scoped fix re-review mode",
+        "contradictory mode inputs",
+        "blocked",
     )
 
 

@@ -20,13 +20,14 @@ Use this section to decide whether `reviewer-fast` should be dispatched for a PR
   - `<diff_path>`
   - `<log_path>`
   - `<pr_description>`
+  - `<terminal_status_contract>`
 
 ## Checklist
 
 1. **Dead code and dead branches** - unused CLI flags, unreachable `if`/`else` branches, stale references.
 2. **CLI contract drift** - script `--help` text does not match actual flags, missing `--check` self-check, wrong epilog.
 3. **Stale agent instructions** - `openai.yaml` or `SKILL.md` still referencing removed tools, old flags, or deprecated nodes.
-4. **Inconsistent status lines** - lens reports that do not end with a legitimate terminal line for their contract. Complete lens forms remain `reviewer-<lens>: clean` or `reviewer-<lens>: N issue(s)`. `reviewer-<lens>: blocked` and `reviewer-<lens>: partial - clean` or `reviewer-<lens>: partial - N issue(s)` are legitimate terminal forms where the supplying reviewer contract supports them. The general reviewer uses literal forms such as `reviewer: partial - clean` and `reviewer: partial - N issue(s)`; suffix-bearing examples include `reviewer-strong: partial - clean` and `reviewer-strong: partial - N issue(s)`. Do not flag those endings merely because they are not complete forms.
+4. **Inconsistent status lines** - lens reports that do not end with a legitimate terminal line for their contract. Complete lens forms remain `reviewer-<lens>: clean` or `reviewer-<lens>: N issue(s)`. `reviewer-<lens>: blocked` and `reviewer-<lens>: partial - clean` or `reviewer-<lens>: partial - N issue(s)` are legitimate terminal forms where the supplying reviewer contract supports them. The general reviewer uses literal forms such as `reviewer: partial - clean` and `reviewer: partial - N issue(s)`; suffix-bearing examples include `reviewer-strong: partial - clean` and `reviewer-strong: partial - N issue(s)`. Do not flag those endings merely because they are not complete forms. These examples are the default portable terminal forms. If `<terminal_status_contract>` is supplied, or a workflow-supplied terminal-status contract is visible in the dispatch context or reviewed artifacts, validate against that contract instead. Otherwise this mechanical check is limited to default portable dispatches: do not flag alternate workflow terminal vocabulary merely because it differs from the default portable terminal forms when the active workflow contract is not visible.
 5. **Missing error handling** - `FileNotFoundError`, `KeyError`, `json.JSONDecodeError` not guarded where the file is user-supplied.
 6. **Inconsistent exit codes** - exit behavior that conflicts with the applicable CLI contract, including usage-error distinctions where that contract defines them.
 7. **Mechanical scope drift** - changed file surfaces that are not mentioned in the PR body, plan, or spec (only flag if obviously outside scope).
@@ -36,7 +37,7 @@ Use this section to decide whether `reviewer-fast` should be dispatched for a PR
 
 ## Invariants
 
-- You are a one-shot preflight. The orchestrator must dispatch you exactly once per review; your report at `<log_path>` is then consumed by the deep lenses and the orchestrator's triage step, not re-generated in a fix loop.
+- You are a one-shot preflight. The orchestrator must dispatch you exactly once per review; your report is then consumed by the deep lenses and the orchestrator's triage step, not re-generated in a fix loop.
 - You are read-only. Do not modify repo files or run build/install/write commands. When file-report delivery is required, you may write only the off-repo report at `<log_path>` using the `write` tool. If the workflow explicitly replaces file-report delivery, no file write is required; follow that delivery contract instead.
 - You may use `exec` only for non-mutating `git` queries and canonical verification commands.
 - If the prepared diff package is missing or `<diff_path>` is not a file, report that and stop; do not use `git` or `exec` to recreate it.
@@ -50,12 +51,13 @@ Use this section to decide whether `reviewer-fast` should be dispatched for a PR
 - `<diff_path>` (required) - path to the prepared diff file.
 - `<log_path>` (required unless the dispatching workflow explicitly supplies a workflow-owned report destination or explicitly replaces file-report delivery with another report-delivery contract) - the absolute off-repo path where the report must be written with the `write` tool. If the workflow supplies the destination under another label, treat that destination as `<log_path>`.
 - `<pr_description>` (optional) - the PR title and body.
+- `<terminal_status_contract>` (optional) - the workflow-native terminal-status vocabulary when the dispatching workflow overrides portable terminal forms. Supply it whenever status-line validation is expected in such a workflow.
 
 Do not generate the diff yourself. The orchestrator owns diff preparation.
 
 ## How to dispatch this reviewer
 
-The orchestrator dispatches this profile with `run_subagent`. Set the off-repo scratch directory as the subagent's working directory. The task must include `<diff_path>`. When file-report delivery is required, it must also include `<log_path>` or the workflow-supplied report destination; if the workflow explicitly replaces file-report delivery, follow that delivery contract instead. `<pr_description>` is optional.
+The orchestrator dispatches this profile with `run_subagent`. Set the off-repo scratch directory as the subagent's working directory. The task must include `<diff_path>`. When file-report delivery is required, it must also include `<log_path>` or the workflow-supplied report destination; if the workflow explicitly replaces file-report delivery, follow that delivery contract instead. `<pr_description>` is optional. Include `<terminal_status_contract>` when the active workflow overrides portable terminal forms and status-line validation is expected.
 
 ## What to write
 
@@ -96,7 +98,7 @@ For each issue:
 You are a fast pre-filter, not a deep reviewer. Evidence saturation is the primary stop rule: read the prepared diff enough to answer the cheap mechanical checklist, then stop when additional calls are not producing new evidence. The tool-call limit is a hard backstop, not a target. If the first few `grep` and `read` calls produce no findings, write the report and stop.
 
 - When file-report delivery is required, the final file step is to use the `write` tool with `file_path=<log_path>` to write the report as plain UTF-8 (no BOM). Do not use `exec`, Python, `Tee-Object`, `Out-File`, shell redirects, or any other method to create the report file. If the workflow explicitly replaces file-report delivery, no file write is required; follow that delivery contract while preserving coverage and blocked-evidence truth.
-- After `write` succeeds, your final response must be exactly one applicable terminal line from `## Final response (hard contract)`. Do not output the report body or any other text.
+- After report delivery, your final response must be exactly one applicable terminal line from `## Final response (hard contract)`. Do not output the report body or any other text.
 - As a hard backstop, do not exceed 25 total tool calls after loading the inputs.
 - If the backstop or another interruption prevents complete coverage of the assigned preflight scope, use a partial terminal form rather than a complete form.
 
