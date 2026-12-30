@@ -172,6 +172,13 @@ def test_general_lens_scoped_fix_mode_is_operable() -> None:
         )
 
 
+def test_non_plan_lenses_do_not_reference_undefined_isolation_mode() -> None:
+    for name in ("reviewer-scripts", "reviewer-security", "reviewer-simplicity", "reviewer-skills"):
+        text = _norm(ASSETS / f"{name}.md")
+        _require(text, "otherwise, use branch-review mode and read <diff_path>.")
+        assert "branch-review or isolation mode" not in text
+
+
 def test_reviewer_fixes_mode_requiredness_is_operable() -> None:
     text = _norm(ASSETS / "reviewer-fixes.md")
     _require(

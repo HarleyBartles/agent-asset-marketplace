@@ -91,7 +91,7 @@ If a required input for the selected review mode is missing or unreadable and a 
 
 ## Procedure
 
-1. Determine the review mode. When `<fix_diff_path>` is provided, this is scoped fix re-review mode: read `<fix_diff_path>` and scan only the fix diff and the immediately touched files or context; do not read `<diff_path>` or scan the full branch in scoped fix re-review mode. Otherwise, use branch-review or isolation mode as applicable and read `<diff_path>` when that mode requires it.
+1. Determine the review mode. When `<fix_diff_path>` is provided, this is scoped fix re-review mode: read `<fix_diff_path>` and scan only the fix diff and the immediately touched files or context; do not read `<diff_path>` or scan the full branch in scoped fix re-review mode. Otherwise, use branch-review mode and read `<diff_path>`.
 2. If `<scan_findings>` is provided, read it first.
 3. If `<pr_description>` is provided, read it for scope.
 4. In branch-review mode, read `<diff_path>`.

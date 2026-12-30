@@ -128,6 +128,12 @@ def test_marketplace_scoped_fix_mode_is_operable() -> None:
     )
 
 
+def test_marketplace_lens_does_not_reference_undefined_isolation_mode() -> None:
+    text = _norm(PROFILE)
+    _require(text, "otherwise, use branch-review mode and read <diff_path>.")
+    assert "branch-review or isolation mode" not in text
+
+
 def test_marketplace_lens_requires_unbudgeted_coverage_disclosure() -> None:
     text = _norm(PROFILE)
     _require(
