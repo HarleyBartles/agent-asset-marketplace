@@ -1,5 +1,7 @@
 # using-windows-credential-manager Implementation Plan
 
+**Status:** completed-awaiting-retirement — all five tasks implemented and committed; verification evidence in git history.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development or executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Create the first-party `using-windows-credential-manager` skill — three dependency-free PowerShell scripts plus procedure knowledge — and ship it in the `repo-worker-pack` plugin.

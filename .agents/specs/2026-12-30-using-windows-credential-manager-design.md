@@ -1,6 +1,6 @@
 # using-windows-credential-manager skill design
 
-Status: proposed.
+Status: completed-awaiting-retirement.
 
 ## Intent and why
 
