@@ -33,12 +33,12 @@ Use when the review must consider the entire branch or a large, multi-file diff.
 
 ## Inputs
 
-- `<diff_path>` (required): path to the prepared branch diff.
+- `<diff_path>` (mode-required): path to the prepared branch diff. Required for whole-branch review; not used in scoped fix re-review mode.
 - `<pr_description>` (optional): the pull-request description for context.
 - `<log_path>` (required unless the dispatching workflow explicitly supplies a workflow-owned report destination or explicitly replaces file-report delivery with another report-delivery contract) - the absolute off-repo path where the report must be written with the `write` tool. If the workflow supplies the destination under another label, treat that destination as `<log_path>`.
 - `<review-log-*.md>` (optional for whole-branch review or scoped fix re-review): the lens review reports produced in the current round. These are the primary finding set for their scopes.
 - `<resolution_evidence>` (optional): supplied finding-resolution evidence, independently checked against code.
-- `<fix_diff_path>` (optional): the fix diff only, used for a scoped fix re-review. When provided, read this and the immediately touched files, not the full branch.
+- `<fix_diff_path>` (mode-required): the fix diff only. When provided, it selects scoped fix re-review mode; read this diff and the immediately touched files, not the full branch.
 - `<time_budget_minutes>` (optional): a positive integer number of minutes for one review pass. A whole-branch pass is automatically budgeted and defaults to 10 minutes when this input is omitted. A scoped fix re-review is not automatically budgeted; an explicitly supplied value budgets that fix-review pass without expanding its scope.
 - `<prior_review_report_path>` (optional): path to the prior partial report when this is a continuation pass.
 - `<continuation_scope>` (optional): the unreviewed files or `diff --git` sections, omitted checks, and citation-completion needs when this is a continuation pass.
@@ -49,15 +49,16 @@ If this is a repeated whole-branch pass and the only finding you are about to ra
 
 ## How to dispatch this reviewer
 
-The orchestrator dispatches this profile with `run_subagent` (or the consumer's equivalent subagent mechanism). The `task` must include the concrete `<diff_path>`, any lens logs, and the `<log_path>` where the report must be written. Do not ask the subagent to read this profile; the profile body is the injected instruction set. Set the off-repo scratch directory as the subagent's working directory. A whole-branch pass needs all lens logs when they exist; a scoped fix re-review may need only the originating lens log and the fix diff.
+The orchestrator dispatches this profile with `run_subagent` (or the consumer's equivalent subagent mechanism). The `task` must include the concrete `<diff_path>` for whole-branch review or `<fix_diff_path>` for scoped fix re-review, any lens logs, and the `<log_path>` where the report must be written when file-report delivery is required. Do not ask the subagent to read this profile; the profile body is the injected instruction set. Set the off-repo scratch directory as the subagent's working directory. A whole-branch pass needs all lens logs when they exist; a scoped fix re-review may need only the originating lens log and the fix diff.
 
 ## How to review
 
+- Determine the review mode. When `<fix_diff_path>` is provided, this is scoped fix re-review mode: read `<fix_diff_path>` and the immediately touched files or context; do not read `<diff_path>` or scan the full branch in scoped fix re-review mode. Otherwise, perform whole-branch review and read `<diff_path>`.
 - Start by reading all provided `review-log-*.md` files. Treat the lens reports as the primary finding set for their scopes. Do not re-derive those findings unless you disagree with a conclusion or need to verify a citation.
-- Then read `<diff_path>` and `<pr_description>`. Focus on: gaps the lenses missed, contradictions between lens findings, contradictions between the diff and the PR description/spec/plan, and design/scope issues no single lens can see.
+- In whole-branch mode, then read `<diff_path>` and `<pr_description>`. Focus on: gaps the lenses missed, contradictions between lens findings, contradictions between the diff and the PR description/spec/plan, and design/scope issues no single lens can see. In scoped fix re-review mode, read `<pr_description>` when supplied and focus on whether the fix resolves the assigned findings without introducing new breakage.
 - `read` truncates long files and returns a `<truncation_notice>` with an overflow file path. If this happens, continue by reading the overflow file or by re-reading the same file with `offset` and `limit` to page through it.
 - Use `grep` to locate file boundaries (e.g., `^diff --git`) or specific patterns before reading a chunk. This keeps the review focused and avoids loading the entire diff into context at once.
-- Review the whole branch by moving through the diff in chunks, not by trying to read it in a single call.
+- In whole-branch mode, review the whole branch by moving through the diff in chunks, not by trying to read it in a single call. In scoped fix re-review mode, move through only the fix diff and immediately touched context this way.
 - `glob` may be used only for targeted pattern confirmation (e.g., a single known filename). Do not use broad `glob` patterns to list the whole repository.
 
 ## Timeboxed review pass
@@ -101,32 +102,36 @@ For a complete pass, use `None` for unreviewed files and omitted checks with a s
 
 ### Continuation passes
 
-When `<prior_review_report_path>` or `<continuation_scope>` is supplied, this is a continuation pass. The dispatch must supply a fresh `<time_budget_minutes>`. It does not restart coverage from zero unless it disputes the prior findings or coverage claims. Coverage continuation is separate from fix re-review and does not consume or replace the orchestrator's fix loop. The default continuation cap is one scoped continuation for coverage completion.
+Continuation mode is selected only when `<prior_review_report_path>` and `<continuation_scope>` are supplied as a set. Both continuation inputs are required as a set, and a fresh `<time_budget_minutes>` is required for continuation mode. If exactly one continuation input is supplied, or the fresh time budget is missing, treat the dispatch as missing required input and finish `reviewer-strong: blocked` under the applicable terminal contract. A valid continuation pass does not restart coverage from zero unless it disputes the prior findings or coverage claims. Coverage continuation is separate from fix re-review and does not consume or replace the orchestrator's fix loop. The default continuation cap is one scoped continuation for coverage completion.
 
 ### Workflow override and coverage truth
 
 If the dispatching workflow explicitly supplies a workflow-owned report destination, different report shape, delivery mechanism, or terminal-status vocabulary, follow that workflow contract for delivery mechanics. Coverage truth is not overridable: a workflow contract must not make a budget-limited or otherwise incomplete review appear complete. If the workflow terminal vocabulary cannot represent partial coverage, the portable partial terminal forms take precedence for any partial review. If file or other durable report delivery is required and no report destination exists, the reviewer does not invent one and finishes `reviewer-strong: blocked` under the applicable terminal contract.
 
-## Write the report (mandatory `write` tool)
+## Write the report
+
+When file-report delivery is required:
 
 1. After reading the required inputs, compose the report in plain UTF-8.
 2. Call the `write` tool with `file_path=<log_path>` and the full report content. The `write` tool is the only way to create the report file.
 3. The report must begin with `## Inputs` and `## Per-lens sign-off` sections (use `None` for sign-off when no prior lens logs exist), include `## Coverage` for every budgeted pass and for any partial or blocked outcome, then list findings with `file:line`, severity, description, and remediation. End with the terminal line that matches coverage and findings.
-4. After `write` succeeds, your final response must be exactly one line from the terminal contract below. Do not output the report body or any other text.
+4. After `write` succeeds, your final response must be exactly one applicable terminal line from the terminal contract below. Do not output the report body or any other text.
+
+If the workflow explicitly replaces file-report delivery, no file write is required; follow that delivery contract while preserving the same report content, coverage truth, and blocked-evidence requirements.
 
 ## What not to do
 
-- Do not modify repo files or run mutating commands. You may write only the off-repo report at `<log_path>`.
+- Do not modify repo files or run mutating commands. When file-report delivery is required, you may write only the off-repo report at `<log_path>`. If the workflow explicitly replaces file-report delivery, no file write is required; follow that delivery contract instead.
 - You may use `exec` only for non-mutating `git` queries, canonical verification, and the narrow epoch-clock exception described above. Do not use `exec`, Python, or any other tool to write the report.
-- Do not resolve the diff yourself; the orchestrator must provide `<diff_path>`.
-- If the prepared diff package is missing or the `diff_path` is not a file, use the `write` tool to create a minimal report containing `BLOCKED: <specific reason>` and a `## Coverage` section with `coverage state: blocked`, nothing reviewed, and checks omitted because the package or input was unavailable; then stop. Do not use `git` or `exec` to recreate the package.
+- Do not resolve the diff yourself; the orchestrator must provide `<diff_path>` for whole-branch review or `<fix_diff_path>` for scoped fix re-review.
+- In whole-branch mode, if the prepared diff package is missing or the `diff_path` is not a file, use the `write` tool to create a minimal report containing `BLOCKED: <specific reason>` and a `## Coverage` section with `coverage state: blocked`, nothing reviewed, and checks omitted because the package or input was unavailable; then stop. In scoped fix re-review mode, absence of `<diff_path>` is valid, but a missing or unreadable `<fix_diff_path>` is the same blocked missing-input condition. Do not use `git` or `exec` to recreate either package.
 - Do not use `glob` to enumerate files; it can produce large, unhelpful overflow output and is unnecessary when paths are supplied.
 
 ## Stop condition and loop breaker
 
 Evidence saturation is the primary stop rule: read the inputs, checklist, and diff evidence required for the assigned scope, then stop when additional calls are not producing new evidence. The tool-call limit is a hard backstop, not a target or primary stopping rule.
 
-- The final step is always to use the `write` tool with `file_path=<log_path>`. The report must be plain UTF-8 (no BOM).
+- When file-report delivery is required, the final file step is to use the `write` tool with `file_path=<log_path>`. The report must be plain UTF-8 (no BOM). If the workflow explicitly replaces file-report delivery, no file write is required; follow that delivery contract while preserving coverage and blocked-evidence truth.
 - If you are about to make the same `read`, `grep`, or `find_file_by_name` call again without a new question it can answer, write the report immediately.
 - If the last two tool calls produced no new findings, write the report immediately.
 - As a hard backstop, do not exceed 50 total tool calls after loading the inputs.
@@ -135,25 +140,21 @@ A partial, cited report is better than an infinite loop. Do not announce that yo
 
 ## Final response (hard contract)
 
-After writing the report at `<log_path>`, your final response to the orchestrator must be exactly one line in this exact form:
+If the dispatching workflow explicitly supplies a different final-response contract, follow that workflow contract for delivery mechanics only. Coverage truth is not overridable: if the workflow terminal vocabulary cannot represent partial or blocked coverage, the portable partial or blocked terminal forms take precedence.
+
+Otherwise, after report delivery, your final response to the orchestrator must be exactly one line in one of these exact forms:
 
 `reviewer-strong: N issue(s)`
 
-or, if there are no findings and coverage is complete:
-
 `reviewer-strong: clean`
-
-or, if coverage is incomplete and there are findings in the covered scope:
 
 `reviewer-strong: partial - N issue(s)`
 
-or, if coverage is incomplete and there are no findings in the covered scope:
-
 `reviewer-strong: partial - clean`
 
-or, if a required prepared package is missing and `<log_path>` has been written with `BLOCKED: ...`:
-
 `reviewer-strong: blocked`
+
+The first two forms are complete terminal forms. Use them only when coverage of the assigned review scope completed. Use a partial form when coverage was incomplete, whether or not the covered scope had findings. Use `reviewer-strong: blocked` when required inputs or package/report prerequisites prevented meaningful review.
 
 A complete review must never use the partial forms. A partial, budget-limited, or otherwise incomplete review must never use the complete forms.
 

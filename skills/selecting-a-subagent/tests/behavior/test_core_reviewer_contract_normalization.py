@@ -17,6 +17,18 @@ def _require(text: str, *fragments: str) -> None:
         assert fragment in text, f"missing required fragment: {fragment}"
 
 
+def _section(path: Path, heading: str) -> str:
+    text = path.read_text(encoding="utf-8")
+    marker = chr(10) + heading
+    start = text.index(marker) + 1
+    end = text.find(chr(10) + "## ", start + len(heading))
+    return text[start:] if end == -1 else text[start:end]
+
+
+def _norm_text(text: str) -> str:
+    return " ".join(text.lower().replace("`", "").split())
+
+
 def test_general_reviewer_uses_literal_reviewer_terminal_names() -> None:
     text = _norm(ASSETS / "reviewer.md")
     for form in (
@@ -30,10 +42,9 @@ def test_general_reviewer_uses_literal_reviewer_terminal_names() -> None:
     assert "reviewer-reviewer" not in text
 
 
-def test_core_reviewers_explicitly_label_required_diff_input() -> None:
-    for filename in ("reviewer.md", "reviewer-strong.md"):
-        text = _norm(ASSETS / filename)
-        _require(text, "<diff_path> (required)")
+def test_core_reviewers_explicitly_label_diff_input_requiredness() -> None:
+    _require(_norm(ASSETS / "reviewer.md"), "<diff_path> (required)")
+    _require(_norm(ASSETS / "reviewer-strong.md"), "<diff_path> (mode-required)")
 
 
 def test_core_reviewers_accept_workflow_report_destinations_without_losing_coverage_truth() -> None:
@@ -64,6 +75,62 @@ def test_core_reviewers_preserve_slice_one_timebox_and_continuation_contract() -
             "one scoped continuation",
             "fresh <time_budget_minutes>",
         )
+
+
+def test_continuation_inputs_are_required_as_a_set() -> None:
+    for filename in ("reviewer.md", "reviewer-strong.md"):
+        text = _norm(ASSETS / filename)
+        _require(
+            text,
+            "continuation mode is selected only when",
+            "supplied as a set",
+            "fresh <time_budget_minutes> is required for continuation mode",
+            "exactly one continuation input is supplied",
+            "missing required input",
+            "blocked",
+        )
+
+
+def test_replacement_report_delivery_is_operable_without_log_path() -> None:
+    for filename in ("reviewer.md", "reviewer-strong.md"):
+        text = _norm(ASSETS / filename)
+        _require(
+            text,
+            "when file-report delivery is required",
+            "if the workflow explicitly replaces file-report delivery",
+            "no file write is required",
+            "follow that delivery contract",
+            "otherwise, after report delivery",
+        )
+
+
+def test_reviewer_strong_hard_contract_honors_workflow_and_blocked_semantics() -> None:
+    section = _norm_text(_section(ASSETS / "reviewer-strong.md", "## Final response (hard contract)"))
+    _require(
+        section,
+        "if the dispatching workflow explicitly supplies a different final-response contract",
+        "delivery mechanics only",
+        "one of these exact forms",
+        "reviewer-strong: clean",
+        "reviewer-strong: n issue(s)",
+        "reviewer-strong: partial - clean",
+        "reviewer-strong: partial - n issue(s)",
+        "reviewer-strong: blocked",
+        "required inputs or package/report prerequisites prevented meaningful review",
+    )
+    assert "in this exact form:" not in section
+
+
+def test_reviewer_strong_scoped_fix_mode_is_operable() -> None:
+    text = _norm(ASSETS / "reviewer-strong.md")
+    _require(
+        text,
+        "<diff_path> (mode-required)",
+        "<fix_diff_path> (mode-required)",
+        "when <fix_diff_path> is provided, this is scoped fix re-review mode",
+        "read <fix_diff_path>",
+        "do not read <diff_path> or scan the full branch in scoped fix re-review mode",
+    )
 
 
 def test_core_reviewers_use_missing_input_blocked_semantics() -> None:

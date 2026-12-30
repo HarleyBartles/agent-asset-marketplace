@@ -76,7 +76,7 @@ def test_override_repo_local_and_vendor_custody_lanes_are_distinct() -> None:
 def test_installer_guidance_does_not_route_repo_local_staging_through_user_installer() -> None:
     text = _combined()
     forbidden = (
-        "use --target to install to a different directory, such as a consumer repository s .agents/agents/ directory"
+        "use --target to install to a different directory, such as a consumer repository's .agents/agents/ directory"
     )
     assert forbidden not in text
 

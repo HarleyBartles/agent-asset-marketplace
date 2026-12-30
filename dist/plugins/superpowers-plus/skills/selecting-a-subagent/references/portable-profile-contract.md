@@ -27,10 +27,10 @@ Reviewer input names are literal dispatch placeholders. Role-specific inputs rem
 
 Common reviewer inputs include:
 
-- `<diff_path>`: path to the prepared diff package when the selected mode reviews a branch or fix diff. `reviewer-plans` may omit it only for plan/spec isolation mode.
+- `<diff_path>`: path to the prepared branch-diff package when the selected mode reviews a branch diff. It is not used in scoped fix re-review mode. `reviewer-plans` may also omit it for plan/spec isolation mode.
 - `<log_path>`: the report destination. It is required unless the dispatching workflow explicitly supplies a workflow-owned report destination under another label or explicitly replaces file-report delivery with another report-delivery contract. When a workflow supplies another label, treat that destination as `<log_path>` for report-writing mechanics.
 - `<pr_description>`: optional PR title and body context unless a role states otherwise.
-- `<scan_findings>` and `<fix_diff_path>`: optional only where the role declares them; do not add them to roles that do not consume them.
+- `<scan_findings>`: optional only where the role declares it. `<fix_diff_path>` is mode-required where the role declares scoped fix re-review mode; do not add either input to roles that do not consume it.
 - `<review_scope>`: exactly `whole-branch` or `focused`; omission means `focused` for `reviewer`.
 - `<time_budget_minutes>`: a positive integer number of minutes for one review pass. Automatically budgeted whole-branch passes default to 10 minutes when omitted.
 - `<prior_review_report_path>`: path to the prior partial report for a continuation pass.
@@ -46,7 +46,7 @@ Profiles own strict default report-write and final-response behavior when no exp
 
 Coverage truth is not overridable. Workflow overrides control delivery mechanics only; they cannot erase coverage truth. A workflow contract must not make a budget-limited, input-limited, interrupted, or otherwise incomplete review appear complete. If the workflow terminal vocabulary cannot represent partial coverage, the portable partial terminal forms take precedence for any partial review.
 
-If file or other durable report delivery is required and no report destination exists, the reviewer does not invent one and finishes `blocked` under the applicable terminal contract. An explicit workflow contract that replaces file-report delivery governs instead.
+If file or other durable report delivery is required and no report destination exists, the reviewer does not invent one and finishes `blocked` under the applicable terminal contract. If an explicit workflow contract replaces file-report delivery, no file write is required; follow that delivery contract instead while preserving report content, coverage truth, validation truth, and blocked evidence.
 
 ## Terminal grammar
 
@@ -80,7 +80,7 @@ Elapsed time is checked only at natural phase boundaries, typically three to six
 
 ## Continuation convention
 
-After a partial initial pass from a profile that declares continuation inputs, the orchestrator may dispatch at most one scoped continuation for coverage completion. The continuation receives a fresh `<time_budget_minutes>`, `<prior_review_report_path>`, and `<continuation_scope>`. It does not restart coverage from zero unless it disputes the prior findings or coverage claims. Coverage continuation is separate from fix re-review and does not consume or replace the workflow's fix loop.
+After a partial initial pass from a profile that declares continuation inputs, the orchestrator may dispatch at most one scoped continuation for coverage completion. Continuation inputs are supplied as a set: the continuation receives a fresh `<time_budget_minutes>`, `<prior_review_report_path>`, and `<continuation_scope>`. A half-supplied continuation dispatch is missing required input and is blocked. It does not restart coverage from zero unless it disputes the prior findings or coverage claims. Coverage continuation is separate from fix re-review and does not consume or replace the workflow's fix loop.
 
 A partial result from a focused lens, `reviewer-fast`, or `reviewer-fixes` is incomplete assigned-scope evidence, not authorization to invent continuation inputs. The orchestrator may re-dispatch only under the owning workflow's normal rules, accept documented residual coverage risk, or escalate.
 

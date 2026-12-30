@@ -61,9 +61,11 @@ Use a stagnation stop rather than a reviewer-style tool-call count. Stop and rep
 
 ## Scratch report and final response
 
-The final step is mandatory:
+When file-report delivery is required, the final file step is mandatory:
 
 1. Use the `write` tool with `file_path=<log_path>` to write the implementation report as plain UTF-8 (no BOM).
 2. If the dispatching workflow explicitly supplies a report shape, use that shape for delivery mechanics while preserving the validation and TDD evidence required by this profile. Otherwise begin the report with `## Inputs`, `## Changes`, and `## Validation` sections. Include commands run and their outcomes. When TDD is required, include the `## TDD Evidence` section described above.
 3. After `write` succeeds, follow an explicit workflow-supplied status and final-response contract when one is provided. Otherwise your final response must be exactly one line: `implementer: done` if the requested work and validation completed, or `implementer: blocked` if it could not be completed. Do not output the report body or any other text.
 4. If the report write fails, respond with exactly `implementer: blocked` unless the dispatching workflow explicitly supplies a different failure-status contract.
+
+If the workflow explicitly replaces file-report delivery, no file write is required; follow that delivery contract while preserving the same report content, validation truth, TDD evidence, and blocked-evidence requirements.

@@ -64,6 +64,18 @@ def test_implementer_log_path_accepts_workflow_report_destination_or_replacement
         )
 
 
+def test_implementer_replacement_report_delivery_is_operable_without_log_path() -> None:
+    for name in IMPLEMENTERS:
+        text = _norm(ASSETS / f"{name}.md")
+        _require(
+            text,
+            "when file-report delivery is required",
+            "if the workflow explicitly replaces file-report delivery",
+            "no file write is required",
+            "follow that delivery contract",
+        )
+
+
 def test_implementers_have_stagnation_stop_without_tool_call_budget() -> None:
     for name in IMPLEMENTERS:
         text = _norm(ASSETS / f"{name}.md")

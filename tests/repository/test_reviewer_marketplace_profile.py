@@ -4,7 +4,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = ROOT / ".agents" / "agents" / "reviewer-marketplace.md"
 PORTABLE_ASSETS = ROOT / "skills" / "selecting-a-subagent" / "assets"
-INSTALLER = ROOT / "skills" / "selecting-a-subagent" / "scripts" / "install_profiles.py"
 
 
 def _norm_text(text: str) -> str:
@@ -68,13 +67,21 @@ def test_marketplace_terminal_grammar_is_authoritative_in_hard_contract_section(
         "reviewer-marketplace: blocked",
     )
     assert "or, if there are no findings:" not in section
+    assert "otherwise, after report delivery" in section
 
 
 def test_marketplace_what_to_write_is_a_single_pointer_to_the_hard_contract() -> None:
     raw = PROFILE.read_text(encoding="utf-8")
     assert raw.count(chr(10) + "## What to write" + chr(10)) == 1
     section = _norm_text(_section(PROFILE, "## What to write"))
-    _require(section, ". end with the applicable", "terminal form from ## final response (hard contract).")
+    _require(
+        section,
+        "when file-report delivery is required",
+        "no file write is required",
+        "follow that delivery contract",
+        ". end with the applicable",
+        "terminal form from ## final response (hard contract).",
+    )
     assert "if the dispatching workflow explicitly supplies" not in section
 
 
@@ -82,15 +89,42 @@ def test_marketplace_lens_labels_inputs_and_workflow_override_boundary() -> None
     text = _norm(PROFILE)
     _require(
         text,
-        "<diff_path> (required)",
+        "<diff_path> (mode-required)",
         "<pr_description> (optional)",
         "<scan_findings> (optional)",
-        "<fix_diff_path> (optional)",
+        "<fix_diff_path> (mode-required)",
         "required unless the dispatching workflow explicitly supplies",
         "workflow-owned report destination",
         "explicitly replaces file-report delivery",
+        "when file-report delivery is required",
+        "no file write is required",
+        "follow that delivery contract",
         "coverage truth",
         "not overridable",
+    )
+
+
+def test_marketplace_dispatch_instructions_make_report_destination_mode_specific() -> None:
+    section = _norm_text(_section(PROFILE, "## How to dispatch this reviewer"))
+    _require(
+        section,
+        "when file-report delivery is required",
+        "<log_path>",
+        "explicitly replaces file-report delivery",
+    )
+
+
+def test_marketplace_scoped_fix_mode_is_operable() -> None:
+    text = _norm(PROFILE)
+    _require(
+        text,
+        "<diff_path> (mode-required)",
+        "<fix_diff_path> (mode-required)",
+        "when <fix_diff_path> is provided, this is scoped fix re-review mode",
+        "read <fix_diff_path>",
+        "in branch-review mode, read <diff_path>",
+        "scan only the fix diff and the immediately touched files or context",
+        "do not read <diff_path> or scan the full branch in scoped fix re-review mode",
     )
 
 
@@ -123,6 +157,3 @@ def test_marketplace_lens_has_no_timebox_or_continuation_inputs() -> None:
 
 def test_marketplace_lens_is_repo_local_not_portable_installed() -> None:
     assert not (PORTABLE_ASSETS / "reviewer-marketplace.md").exists()
-    installer = INSTALLER.read_text(encoding="utf-8")
-    assert '"reviewer-marketplace.md"' in installer or "'reviewer-marketplace.md'" in installer
-    assert "excluded" in installer

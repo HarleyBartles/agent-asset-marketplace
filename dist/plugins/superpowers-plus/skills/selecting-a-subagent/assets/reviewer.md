@@ -71,7 +71,7 @@ For a complete pass, use `None` for unreviewed files and omitted checks with a s
 
 ### Continuation passes
 
-When `<prior_review_report_path>` or `<continuation_scope>` is supplied, this is a continuation pass. The dispatch must supply a fresh `<time_budget_minutes>`. It does not restart coverage from zero unless it disputes the prior findings or coverage claims. Coverage continuation is separate from fix re-review and does not consume or replace the orchestrator's fix loop. The default continuation cap is one scoped continuation for coverage completion.
+Continuation mode is selected only when `<prior_review_report_path>` and `<continuation_scope>` are supplied as a set. Both continuation inputs are required as a set, and a fresh `<time_budget_minutes>` is required for continuation mode. If exactly one continuation input is supplied, or the fresh time budget is missing, treat the dispatch as missing required input and finish `reviewer: blocked` under the applicable terminal contract. A valid continuation pass does not restart coverage from zero unless it disputes the prior findings or coverage claims. Coverage continuation is separate from fix re-review and does not consume or replace the orchestrator's fix loop. The default continuation cap is one scoped continuation for coverage completion.
 
 ### Workflow override and coverage truth
 
@@ -79,7 +79,7 @@ If the dispatching workflow explicitly supplies a workflow-owned report destinat
 
 ## What not to do
 
-- Do not modify repo files or run mutating repo commands. You may write only the off-repo report at `<log_path>` using the `write` tool.
+- Do not modify repo files or run mutating repo commands. When file-report delivery is required, you may write only the off-repo report at `<log_path>` using the `write` tool. If the workflow explicitly replaces file-report delivery, no file write is required; follow that delivery contract instead.
 - You may use `exec` only for non-mutating `git` queries, canonical verification, and the narrow epoch-clock exception described above, and `mcp_call_tool` only for non-mutating lookups. Do not use them to generate the diff, fetch a missing package, or install/change anything.
 - Do not resolve the diff yourself; the orchestrator must provide `<diff_path>`.
 
@@ -87,9 +87,9 @@ If the dispatching workflow explicitly supplies a workflow-owned report destinat
 
 Evidence saturation is the primary stop rule: read the inputs, checklist, and diff evidence required for the assigned scope, then stop when additional calls are not producing new evidence. The tool-call limit is a hard backstop, not a target or primary stopping rule.
 
-- When `<log_path>` is required, the final file step is to use the `write` tool with `file_path=<log_path>` to write the report as plain UTF-8 (no BOM). Do not use `exec`, Python, `Tee-Object`, `Out-File`, shell redirects, or any other method to create the report file.
+- When file-report delivery is required, the final file step is to use the `write` tool with `file_path=<log_path>` to write the report as plain UTF-8 (no BOM). Do not use `exec`, Python, `Tee-Object`, `Out-File`, shell redirects, or any other method to create the report file. If the workflow explicitly replaces file-report delivery, no file write is required; follow that delivery contract while preserving coverage and blocked-evidence truth.
 - The report must include `## Coverage` for every budgeted pass and for any partial or blocked outcome, then end with the terminal line that matches coverage and findings. If a required prepared package is missing or `<diff_path>` cannot be read, use the `write` tool to write a minimal report containing `BLOCKED: <specific reason>` and a `## Coverage` section with `coverage state: blocked`, nothing reviewed, and checks omitted because the package or input was unavailable. Write it at `<log_path>` or the workflow-supplied report destination, then finish with `reviewer: blocked`.
-- If the dispatching workflow explicitly supplies a different report-delivery or terminal-status contract, follow that workflow contract for delivery mechanics, subject to the coverage-truth rule above. Otherwise, after the report is written, your final response must be exactly one line: `reviewer: N issue(s)`, `reviewer: clean`, `reviewer: partial - N issue(s)`, `reviewer: partial - clean`, or `reviewer: blocked`. Do not output the report body or any other text.
+- If the dispatching workflow explicitly supplies a different report-delivery or terminal-status contract, follow that workflow contract for delivery mechanics, subject to the coverage-truth rule above. Otherwise, after report delivery, your final response must be exactly one line: `reviewer: N issue(s)`, `reviewer: clean`, `reviewer: partial - N issue(s)`, `reviewer: partial - clean`, or `reviewer: blocked`. Do not output the report body or any other text.
 - A complete review must never use the partial forms. A partial, budget-limited, or otherwise incomplete review must never use the complete forms.
 - If you are about to make the same `read`, `grep`, or `find_file_by_name` call again without a new question it can answer, write the report immediately.
 - If the last two tool calls produced no new findings, write the report immediately.

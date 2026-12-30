@@ -74,6 +74,7 @@ def test_terminal_grammar_is_authoritative_in_hard_contract_section() -> None:
             f"{name}: blocked",
         )
         assert "or, if there are no findings:" not in section
+        assert "otherwise, after report delivery" in section
 
 
 def test_what_to_write_is_a_single_pointer_to_the_hard_contract() -> None:
@@ -82,7 +83,14 @@ def test_what_to_write_is_a_single_pointer_to_the_hard_contract() -> None:
         raw = path.read_text(encoding="utf-8")
         assert raw.count(chr(10) + "## What to write" + chr(10)) == 1
         section = _norm_text(_section(path, "## What to write"))
-        _require(section, ". end with the applicable", "terminal form from ## final response (hard contract).")
+        _require(
+            section,
+            "when file-report delivery is required",
+            "no file write is required",
+            "follow that delivery contract",
+            ". end with the applicable",
+            "terminal form from ## final response (hard contract).",
+        )
         assert "if the dispatching workflow explicitly supplies" not in section
 
 
@@ -107,6 +115,9 @@ def test_focused_reviewers_normalize_report_and_workflow_override_contract() -> 
             "write tool",
             "plain utf-8",
             "explicitly replaces file-report delivery",
+            "when file-report delivery is required",
+            "no file write is required",
+            "follow that delivery contract",
         )
 
 
@@ -117,7 +128,7 @@ def test_optional_and_mode_specific_inputs_are_explicit() -> None:
 
     for name in GENERAL_LENS_ROLES:
         text = _norm(ASSETS / f"{name}.md")
-        _require(text, "<scan_findings> (optional)", "<fix_diff_path> (optional)")
+        _require(text, "<scan_findings> (optional)", "<fix_diff_path> (mode-required)")
 
     fast = _norm(ASSETS / "reviewer-fast.md")
     assert "<scan_findings>" not in fast
@@ -135,16 +146,52 @@ def test_optional_and_mode_specific_inputs_are_explicit() -> None:
     )
 
 
+def test_dispatch_instructions_make_report_destination_mode_specific() -> None:
+    for name in ("reviewer-fast", *GENERAL_LENS_ROLES):
+        section = _norm_text(_section(ASSETS / f"{name}.md", "## How to dispatch this reviewer"))
+        _require(
+            section,
+            "when file-report delivery is required",
+            "<log_path>",
+            "explicitly replaces file-report delivery",
+        )
+
+
+def test_general_lens_scoped_fix_mode_is_operable() -> None:
+    for name in GENERAL_LENS_ROLES:
+        text = _norm(ASSETS / f"{name}.md")
+        _require(
+            text,
+            "<diff_path> (mode-required)",
+            "<fix_diff_path> (mode-required)",
+            "when <fix_diff_path> is provided, this is scoped fix re-review mode",
+            "read <fix_diff_path>",
+            "in branch-review mode, read <diff_path>",
+            "scan only the fix diff and the immediately touched files or context",
+            "do not read <diff_path> or scan the full branch in scoped fix re-review mode",
+        )
+
+
+def test_reviewer_fixes_mode_requiredness_is_operable() -> None:
+    text = _norm(ASSETS / "reviewer-fixes.md")
+    _require(
+        text,
+        "in general small review mode, if the prepared diff package is missing",
+        "in fix re-review mode, absence of <diff_path> is valid",
+        "missing or unreadable <original_finding>, <fix_diff_path>, or <full_diff_slice_path>",
+    )
+
+
 def test_reviewer_plans_preserves_isolation_mode_and_branch_diff_boundary() -> None:
     text = _norm(ASSETS / "reviewer-plans.md")
     _require(
         text,
-        "<diff_path> (optional)",
+        "<diff_path> (mode-required)",
         "plan/spec isolation mode",
         "when reviewing a branch diff",
         "required",
         "when reviewing a branch diff, if the prepared diff package is missing",
-        "in plan/spec isolation mode, absence of <diff_path> is valid",
+        "in plan/spec isolation mode or scoped fix re-review mode, absence of <diff_path> is valid",
     )
 
 
@@ -214,7 +261,8 @@ def test_clean_is_scoped_to_the_assigned_lens() -> None:
         "cheap mechanical preflight",
         "not whole-branch evidence",
         "report clean only when the cheap mechanical scan covered the prepared diff",
-        "the task must include <diff_path> and <log_path>",
+        "the task must include <diff_path>",
+        "when file-report delivery is required",
         "<pr_description> is optional",
     )
 
@@ -232,6 +280,9 @@ def test_contract_reference_records_focused_reviewer_rules() -> None:
         "clean means complete coverage",
         "assigned lens scope only",
         "workflow overrides control delivery mechanics only",
+        "<fix_diff_path> is mode-required",
+        "continuation inputs are supplied as a set",
+        "no file write is required",
         "not a runtime dependency",
         "slice 2",
         "slice 3",
