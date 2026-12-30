@@ -1,0 +1,15 @@
+version: 1
+metadata:
+  skill_name: using-windows-credential-manager
+  source_category: first_party
+interface:
+  display_name: Using Windows Credential Manager
+  short_description: Store and use Windows credentials without exposing secrets.
+  default_prompt: Use using-windows-credential-manager when storing or using a secret on Windows — setting up MCP server tokens, CLI credentials, or service logins — without the secret ever entering agent context, transcripts, or command lines.
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
