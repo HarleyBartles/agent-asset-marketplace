@@ -25,7 +25,7 @@ prepared diff is the primary input and no mutation is required.
 
 ## How to review
 
-- Start by reading `<diff_path>` and `<pr_description>` directly. The paths are provided; do not enumerate the repository.
+- Determine whether this is a continuation pass. In continuation mode, first read `<prior_review_report_path>` and apply the continuation-pass rules below before reading new diff evidence. Otherwise, start by reading `<diff_path>` and `<pr_description>` directly. The paths are provided; do not enumerate the repository.
 - `read` truncates long files and returns a `<truncation_notice>` with an overflow file path. Continue by reading the overflow file or by re-reading the same file with `offset` and `limit`.
 - Use `grep` to locate file boundaries (e.g., `^diff --git`) or specific patterns before reading a chunk.
 - `glob` may be used only for targeted pattern confirmation. Do not use broad `glob` patterns to list the whole repository.
@@ -71,7 +71,7 @@ For a complete pass, use `None` for unreviewed files and omitted checks with a s
 
 ### Continuation passes
 
-Continuation mode is selected only when `<prior_review_report_path>` and `<continuation_scope>` are supplied as a set. Both continuation inputs are required as a set, and a fresh `<time_budget_minutes>` is required for continuation mode. If exactly one continuation input is supplied, or the fresh time budget is missing, treat the dispatch as missing required input and finish `reviewer: blocked` under the applicable terminal contract. A valid continuation pass does not restart coverage from zero unless it disputes the prior findings or coverage claims. Coverage continuation is separate from fix re-review and does not consume or replace the orchestrator's fix loop. The default continuation cap is one scoped continuation for coverage completion.
+Continuation mode is selected only when `<prior_review_report_path>` and `<continuation_scope>` are supplied as a set. Both continuation inputs are required as a set, and a fresh `<time_budget_minutes>` is required for continuation mode. If exactly one continuation input is supplied, or the fresh time budget is missing, treat the dispatch as missing required input and finish `reviewer: blocked` under the applicable terminal contract. In continuation mode, read `<prior_review_report_path>` before applying `<continuation_scope>`. Use it to establish prior pass type, covered and unreviewed scope, findings context, and whether the single continuation was already consumed. If the prior report's pass type is continuation, treat the new dispatch as a continuation-of-continuation beyond the default cap and finish `reviewer: blocked`. If the prior report does not provide usable pass-type and coverage context, treat the continuation input as insufficient and finish `reviewer: blocked`. A valid continuation pass does not restart coverage from zero unless it disputes the prior findings or coverage claims. Coverage continuation is separate from fix re-review and does not consume or replace the orchestrator's fix loop. The default continuation cap is one scoped continuation for coverage completion.
 
 ### Workflow override and coverage truth
 

@@ -62,7 +62,7 @@ The general reviewer uses the same grammar without a suffix after `reviewer`: `r
 
 Partial terminal forms apply to incomplete assigned-scope coverage even when a profile has no wall-clock budget. A complete review must never use the partial forms. A budget-limited, input-limited, interrupted, or otherwise incomplete review must never use the complete forms. For a focused lens, `clean` means complete coverage of the assigned lens scope only; it is not whole-branch evidence.
 
-Implementers use `implementer: done` or `implementer-strong: done` for completed assigned work and `blocked` when they cannot complete safely. They do not use reviewer coverage verdicts or partial implementer terminal forms.
+Implementers use `implementer: done` or `implementer-strong: done` for completed assigned work and `blocked` when they cannot complete safely. They do not use reviewer coverage verdicts or partial implementer terminal forms. Replacement of file-report delivery does not implicitly replace terminal vocabulary: after replacement delivery, implementers follow an explicit workflow-supplied status and final-response contract when one exists, otherwise the default `implementer: done` / `implementer: blocked` or `implementer-strong: done` / `implementer-strong: blocked` final response still applies.
 
 ## Coverage reporting
 
@@ -80,7 +80,7 @@ Elapsed time is checked only at natural phase boundaries, typically three to six
 
 ## Continuation convention
 
-After a partial initial pass from a profile that declares continuation inputs, the orchestrator may dispatch at most one scoped continuation for coverage completion. Continuation inputs are supplied as a set: the continuation receives a fresh `<time_budget_minutes>`, `<prior_review_report_path>`, and `<continuation_scope>`. A half-supplied continuation dispatch is missing required input and is blocked. It does not restart coverage from zero unless it disputes the prior findings or coverage claims. Coverage continuation is separate from fix re-review and does not consume or replace the workflow's fix loop.
+After a partial initial pass from a profile that declares continuation inputs, the orchestrator may dispatch at most one scoped continuation for coverage completion. Continuation inputs are supplied as a set: the continuation receives a fresh `<time_budget_minutes>`, `<prior_review_report_path>`, and `<continuation_scope>`. A half-supplied continuation dispatch is missing required input and is blocked. The continuation reviewer must read `<prior_review_report_path>` before applying `<continuation_scope>` and use it to establish prior pass type, covered and unreviewed scope, findings context, and whether the single continuation was already consumed. A prior continuation pass means the next dispatch is continuation-of-continuation beyond the cap and is blocked; missing usable pass-type or coverage context also blocks continuation. A valid continuation pass does not restart coverage from zero unless it disputes the prior findings or coverage claims. Coverage continuation is separate from fix re-review and does not consume or replace the workflow's fix loop.
 
 A partial result from a focused lens, `reviewer-fast`, or `reviewer-fixes` is incomplete assigned-scope evidence, not authorization to invent continuation inputs. The orchestrator may re-dispatch only under the owning workflow's normal rules, accept documented residual coverage risk, or escalate.
 

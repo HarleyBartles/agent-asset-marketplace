@@ -26,6 +26,9 @@ Use this section to decide whether `reviewer-scripts` should be dispatched for a
 - inputs:
   - `<diff_path>`
   - `<log_path>`
+  - `<pr_description>`
+  - `<scan_findings>`
+  - `<fix_diff_path>`
 
 ## Checklist
 

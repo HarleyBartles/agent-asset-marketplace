@@ -73,6 +73,7 @@ def test_implementer_replacement_report_delivery_is_operable_without_log_path() 
             "if the workflow explicitly replaces file-report delivery",
             "no file write is required",
             "follow that delivery contract",
+            "after replacement delivery, follow an explicit workflow-supplied status",
         )
 
 

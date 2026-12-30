@@ -26,6 +26,11 @@ Use this section to decide whether `reviewer-simplicity` should be dispatched fo
   - `<diff_path>`
   - `<log_path>`
   - `<pr_description>`
+  - `<plan_path>`
+  - `<spec_path>`
+  - `<roadmap_path>`
+  - `<scan_findings>`
+  - `<fix_diff_path>`
 
 ## Checklist
 

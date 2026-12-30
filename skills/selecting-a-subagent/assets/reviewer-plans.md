@@ -28,6 +28,9 @@ Use this section to decide whether `reviewer-plans` should be dispatched for a P
   - `<plan_path>`
   - `<spec_path>`
   - `<roadmap_path>`
+  - `<pr_description>`
+  - `<scan_findings>`
+  - `<fix_diff_path>`
 
 ## Checklist
 

@@ -86,6 +86,9 @@ def test_continuation_inputs_are_required_as_a_set() -> None:
             "supplied as a set",
             "fresh <time_budget_minutes> is required for continuation mode",
             "exactly one continuation input is supplied",
+            "read <prior_review_report_path> before applying <continuation_scope>",
+            "prior pass type",
+            "continuation-of-continuation",
             "missing required input",
             "blocked",
         )

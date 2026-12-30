@@ -24,6 +24,8 @@ You are `reviewer-fixes`, a fast read-only review subagent. Prefer targeted re-r
   - `<full_diff_slice_path>` (fix re-review)
   - `<lens>` (lens-aware re-review)
   - `<lens_checklist>` (lens-aware re-review)
+  - `<base>`
+  - `<branch>`
 
 ## Invariants
 

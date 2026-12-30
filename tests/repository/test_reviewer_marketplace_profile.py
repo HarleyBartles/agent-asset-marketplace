@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +28,31 @@ def _section(path: Path, heading: str) -> str:
 def _require(text: str, *fragments: str) -> None:
     for fragment in fragments:
         assert fragment in text, f"missing required fragment: {fragment}"
+
+
+def _applies_inputs(path: Path) -> set[str]:
+    section = _section(path, "## Applies to")
+    return {match.group(1) for line in section.splitlines() if (match := re.match(r"^\s*- `<([^>]+)>`", line))}
+
+
+def _detailed_inputs(path: Path) -> set[str]:
+    section = _section(path, "## Inputs the orchestrator must provide")
+    inputs: set[str] = set()
+    for line in section.splitlines():
+        match = re.match(r"^\s*- `<([^>]+)>`", line)
+        if not match:
+            continue
+        inputs.add(match.group(1))
+        if match.group(1) == "base" and (branch := re.search(r"and `<([^>]+)>`", line)):
+            inputs.add(branch.group(1))
+    return inputs
+
+
+def test_marketplace_applies_to_inputs_match_detailed_input_contract() -> None:
+    applies = _applies_inputs(PROFILE)
+    detailed = _detailed_inputs(PROFILE)
+    assert detailed - applies == set(), f"missing Applies-to inputs: {sorted(detailed - applies)}"
+    assert applies - detailed == set(), f"stale Applies-to inputs: {sorted(applies - detailed)}"
 
 
 def test_marketplace_lens_preserves_scope_and_checklist_cues() -> None:

@@ -27,6 +27,8 @@ Use this section to decide whether `reviewer-marketplace` should be dispatched f
   - `<diff_path>`
   - `<log_path>`
   - `<pr_description>`
+  - `<scan_findings>`
+  - `<fix_diff_path>`
 
 ## Checklist
 
