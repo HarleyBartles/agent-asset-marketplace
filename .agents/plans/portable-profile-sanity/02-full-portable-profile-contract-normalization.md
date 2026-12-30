@@ -114,7 +114,7 @@ def test_focused_reviewers_normalize_report_and_workflow_override_contract():
 Add tests that pin these additional clauses:
 
 - Every focused reviewer states that `<pr_description>` is optional.
-- `<scan_findings>` and `<fix_diff_path>` remain optional where a role declares them; do not add them to roles that do not consume them.
+- `<scan_findings>` remains optional where a role declares it; `<fix_diff_path>` is mode-required where a role declares scoped fix re-review; do not add either input to roles that do not consume it.
 - `reviewer-plans` explicitly keeps `<diff_path>` optional for its plan/spec isolation mode while making clear when a branch-diff review requires it.
 - `reviewer-fixes` distinguishes inputs required only for fix re-review or lens-aware re-review from inputs for a general small review, rather than making every mode-specific input universally required.
 - Missing or unreadable required input produces a minimal `BLOCKED: <specific reason>` report when a report destination exists, with `## Coverage`, `coverage state: blocked`, nothing reviewed, and checks omitted because the package or input was unavailable.
@@ -399,7 +399,7 @@ Create `tests/repository/test_reviewer_marketplace_profile.py`. Assert that `.ag
 
 - keeps its marketplace checklist and `dist/**` applicability cues;
 - uses the normalized reviewer terminal grammar `reviewer-marketplace: clean`, `reviewer-marketplace: N issue(s)`, `reviewer-marketplace: partial - clean`, `reviewer-marketplace: partial - N issue(s)`, and `reviewer-marketplace: blocked`;
-- labels `<pr_description>`, `<scan_findings>`, and `<fix_diff_path>` optional;
+- labels `<pr_description>` and `<scan_findings>` optional and labels `<fix_diff_path>` mode-required;
 - states the workflow-owned report destination or explicit replacement delivery contract and the coverage-truth override boundary;
 - requires the same unbudgeted partial/blocked `## Coverage` disclosure as the portable focused reviewers;
 - has no `<time_budget_minutes>` automatic budget and does not declare `<prior_review_report_path>` or `<continuation_scope>`;
