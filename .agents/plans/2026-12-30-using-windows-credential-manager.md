@@ -8,7 +8,7 @@
 
 **Tech Stack:** PowerShell (must run on Windows PowerShell 5.1 `powershell.exe`, no modules), Python 3.12 pytest for tests.
 
-**Execution Strategy:** `UNRESOLVED` — presented to human at handoff.
+**Execution Strategy:** `executing-plans` — native lane chosen by human; tasks are strictly sequential with shared interfaces, and the mutation-proofed negative tests carry the primary verification weight, with one strong whole-branch review at the end.
 
 **Spec:** `.agents/specs/2026-12-30-using-windows-credential-manager-design.md`
 
