@@ -114,6 +114,15 @@ def test_contract_reference_defines_replacement_delivery_terminal_default() -> N
     )
 
 
+def test_contract_reference_protects_blocked_coverage_truth() -> None:
+    reference = _norm(REFERENCES / "portable-profile-contract.md")
+    _require(
+        reference,
+        "cannot represent partial or blocked coverage",
+        "portable partial or blocked terminal forms take precedence",
+    )
+
+
 def test_workflow_override_cannot_erase_coverage_truth() -> None:
     for path in (ASSETS / "reviewer-strong.md", ASSETS / "reviewer.md"):
         text = _norm(path)

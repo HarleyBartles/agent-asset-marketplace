@@ -55,6 +55,8 @@ def test_core_reviewers_accept_workflow_report_destinations_without_losing_cover
             "workflow-owned report destination",
             "coverage truth",
             "not overridable",
+            "cannot represent partial or blocked coverage",
+            "portable partial or blocked terminal forms take precedence",
             "take precedence",
             "required unless the dispatching workflow explicitly supplies",
             "explicitly replaces file-report delivery",
@@ -123,6 +125,15 @@ def test_reviewer_strong_hard_contract_honors_workflow_and_blocked_semantics() -
         "required inputs or package/report prerequisites prevented meaningful review",
     )
     assert "in this exact form:" not in section
+
+
+def test_reviewer_strong_orders_continuation_prior_report_before_lens_logs() -> None:
+    text = _norm(ASSETS / "reviewer-strong.md")
+    _require(
+        text,
+        "in continuation mode, after reading and validating <prior_review_report_path>, read any supplied lens logs",
+        "in all other modes, start by reading all provided review-log-*.md files",
+    )
 
 
 def test_reviewer_strong_scoped_fix_mode_is_operable() -> None:

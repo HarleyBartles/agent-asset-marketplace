@@ -44,7 +44,7 @@ Implementer inputs stay role-generic rather than rigid reviewer placeholders: ta
 
 Profiles own strict default report-write and final-response behavior when no explicit workflow contract exists. A dispatching workflow may explicitly supply a workflow-owned report destination, report shape, delivery mechanism, or terminal-status vocabulary. The profile follows that workflow contract for delivery mechanics.
 
-Coverage truth is not overridable. Workflow overrides control delivery mechanics only; they cannot erase coverage truth. A workflow contract must not make a budget-limited, input-limited, interrupted, or otherwise incomplete review appear complete. If the workflow terminal vocabulary cannot represent partial coverage, the portable partial terminal forms take precedence for any partial review.
+Coverage truth is not overridable. Workflow overrides control delivery mechanics only; they cannot erase coverage truth. A workflow contract must not make a budget-limited, input-limited, interrupted, or otherwise incomplete review appear complete. If the workflow terminal vocabulary cannot represent partial or blocked coverage, the portable partial or blocked terminal forms take precedence.
 
 If file or other durable report delivery is required and no report destination exists, the reviewer does not invent one and finishes `blocked` under the applicable terminal contract. If an explicit workflow contract replaces file-report delivery, no file write is required; follow that delivery contract instead while preserving report content, coverage truth, validation truth, and blocked evidence.
 

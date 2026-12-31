@@ -96,6 +96,19 @@ def test_orchestration_guidance_is_mode_and_delivery_aware() -> None:
     assert "for reviewers this includes the prepared <diff_path> and required <log_path>" not in text
 
 
+def test_selector_states_continuation_dispatch_contract() -> None:
+    text = _norm(SKILL_ROOT / "SKILL.md")
+    _require(
+        text,
+        "<prior_review_report_path> and <continuation_scope> are required together",
+        "fresh <time_budget_minutes> is required",
+        "whole-branch continuation dispatches",
+        "one scoped continuation",
+        "continuation-of-continuation is outside that cap",
+        "read the prior report before applying the continuation scope",
+    )
+
+
 def test_portable_docs_do_not_copy_repo_specific_runtime_sync_command() -> None:
     for path in DOC_PATHS:
         text = _norm(path)

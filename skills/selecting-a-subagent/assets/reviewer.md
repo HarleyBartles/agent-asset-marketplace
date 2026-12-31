@@ -75,7 +75,7 @@ Continuation mode is selected only when `<prior_review_report_path>` and `<conti
 
 ### Workflow override and coverage truth
 
-If the dispatching workflow explicitly supplies a workflow-owned report destination, different report shape, delivery mechanism, or terminal-status vocabulary, follow that workflow contract for delivery mechanics. Coverage truth is not overridable: a workflow contract must not make a budget-limited or otherwise incomplete review appear complete. If the workflow terminal vocabulary cannot represent partial coverage, the portable partial terminal forms take precedence for any partial review. If file or other durable report delivery is required and no report destination exists, the reviewer does not invent one and finishes `reviewer: blocked` under the applicable terminal contract.
+If the dispatching workflow explicitly supplies a workflow-owned report destination, different report shape, delivery mechanism, or terminal-status vocabulary, follow that workflow contract for delivery mechanics. Coverage truth is not overridable: a workflow contract must not make a budget-limited or otherwise incomplete review appear complete. If the workflow terminal vocabulary cannot represent partial or blocked coverage, the portable partial or blocked terminal forms take precedence. If file or other durable report delivery is required and no report destination exists, the reviewer does not invent one and finishes `reviewer: blocked` under the applicable terminal contract.
 
 ## What not to do
 
