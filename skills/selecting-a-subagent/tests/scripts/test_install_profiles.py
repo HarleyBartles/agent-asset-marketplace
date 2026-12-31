@@ -118,6 +118,21 @@ def test_apply_with_empty_source_does_not_create_target(tmp_path):
     assert not target.exists()
 
 
+def test_check_and_preview_with_empty_source_are_inconclusive(tmp_path):
+    source = tmp_path / "empty-source"
+    source.mkdir()
+    target = tmp_path / "target"
+
+    for mode_args in (("--check",), ()):
+        result = run_installer(*mode_args, "--source", source, "--target", target)
+
+        assert result.returncode == 1
+        assert "error:" in result.stderr.lower()
+        assert "no shipped .md profile assets found" in result.stderr.lower()
+        assert "cannot confirm" in result.stderr.lower()
+        assert not target.exists()
+
+
 def test_check_apply_conflict_fails_before_mutation(tmp_path):
     source = write_fixture_source(tmp_path)
     target = tmp_path / "target"

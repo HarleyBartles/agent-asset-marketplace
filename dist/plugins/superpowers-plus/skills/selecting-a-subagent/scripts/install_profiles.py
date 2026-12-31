@@ -70,8 +70,12 @@ def _install(source_dir: Path, target_dir: Path, apply: bool, show_diff: bool) -
 
     source_profiles = _profile_paths(source_dir)
     if not source_profiles:
-        print("No shipped .md profile assets found in source directory.")
-        return 0
+        message = "No shipped .md profile assets found in source directory."
+        if apply:
+            print(message)
+            return 0
+        print(f"error: {message} Check or preview mode cannot confirm profile synchronization.", file=sys.stderr)
+        return 1
 
     if apply:
         target_dir.mkdir(parents=True, exist_ok=True)
