@@ -22,10 +22,10 @@ can be held in a single subagent turn.
 
 ## Inputs
 
-- `<log_path>` (required) - the absolute off-repo path where the implementation report must be written with the `write` tool. If the dispatching workflow supplies a workflow-owned report path under another label, treat that path as `<log_path>`.
-- The task scope, relevant file paths, validation commands, and any plan or review context needed to perform the work.
+- `<log_path>` (required unless the dispatching workflow explicitly supplies a workflow-owned report destination or explicitly replaces file-report delivery with another report-delivery contract) - the absolute off-repo path where the implementation report must be written with the `write` tool. If the dispatching workflow supplies a workflow-owned report destination under another label, treat that destination as `<log_path>`.
+- Implementation inputs are role-generic rather than rigid placeholder names: task scope is required; relevant file paths, validation commands, and plan or review context must be supplied when needed for safe completion. Missing inputs that prevent safe completion are a blocked condition.
 
-If no report path is available, do not start implementation. Respond with exactly `implementer: blocked` unless the dispatching workflow explicitly supplies a different blocked-status contract.
+If file or other durable report delivery is required and no report destination is available, do not start implementation or invent a destination. Respond with exactly `implementer: blocked` unless the dispatching workflow explicitly supplies a different blocked-status contract.
 
 ## What not to do
 
@@ -53,11 +53,19 @@ When test-driven-development is required, end the implementation report with a `
 - GREEN command and the relevant passing output.
 - The test file path and the production file path changed.
 
+## Workflow override and stagnation stop
+
+Workflow-supplied report shapes, report destinations, delivery mechanisms, or status vocabulary control delivery mechanics only. Validation truth and required TDD evidence are not overridable: a workflow contract must not omit validation results, whether validation passed or failed, or the RED/GREEN evidence required for the task.
+
+Use a stagnation stop rather than a reviewer-style tool-call count. Stop and report `implementer: blocked` when repeated equivalent validation failures produce no new hypothesis, required inputs are missing, or completion would require out-of-scope mutation. The blocked report must explain completed work, remaining work, and validation state, including the exact validation commands already run and their outcomes.
+
 ## Scratch report and final response
 
-The final step is mandatory:
+When file-report delivery is required, the final file step is mandatory:
 
 1. Use the `write` tool with `file_path=<log_path>` to write the implementation report as plain UTF-8 (no BOM).
-2. If the dispatching workflow explicitly supplies a report shape, use that shape while preserving the validation and TDD evidence required by this profile. Otherwise begin the report with `## Inputs`, `## Changes`, and `## Validation` sections. Include commands run and their outcomes. When TDD is required, include the `## TDD Evidence` section described above.
+2. If the dispatching workflow explicitly supplies a report shape, use that shape for delivery mechanics while preserving the validation and TDD evidence required by this profile. Otherwise begin the report with `## Inputs`, `## Changes`, and `## Validation` sections. Include commands run and their outcomes. When TDD is required, include the `## TDD Evidence` section described above.
 3. After `write` succeeds, follow an explicit workflow-supplied status and final-response contract when one is provided. Otherwise your final response must be exactly one line: `implementer: done` if the requested work and validation completed, or `implementer: blocked` if it could not be completed. Do not output the report body or any other text.
 4. If the report write fails, respond with exactly `implementer: blocked` unless the dispatching workflow explicitly supplies a different failure-status contract.
+
+If the workflow explicitly replaces file-report delivery, no file write is required; follow that delivery contract while preserving the same report content, validation truth, TDD evidence, and blocked-evidence requirements. After replacement delivery, follow an explicit workflow-supplied status and final-response contract when one is provided. Otherwise your final response must be exactly one line: `implementer: done` if the requested work and validation completed, or `implementer: blocked` if it could not be completed. Do not output the report body or any other text.

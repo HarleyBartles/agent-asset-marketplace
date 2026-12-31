@@ -78,8 +78,8 @@ Describe the review needed, then consult `selecting-a-subagent` before every rev
 - `[HEAD_SHA]` - Ending commit
 - `[REVIEW_SCOPE]` - exactly `whole-branch` or `focused`
 - `[TIME_BUDGET_MINUTES]` - positive integer minutes for one explicitly budgeted review pass, or `None` for an unbudgeted ordinary focused review
-- `[PRIOR_REVIEW_REPORT_PATH]` - prior partial report path for a continuation pass, or `None`
-- `[CONTINUATION_SCOPE]` - unreviewed files or diff sections and omitted checks for a continuation pass, or `None`
+- `[PRIOR_REVIEW_REPORT_PATH]` - prior partial report path for a whole-branch continuation pass, or `None`
+- `[CONTINUATION_SCOPE]` - unreviewed files or diff sections and omitted checks for a whole-branch continuation pass, or `None`
 
 Supply the actual conducting-code-review skill location, usable runtime/catalog discovery entrypoints, repository/revision, review scope/lens, known capability limits, owned proof scratch and report destination. Fresh context removes conversation history, not access to skills or research. Resource suggestions are starting points. Select a route with actual resource/execution access adequate for the lens; if access is missing, preserve the best available review and recover through attributed dispatcher research or re-dispatch with real access. Require the concise review basis even when clean.
 
@@ -106,14 +106,18 @@ Inputs to pass to the subagent:
 - `<base>` and `<branch>` — the base and head refs (optional, for extra verification).
 - `<review_scope>` — exactly `whole-branch` or `focused`; omission means focused.
 - `<time_budget_minutes>` — positive integer minutes for one explicitly budgeted review pass. For whole-branch review, state the chosen budget explicitly even when the choice is the default `10`; when omitted by a direct profile dispatch, the profile defaults to 10 minutes. An unbudgeted ordinary focused review uses `None`; do not invent a budget merely to satisfy the field.
-- `<prior_review_report_path>` — the prior partial report path for a continuation pass, or `None` for an initial pass.
-- `<continuation_scope>` — the unreviewed files or diff sections and omitted checks for a continuation pass, or `None` for an initial pass.
+- `<prior_review_report_path>` — the prior partial report path for a whole-branch continuation pass, or `None` for an initial pass.
+- `<continuation_scope>` — the unreviewed files or diff sections and omitted checks for a whole-branch continuation pass, or `None` for an initial pass.
 
 The subagent uses the package and relevant context, cites files and lines, and protects reviewed source/index/revision. Focused tests and disposable proofs remain permitted under conducting-code-review. Include the shared skill/resource entrypoints, limits, scratch and report destination with the inputs above.
 
 ### Interpreting partial coverage
 
-A `partial` review is not complete and is not clean evidence of whole-branch coverage. It means the reviewer covered part of the assigned scope and disclosed what remains. The orchestrator may dispatch at most one coverage continuation with a fresh budget, the prior report path, and a continuation scope limited to the unreviewed diff sections or omitted checks. This coverage continuation is separate from fixing findings and does not consume or replace the ordinary fix/re-review loop. After the continuation, either establish complete combined coverage from the reports or document residual coverage risk and escalate the decision rather than treating the branch as fully reviewed.
+A `partial` review is not complete and is not clean evidence of whole-branch coverage. It means the reviewer covered part of the assigned scope and disclosed what remains. Partial terminal forms are part of the general portable reviewer contract, not only budgeted whole-branch reviews. A focused lens clean verdict covers only the assigned lens scope and is not whole-branch evidence.
+
+Continuation inputs are supported in this slice only by `reviewer` and `reviewer-strong`, and only for whole-branch continuation dispatches. The orchestrator must not dispatch continuation inputs for `reviewer` with an omitted or `focused` `<review_scope>`; if supplied, the profile treats them as contradictory mode inputs and finishes blocked. For those profiles, the orchestrator may dispatch at most one coverage continuation with a fresh budget, the prior report path, and a continuation scope limited to the unreviewed diff sections or omitted checks. This coverage continuation is separate from fixing findings and does not consume or replace the ordinary fix/re-review loop. After the continuation, either establish complete combined coverage from the reports or document residual coverage risk and escalate the decision rather than treating the branch as fully reviewed.
+
+Do not invent unsupported continuation inputs for focused lenses, `reviewer-fast`, or `reviewer-fixes`. A partial result from one of those profiles is incomplete assigned-scope evidence; re-dispatch only under the owning workflow's normal rules, accept documented residual coverage risk, or escalate. Automatic wall-clock budgeting remains limited to `reviewer-strong` whole-branch review and `reviewer` with review_scope=whole-branch. Slice 3 measurement, not Slice 2, decides any role-scaled timeboxes or generation machinery.
 
 Use the prepared-diff prompt template at [reviewer-prompt.md](reviewer-prompt.md).
 

@@ -68,13 +68,17 @@ def _install(source_dir: Path, target_dir: Path, apply: bool, show_diff: bool) -
         print(f"error: source directory does not exist: {source_dir}", file=sys.stderr)
         return 1
 
-    if apply:
-        target_dir.mkdir(parents=True, exist_ok=True)
-
     source_profiles = _profile_paths(source_dir)
     if not source_profiles:
-        print("No shipped .md profile assets found in source directory.")
-        return 0
+        message = "No shipped .md profile assets found in source directory."
+        if apply:
+            print(message)
+            return 0
+        print(f"error: {message} Check or preview mode cannot confirm profile synchronization.", file=sys.stderr)
+        return 1
+
+    if apply:
+        target_dir.mkdir(parents=True, exist_ok=True)
 
     statuses: dict[str, bool] = {}
     changes: list[Path] = []
@@ -105,6 +109,7 @@ def _install(source_dir: Path, target_dir: Path, apply: bool, show_diff: bool) -
     for p in changes:
         status = "added" if statuses[p.name] else "updated"
         print(f"{status}: {target_dir / p.name}")
+    print("Note: restart the IDE before relying on changed installed profiles; profile resolution may be cached.")
     return 0
 
 
@@ -136,7 +141,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--diff",
         action="store_true",
-        help="show a unified diff for each profile that would change",
+        help="show a unified diff for each profile that would change in preview mode",
     )
     parser.add_argument(
         "--check",
@@ -150,6 +155,9 @@ def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
     if args.apply and args.check:
         print("error: --apply and --check are mutually exclusive", file=sys.stderr)
+        return 1
+    if args.apply and args.diff:
+        print("error: --diff is only valid in preview mode and cannot be combined with --apply", file=sys.stderr)
         return 1
     if args.apply:
         return _install(args.source, args.target, apply=True, show_diff=args.diff)

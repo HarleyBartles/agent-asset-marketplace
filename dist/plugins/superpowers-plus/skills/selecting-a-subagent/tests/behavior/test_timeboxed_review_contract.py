@@ -83,18 +83,44 @@ def test_shared_contract_reviewer_fast_and_profiles_cover_literal_reviewer_parti
 
 
 def test_continuation_inputs_and_single_coverage_continuation() -> None:
-    for path in (ASSETS / "reviewer-strong.md", ASSETS / "reviewer.md"):
+    for path in (ASSETS / "reviewer-strong.md", ASSETS / "reviewer.md", REFERENCES / "portable-profile-contract.md"):
         text = _norm(path)
         _require(
             text,
             "<prior_review_report_path>",
             "<continuation_scope>",
-            "fresh <time_budget_minutes>",
             "does not restart coverage from zero",
             "unless it disputes",
             "separate from fix re-review",
             "one scoped continuation",
         )
+    for path in (ASSETS / "reviewer-strong.md", ASSETS / "reviewer.md"):
+        _require(_norm(path), "fresh <time_budget_minutes>")
+    _require(
+        _norm(REFERENCES / "portable-profile-contract.md"),
+        "read <prior_review_report_path> before applying <continuation_scope>",
+        "continuation-of-continuation",
+    )
+
+
+def test_contract_reference_defines_replacement_delivery_terminal_default() -> None:
+    reference = _norm(REFERENCES / "portable-profile-contract.md")
+    _require(
+        reference,
+        "replacement of file-report delivery does not implicitly replace terminal vocabulary",
+        "after replacement delivery",
+        "implementer: done",
+        "implementer-strong: blocked",
+    )
+
+
+def test_contract_reference_protects_blocked_coverage_truth() -> None:
+    reference = _norm(REFERENCES / "portable-profile-contract.md")
+    _require(
+        reference,
+        "cannot represent partial or blocked coverage",
+        "portable partial or blocked terminal forms take precedence",
+    )
 
 
 def test_workflow_override_cannot_erase_coverage_truth() -> None:
@@ -119,7 +145,7 @@ def test_blocked_and_partial_report_write_steps_require_coverage() -> None:
             "blocked: <specific reason>",
             "coverage state: blocked",
             "nothing reviewed",
-            "checks omitted because the package was unavailable",
+            "checks omitted because the package or input was unavailable",
         )
 
 

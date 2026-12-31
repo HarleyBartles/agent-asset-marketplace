@@ -64,7 +64,8 @@ The `.md` profile assets in `assets/` are Devin Desktop custom profiles. They ar
 If you want to use the Devin Desktop custom profiles, run the helper to install the shipped `.md` assets into the user-global Devin Desktop agents directory:
 
 ```
-py -3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply
+python3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply  # macOS/Linux
+py -3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply      # Windows
 ```
 
 The helper overwrites shipped profiles only when they have changed and leaves any other files in the target directory untouched. The default target is:
@@ -72,9 +73,9 @@ The helper overwrites shipped profiles only when they have changed and leaves an
 - macOS/Linux: `~/.config/devin/agents/`
 - Windows: `%APPDATA%\devin\agents\`
 
-Use `--target` to install to a different directory, such as a consumer repository's `.agents/agents/` directory.
+Use `--target` to install to a different directory only for isolated scratch installs or other deliberate non-default targets. User-global portable installation is machine-global downstream state rather than branch-scoped state. Installing unmerged candidate profiles into the default location for dogfooding is a deliberate human choice because it affects other sessions and requires restart; do not treat it as part of branch validation. Restart the IDE before relying on changed installed profiles because profile resolution may be cached.
 
-Do not install repo-local `<lens>.md` profiles from the pack. The consumer repo authors its own `.agents/agents/reviewer-<lens>.md` files (or omits them) for its own domain-specific surfaces.
+Do not install repo-local `<lens>.md` profiles from the pack. The consumer repo authors its own `.agents/agents/reviewer-<lens>.md` files (or omits them) for its own domain-specific surfaces. That `.agents/agents/` lane is repo-local or plugin-local custody, a consumer-owned lane distinct from user-global portable installation, and the portable installer neither stages nor installs those repo-local profiles. In particular, `reviewer-marketplace.md` is not installed by the portable installer.
 
 ## Common custom subagent profile dispatch
 
@@ -93,9 +94,9 @@ Do not install repo-local `<lens>.md` profiles from the pack. The consumer repo 
 | Bounded implementation / bugfix                                                  | `implementer`       |
 | Implementation that needs more reasoning or broader context                      | `implementer-strong` |
 
-The dispatcher supplies the concrete inputs required by the selected profile, plus scope/context and the reviewed checkout or revision. For reviewers this includes the prepared `<diff_path>` and required `<log_path>`. When the owning workflow uses explicit review-method, catalog, resource, proof-scratch, or capability inputs, pass the actual routes and limits in the task brief; do not require a particular review engine. Supply a catalog if a fresh child does not receive one. A globally installed Devin profile cannot resolve a skill through an assumed relative path. The reviewer does not recreate missing packages; unavailable research or execution yields a truthful best-available review and explicit gaps. Use the [shared policy](references/shared-policy.md) for capability recovery.
+The dispatcher supplies the concrete inputs required by the selected profile, plus scope/context and the reviewed checkout or revision. For reviewers, input requiredness is mode- and delivery-aware: branch review requires a prepared `<diff_path>`; scoped fix re-review uses `<fix_diff_path>` rather than `<diff_path>`; and plan/spec isolation may omit `<diff_path>` where `reviewer-plans` defines that mode. When file-report delivery is required, include `<log_path>` or the workflow-owned report destination. If the workflow explicitly replaces file-report delivery, follow that delivery contract instead of inventing a log path. When the owning workflow uses explicit review-method, catalog, resource, proof-scratch, or capability inputs, pass the actual routes and limits in the task brief; do not require a particular review engine. Supply a catalog if a fresh child does not receive one. A globally installed Devin profile cannot resolve a skill through an assumed relative path. The reviewer does not recreate missing packages; unavailable research or execution yields a truthful best-available review and explicit gaps. Use the [shared policy](references/shared-policy.md) for capability recovery.
 
-For maintainer and orchestrator contract details, read [portable-profile-contract.md](references/portable-profile-contract.md) before changing reviewer inputs, terminal grammar, coverage reporting, or continuation behavior. It is guidance, not a runtime include. In Slice 1, `reviewer-strong` whole-branch review and `reviewer` dispatches with `review_scope` set to `whole-branch` use `time_budget_minutes` (default 10 minutes when omitted) and may end in partial terminal forms. Whole-branch dispatch workflows state the chosen `time_budget_minutes` explicitly, even when the choice is the default 10. A continuation dispatch passes `<prior_review_report_path>` and `<continuation_scope>` with a fresh `time_budget_minutes`. A partial review is incomplete evidence, not a clean complete review; use at most one scoped continuation for coverage completion before accepting residual risk or escalating. Routing guidance chooses a profile and inputs; it does not authorize delegation.
+For maintainer and orchestrator contract details, read [portable-profile-contract.md](references/portable-profile-contract.md) before changing reviewer inputs, terminal grammar, coverage reporting, or continuation behavior. It is guidance, not a runtime include. Partial terminal forms are part of the general portable reviewer contract, not only budgeted whole-branch reviews. Focused lens clean verdicts are scoped to the assigned lens scope and are not whole-branch evidence. Automatic wall-clock budgeting remains limited to `reviewer-strong` whole-branch review and `reviewer` with `review_scope=whole-branch`; those routes use `time_budget_minutes` (default 10 minutes when omitted), and whole-branch dispatch workflows state the chosen budget explicitly even when it is 10. The `<prior_review_report_path>` / `<continuation_scope>` continuation mechanism remains limited in this slice to `reviewer` and `reviewer-strong`, and only to whole-branch continuation dispatches. For `reviewer`, continuation inputs with an omitted or `focused` `<review_scope>` are contradictory mode inputs and must block rather than consume the continuation seat. `<prior_review_report_path>` and `<continuation_scope>` are required together, a fresh `<time_budget_minutes>` is required, and the default cap is one scoped continuation; continuation-of-continuation is outside that cap. The continuation reviewer must read the prior report before applying the continuation scope. Do not invent unsupported continuation inputs for focused lenses, `reviewer-fast`, or `reviewer-fixes`. A focused-lens partial result is incomplete assigned-scope evidence: re-dispatch only under the owning workflow's normal rules, accept documented residual coverage risk, or escalate. Slice 3 measurement, not Slice 2, decides any role-scaled timeboxes or generation machinery. Routing guidance chooses a profile and inputs; it does not authorize delegation.
 
 ## Lens dispatch from `## Applies to`
 
@@ -125,7 +126,7 @@ When the owning review workflow authorizes lens dispatch, discover applicable re
 
 ## Vendor and third-party profiles
 
-This skill source-custodies first-party portable subagent `.md` profiles under `assets/`; generated plugin output mirrors them. Run `py -3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply` to copy the runtime copies to the Devin Desktop user-global agents directory (`~/.config/devin/agents/` or `%APPDATA%\devin\agents\` on Windows). Use `--target <dir>` to install elsewhere; the default target is the canonical surface for shared, portable profiles.
+This skill source-custodies first-party portable subagent `.md` profiles under `assets/`; generated plugin output mirrors them. Run `python3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply` on macOS/Linux or `py -3 <runtime-skill-path-for-selecting-a-subagent>/scripts/install_profiles.py --apply` on Windows to copy the runtime copies to the Devin Desktop user-global agents directory (`~/.config/devin/agents/` or `%APPDATA%\devin\agents\` on Windows). Use `--target <dir>` to install elsewhere; the default target is the canonical surface for shared, portable profiles.
 
 When choosing a profile, inspect the Devin Desktop agents locations:
 
@@ -134,7 +135,7 @@ When choosing a profile, inspect the Devin Desktop agents locations:
 3. `.devin/agents/<name>.md` user- or repo-local hand-authored overrides.
 4. `.agents/agents/<name>.md` plugin-local or vendor profiles.
 
-Exact same-name collision resolution is runtime-owned and may change; do not rely on shadowing for portable behavior. No skill should create or pressure the consumer to create `.devin/agents/`. `.agents/agents/` remains available for plugin-local or vendor profiles staged by other marketplace tooling.
+Exact same-name collision resolution is runtime-owned and may change; do not rely on shadowing for portable behavior. `.devin/agents/` is user-managed override custody and is not created or modified by the installer. No skill should create or pressure the consumer to create `.devin/agents/`. `.agents/agents/` remains available for plugin-local or vendor profiles staged by other marketplace tooling; third-party vendor profiles under pack `assets/profiles/` are a separate deployment lane.
 
 See `references/vendor-profile-packaging.md` for the packaging contract and the full consumer search-path order.
 
