@@ -79,3 +79,14 @@ def test_orchestrator_interprets_partial_and_caps_continuation() -> None:
     _require(text, "partial", "not complete", "at most one", "fresh budget", "prior report")
     _require(text, "separate from fixing findings", "residual coverage risk")
     assert "escalate" in text
+
+
+def test_templates_limit_continuation_to_whole_branch_dispatches() -> None:
+    for path in (CODE_REVIEWER, REVIEWER_PROMPT):
+        text = _norm(path)
+        _require(
+            text,
+            "a continuation pass is valid only for a whole-branch continuation dispatch",
+            "prior partial report path for a whole-branch continuation pass",
+            "unreviewed files or diff sections and omitted checks for a whole-branch continuation pass",
+        )

@@ -103,6 +103,8 @@ def test_selector_states_continuation_dispatch_contract() -> None:
         "<prior_review_report_path> and <continuation_scope> are required together",
         "fresh <time_budget_minutes> is required",
         "whole-branch continuation dispatches",
+        "continuation inputs with an omitted or focused <review_scope> are contradictory mode inputs",
+        "must block",
         "one scoped continuation",
         "continuation-of-continuation is outside that cap",
         "read the prior report before applying the continuation scope",

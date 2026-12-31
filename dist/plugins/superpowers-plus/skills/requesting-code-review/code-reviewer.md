@@ -65,7 +65,7 @@ Subagent (route selected by `selecting-a-subagent`):
 
     Size the diff and prioritize high-risk and cross-file surfaces: lifecycle/deletion authority, security/privacy, test-quality gaps, source/generated divergence, lens-report conflicts, and contradictions with governing inputs. Do not re-read broad doctrine or duplicate lens work unless a finding requires it. At about 75 percent of the budget, stop expanding investigation and begin consolidating findings. At the hard budget, write immediately. Incomplete coverage is partial coverage: disclose it as partial and never imply it is complete.
 
-    A report for a budgeted pass, and any partial or blocked report, includes a `## Coverage` section listing pass type, requested budget, observed elapsed, clock mechanism, coverage state, reviewed and unreviewed diff files or sections, checks completed, checks omitted because of budget, and recommended continuation scope. The reviewed and unreviewed scope is the assigned scope, not permission to expand coverage. A continuation pass uses the prior report and continuation scope, carries a fresh positive-integer budget, and does not restart coverage from zero unless it disputes the prior report.
+    A report for a budgeted pass, and any partial or blocked report, includes a `## Coverage` section listing pass type, requested budget, observed elapsed, clock mechanism, coverage state, reviewed and unreviewed diff files or sections, checks completed, checks omitted because of budget, and recommended continuation scope. The reviewed and unreviewed scope is the assigned scope, not permission to expand coverage. A continuation pass is valid only for a whole-branch continuation dispatch: it uses the prior report and continuation scope, carries a fresh positive-integer budget, and does not restart coverage from zero unless it disputes the prior report.
 
     ## You Do Not Dispatch Subagents
 
@@ -205,8 +205,8 @@ Subagent (route selected by `selecting-a-subagent`):
 - `[HEAD_SHA]` — ending commit
 - `[REVIEW_SCOPE]` — exactly `whole-branch` or `focused`; omission means focused
 - `[TIME_BUDGET_MINUTES]` — positive integer minutes for one review pass; use 10 for ordinary whole-branch review unless the dispatcher chooses otherwise
-- `[PRIOR_REVIEW_REPORT_PATH]` — prior partial report path for a continuation pass, or `None`
-- `[CONTINUATION_SCOPE]` — unreviewed files or diff sections and omitted checks for a continuation pass, or `None`
+- `[PRIOR_REVIEW_REPORT_PATH]` — prior partial report path for a whole-branch continuation pass, or `None`
+- `[CONTINUATION_SCOPE]` — unreviewed files or diff sections and omitted checks for a whole-branch continuation pass, or `None`
 
 **Reviewer returns:** Strengths, Issues (Critical / Important / Minor), Recommendations, Assessment
 

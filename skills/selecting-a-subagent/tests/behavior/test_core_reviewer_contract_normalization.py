@@ -96,6 +96,31 @@ def test_continuation_inputs_are_required_as_a_set() -> None:
         )
 
 
+def test_general_reviewer_continuation_requires_whole_branch_scope() -> None:
+    text = _norm(ASSETS / "reviewer.md")
+    _require(
+        text,
+        "when this is a whole-branch continuation pass",
+        "continuation mode is selected only when <review_scope> is whole-branch",
+        "<prior_review_report_path> and <continuation_scope> are supplied as a set",
+        "continuation inputs with an omitted or focused <review_scope> are contradictory mode inputs",
+        "invalid continuation input",
+        "reviewer: blocked",
+    )
+
+
+def test_contract_reference_limits_continuation_to_whole_branch_dispatches() -> None:
+    reference = _norm(SKILL_ROOT / "references" / "portable-profile-contract.md")
+    _require(
+        reference,
+        "for a whole-branch continuation pass",
+        "valid only for reviewer and reviewer-strong in whole-branch continuation dispatches",
+        "continuation inputs with an omitted or focused <review_scope> are contradictory mode inputs",
+        "after a partial initial whole-branch pass",
+        "supplied as a set in a whole-branch continuation dispatch",
+    )
+
+
 def test_replacement_report_delivery_is_operable_without_log_path() -> None:
     for filename in ("reviewer.md", "reviewer-strong.md"):
         text = _norm(ASSETS / filename)

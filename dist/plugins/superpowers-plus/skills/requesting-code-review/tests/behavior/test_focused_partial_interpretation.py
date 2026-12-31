@@ -52,3 +52,14 @@ def test_focused_partial_has_explicit_orchestrator_options() -> None:
         "escalate",
         "reviewer and reviewer-strong",
     )
+
+
+def test_continuation_inputs_are_whole_branch_only_for_core_reviewers() -> None:
+    text = _norm(SKILL)
+    _require(
+        text,
+        "only for whole-branch continuation dispatches",
+        "must not dispatch continuation inputs for reviewer with an omitted or focused <review_scope>",
+        "contradictory mode inputs",
+        "blocked",
+    )
