@@ -123,8 +123,11 @@ def test_reviewer_strong_hard_contract_honors_workflow_and_blocked_semantics() -
         "reviewer-strong: partial - n issue(s)",
         "reviewer-strong: blocked",
         "required inputs or package/report prerequisites prevented meaningful review",
+        "any additional text beyond the applicable workflow-supplied final-response contract",
+        "or beyond the default contract when no workflow contract is supplied",
     )
     assert "in this exact form:" not in section
+    assert "any additional text in your final response is a violation" not in section
 
 
 def test_reviewer_strong_orders_continuation_prior_report_before_lens_logs() -> None:

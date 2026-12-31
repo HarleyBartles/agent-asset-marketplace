@@ -162,7 +162,7 @@ Edit only the contract sections of the seven profile files. Preserve frontmatter
 - Stop condition and loop breaker.
 - Final response terminal grammar.
 
-Keep `reviewer-plans` isolation mode valid without `<diff_path>`. Keep `reviewer-fixes` fix and lens-aware re-review scopes narrow. Where a focused profile says "do not count tool calls" while also imposing a hard tool-call backstop, reconcile that wording so the primary stop rule is evidence saturation while the backstop remains a hard stop. Keep `reviewer-fast` a one-shot cheap preflight and do not turn it into a deep reviewer. Update its status-line consistency wording only as needed so normalized partial terminal forms are recognized without weakening its cheap mechanical scope.
+Keep `reviewer-plans` isolation mode valid without `<diff_path>`. Keep `reviewer-fixes` fix and lens-aware re-review scopes narrow. Where a focused profile says "do not count tool calls" while also imposing a hard tool-call backstop, reconcile that wording so the primary stop rule is evidence saturation while the backstop remains a hard stop. Keep `reviewer-fast` a one-shot cheap preflight and do not turn it into a deep reviewer. Update its status-line consistency wording only as needed so normalized partial terminal forms are recognized without weakening its cheap mechanical scope; where workflow-native terminal vocabulary would otherwise be invisible to that mechanical check, an optional `<terminal_status_contract>` input may carry the supplying workflow's vocabulary.
 
 - [x] **Step 5: Run focused tests green**
 
@@ -194,6 +194,7 @@ Expected: the focused reviewer source, contract reference, and test changes are 
 - Modify: `skills/requesting-code-review/SKILL.md`
 - Test: `skills/selecting-a-subagent/tests/behavior/test_core_reviewer_contract_normalization.py`
 - Test: `skills/requesting-code-review/tests/behavior/test_focused_partial_interpretation.py`
+- Modify: `skills/selecting-a-subagent/tests/behavior/test_timeboxed_review_contract.py`
 
 **Interfaces:**
 - Consumes: Task 1's shared focused-reviewer contract.

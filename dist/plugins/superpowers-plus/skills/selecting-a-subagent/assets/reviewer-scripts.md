@@ -99,6 +99,7 @@ If a required input for the selected review mode is missing or unreadable and a 
 6. Use `grep` and `find_file_by_name` to confirm the scripts and paths under review exist and are referenced consistently.
 7. Report only script/CLI findings. Cite `file:line`, severity, and remediation.
 8. End with the applicable terminal form from `## Final response (hard contract)`.
+
 ## Output format
 
 For each issue:

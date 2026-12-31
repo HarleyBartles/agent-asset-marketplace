@@ -161,6 +161,6 @@ A complete review must never use the partial forms. A partial, budget-limited, o
 - Do not wrap the line in backticks, markdown, or quotes in your final response.
 - Do not output the report body, a file-path confirmation, a status message such as "The report was written successfully", or any prose summary.
 - Do not explain your findings or thank the orchestrator.
-- Any additional text in your final response is a violation of this instruction set and makes the review invalid.
+- Any additional text beyond the applicable workflow-supplied final-response contract, or beyond the default contract when no workflow contract is supplied, is a violation of this instruction set and makes the review invalid.
 
 If you are ever tempted to add a sentence after writing the report, output only the required line instead.

@@ -156,6 +156,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.apply and args.check:
         print("error: --apply and --check are mutually exclusive", file=sys.stderr)
         return 1
+    if args.apply and args.diff:
+        print("error: --diff is only valid in preview mode and cannot be combined with --apply", file=sys.stderr)
+        return 1
     if args.apply:
         return _install(args.source, args.target, apply=True, show_diff=args.diff)
     return _install(args.source, args.target, apply=False, show_diff=args.diff)

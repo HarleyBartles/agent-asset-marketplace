@@ -101,6 +101,7 @@ If a required input for the selected review mode is missing or unreadable and a 
 6. For each finding, decide whether it is a real secret/identifier or sensitive exposure rather than an acceptable placeholder, example, or documentation value. If sensitivity is uncertain but material, report the uncertainty.
 7. Report only security/PII issues. Cite `file:line`, severity, and remediation.
 8. End with the applicable terminal form from `## Final response (hard contract)`.
+
 ## Output format
 
 For each issue:

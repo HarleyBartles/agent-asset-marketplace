@@ -249,7 +249,8 @@ def test_reviewer_plans_preserves_isolation_mode_and_branch_diff_boundary() -> N
         "when reviewing a branch diff, if the prepared diff package is missing",
         "in plan/spec isolation mode or scoped fix re-review mode, absence of <diff_path> is valid",
         "in plan/spec isolation mode, at least one of <plan_path>, <spec_path>, or <roadmap_path> is required",
-        "a dispatch with neither <diff_path> nor any governing document is missing required input",
+        "outside scoped fix re-review mode, a dispatch with neither <diff_path> nor any governing document "
+        "is missing required input",
         "if <diff_path> is absent and <fix_diff_path> is not provided, this is plan/spec isolation mode",
     )
 

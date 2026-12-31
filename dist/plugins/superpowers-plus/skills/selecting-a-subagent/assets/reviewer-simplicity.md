@@ -118,6 +118,7 @@ If a required input for the selected review mode is missing or unreadable and a 
 7. Use targeted `grep` and `read` calls to confirm callers, reachability, existing utilities, or scope evidence before making a recommendation.
 8. Report only advisory simplicity, necessity, or scope recommendations. Cite `file:line`, evidence, the simpler alternative, and the tradeoff.
 9. End with the applicable terminal form from `## Final response (hard contract)`.
+
 ## Output format
 
 For each recommendation:

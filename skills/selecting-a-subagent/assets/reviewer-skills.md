@@ -104,6 +104,7 @@ If a required input for the selected review mode is missing or unreadable and a 
 6. Use `grep` and `find_file_by_name` to confirm canonical paths and patterns.
 7. Report only skill/reference/prose issues. Cite `file:line`, severity, and remediation.
 8. End with the applicable terminal form from `## Final response (hard contract)`.
+
 ## Output format
 
 For each issue:

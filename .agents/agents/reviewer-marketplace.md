@@ -108,6 +108,7 @@ If a required input for the selected review mode is missing or unreadable and a 
 6. Run `grep` and `find_file_by_name` to cross-check that scaffolder output and generator output stay in sync.
 7. Report only marketplace/tooling issues. Cite `file:line`, severity, and remediation.
 8. End with the applicable terminal form from `## Final response (hard contract)`.
+
 ## Output format
 
 For each issue:

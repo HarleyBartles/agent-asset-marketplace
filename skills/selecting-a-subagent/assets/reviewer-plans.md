@@ -67,7 +67,7 @@ Use this checklist as the core of the diff review:
 - `<scan_findings>` (optional) - the consumer repo's preflight output.
 - `<fix_diff_path>` (mode-required) - the fix diff only. When provided, it selects scoped fix re-review mode.
 
-In plan/spec isolation mode, at least one of `<plan_path>`, `<spec_path>`, or `<roadmap_path>` is required. A dispatch with neither `<diff_path>` nor any governing document is missing required input and is blocked.
+In plan/spec isolation mode, at least one of `<plan_path>`, `<spec_path>`, or `<roadmap_path>` is required. Outside scoped fix re-review mode, a dispatch with neither `<diff_path>` nor any governing document is missing required input and is blocked.
 
 Do not generate the diff yourself. The orchestrator owns diff preparation.
 
@@ -114,6 +114,7 @@ If a required input for the selected review mode is missing or unreadable and a 
 7. Use `grep` and `find_file_by_name` to confirm canonical paths and traceability claims.
 8. Report only plan/spec/roadmap or scope issues. Cite `file:line`, severity, and remediation.
 9. End with the applicable terminal form from `## Final response (hard contract)`.
+
 ## Output format
 
 For each issue:

@@ -133,6 +133,41 @@ def test_check_and_preview_with_empty_source_are_inconclusive(tmp_path):
         assert not target.exists()
 
 
+def test_missing_source_is_an_error_without_creating_target(tmp_path):
+    source = tmp_path / "missing-source"
+    target = tmp_path / "target"
+
+    result = run_installer("--source", source, "--target", target)
+
+    assert result.returncode == 1
+    assert "source directory does not exist" in result.stderr
+    assert not target.exists()
+
+
+def test_preview_diff_emits_unified_diff_markers(tmp_path):
+    source = write_fixture_source(tmp_path)
+    target = tmp_path / "target"
+
+    result = run_installer("--diff", "--source", source, "--target", target)
+
+    assert result.returncode == 1
+    assert "---" in result.stdout
+    assert "+++" in result.stdout
+    assert "@@" in result.stdout
+    assert not target.exists()
+
+
+def test_apply_diff_combination_fails_before_mutation(tmp_path):
+    source = write_fixture_source(tmp_path)
+    target = tmp_path / "target"
+
+    result = run_installer("--apply", "--diff", "--source", source, "--target", target)
+
+    assert result.returncode == 1
+    assert "--diff is only valid in preview mode" in result.stderr
+    assert not target.exists()
+
+
 def test_check_apply_conflict_fails_before_mutation(tmp_path):
     source = write_fixture_source(tmp_path)
     target = tmp_path / "target"
